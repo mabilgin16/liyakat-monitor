@@ -1,0 +1,83 @@
+{
+  "audit_version": "stage5.2-v1",
+  "audit_date_local": "2026-12-22",
+  "timezone": "Europe/Istanbul",
+  "collector_schedule_count": 31,
+  "android_registry_count": 27,
+  "server_only_count": 4,
+  "server_only_entries": [
+    {
+      "collector_id": "osym_amendments",
+      "reason": "Consolidated under Android source id 'osym'; polls /tum-duyurular for amendments and deadline extensions."
+    },
+    {
+      "collector_id": "osym_catalog",
+      "reason": "Consolidated under Android source id 'osym'; monitors official qualification and graduation PDF catalogs."
+    },
+    {
+      "collector_id": "osym_historical_results",
+      "reason": "Consolidated under Android source id 'osym'; monitors historical placement numeric tables."
+    },
+    {
+      "collector_id": "hmb_salary_circulars",
+      "reason": "Server-side circular check for HMB salary indices (HTTP 403 Forbidden in live probe); not shown as active recruitment feed in Android."
+    }
+  ],
+  "android_status_summary": {
+    "LIVE_IMPORT_VERIFIED": 1,
+    "VERIFIED_PUBLIC_SOURCE": 15,
+    "ACCESS_RESTRICTED": 5,
+    "TEMPORARILY_UNAVAILABLE": 6
+  },
+  "collector_status_summary": {
+    "LIVE_IMPORT_VERIFIED": 3,
+    "VERIFIED_PUBLIC_SOURCE": 16,
+    "ACCESS_RESTRICTED": 6,
+    "TEMPORARILY_UNAVAILABLE": 6
+  },
+  "live_integration_run": {
+    "sources_checked": 16,
+    "fetch_conditional_calls": 16,
+    "baseline_snapshot_version": 3,
+    "updated_snapshot_version": 4,
+    "baseline_announcements": 13,
+    "updated_announcements": 20,
+    "new_announcements_discovered": 7,
+    "baseline_positions": 1822,
+    "updated_positions": 1823,
+    "new_positions_discovered": 1,
+    "new_position_note": "cte_adalet: 334 Sözleşmeli Personel (REVIEW_REQUIRED; year-as-vacancy and substring role false positives eliminated before accepting result)",
+    "failed_sources": ["yerelyonetimler", "msb"],
+    "restricted_sources": ["sbb_kamuilan", "resmi_gazete", "pa"],
+    "resmi_gazete_note": "Insecure http:// redirect rejected by HTTPS-only redirect handler",
+    "full_position_table_verified_sources": ["osym"],
+    "strict_tls_preserved": true,
+    "waf_or_captcha_bypassed": false
+  },
+  "url_corrections": [
+    {
+      "source_id": "kariyer_kapisi",
+      "old_url": "https://isealimkariyerkapisi.cbiko.gov.tr/",
+      "new_url": "https://kariyerkapisi.gov.tr/",
+      "reason": "Old host failed DNS resolution; new official host returned HTTP 200."
+    },
+    {
+      "source_id": "yok",
+      "old_url": "https://ilan.yok.gov.tr/",
+      "new_url": "https://www.yok.gov.tr/tr",
+      "reason": "Old host failed DNS resolution; new official host returned HTTP 200."
+    },
+    {
+      "source_id": "sg",
+      "old_url": "https://www.sg.gov.tr/",
+      "new_url": "https://www.sg.gov.tr/personel-temini",
+      "reason": "Dedicated public recruitment listing page returned HTTP 200 with 4 sub-announcements."
+    },
+    {
+      "source_id": "iskur",
+      "old_url": "https://esube.iskur.gov.tr/Istihdam/AcikIsIlanAra.aspx",
+      "new_url": "https://www.iskur.gov.tr/duyurular/",
+      "reason": "esube form requires interactive session; public announcements page returns HTTP 200."
+    }
+  ]
+}

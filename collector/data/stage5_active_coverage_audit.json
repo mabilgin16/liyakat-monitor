@@ -1,0 +1,152 @@
+{
+  "audit_version": "stage5-active-coverage-v1",
+  "generated_at_utc": "2026-12-22T19:02:42.698063+00:00",
+  "baseline_stage4_1": {
+    "active_codes_total": 240,
+    "executable_verified": 195,
+    "partially_executable": 4,
+    "manual_review_required": 41,
+    "affected_positions": 831,
+    "affected_vacancies": 1520
+  },
+  "stage5_updated_distribution": {
+    "active_codes_total": 240,
+    "executable_verified": 196,
+    "partially_executable": 4,
+    "manual_review_required": 40,
+    "upgraded_in_stage5": [
+      "7302"
+    ],
+    "remaining_unsupported_codes": [
+      "6251",
+      "6262",
+      "6297",
+      "7107",
+      "7113",
+      "7115",
+      "7205",
+      "7207",
+      "7247",
+      "7248",
+      "7257",
+      "7263",
+      "7267",
+      "7271",
+      "7273",
+      "7277",
+      "7279",
+      "7288",
+      "7289",
+      "7315",
+      "7321",
+      "7322",
+      "7323",
+      "7324",
+      "7325",
+      "7326",
+      "7327",
+      "7328",
+      "7332",
+      "7333",
+      "7334",
+      "7335",
+      "7337",
+      "7347",
+      "7361",
+      "7364",
+      "7368",
+      "7374",
+      "7376",
+      "7377"
+    ],
+    "affected_positions": 826,
+    "affected_vacancies": 1506,
+    "positions_cleared_from_manual_review": 5,
+    "vacancies_cleared_from_manual_review": 14
+  },
+  "coverage_by_education_level": {
+    "ORTAOGRETIM": {
+      "executable_verified": 29,
+      "partially_executable": 1,
+      "manual_review_required": 10,
+      "affected_positions": 135,
+      "affected_vacancies": 447
+    },
+    "ONLISANS": {
+      "executable_verified": 71,
+      "partially_executable": 4,
+      "manual_review_required": 14,
+      "affected_positions": 297,
+      "affected_vacancies": 368
+    },
+    "LISANS": {
+      "executable_verified": 107,
+      "partially_executable": 1,
+      "manual_review_required": 35,
+      "affected_positions": 394,
+      "affected_vacancies": 691
+    }
+  },
+  "code_7302_audit": {
+    "status": "EXECUTABLE_VERIFIED",
+    "section": "Genel Bilgiler 2.18 (PDF p.12)",
+    "affected_positions": 42,
+    "mandatory_conditions": [
+      "İlgili sürücü belgesi veya p.15 denklik tablosundaki üst sınıf sürücü belgesi"
+    ],
+    "hidden_health_or_age_conditions": false,
+    "rationale_tr": "Resmî Genel Bilgiler 2.18 maddesi yalnızca Karayolları Trafik Yönetmeliği 75. madde kapsamındaki ehliyet denklik kuralına atıf yapar; ayrı gizli sağlık/yaş şartı içermez.",
+    "evidence": {
+      "page": 12,
+      "excerpt": "2.18. ŞOFÖR (7302) 18.07.1997 tarihli ve 23053 sayılı Resmi Gazete’de yayımlanan Karayolları Trafik Yönetmeliğinin 75 inci maddesi kapsamında sürücü belgesi sınıfları ile belge sahiplerine sürme yetkisi verilen motorlu araçlar ve özellikleri düzenlenmiştir. Örneğin, B sınıfı sürücü belgesi istenilen kadroları BE sınıfı sürücü belgesine sahip olanların, C sınıfı sürücü belgesi istenilen kadroları CE sınıfı sürücü belgesine sahip olanların, D sınıfı sürücü belgesi istenilen kadroları DE sınıfı sürücü belgesine sahip olanların, D1 sınıfı sürücü belgesi istenilen kadroları D1E sınıfı sürücü belgesine sahip olanların da tercih edebilmeleri mümkündür. Bu bakımdan Tercih Kılavuzunda yer alan sürücü belgesi sınıfları ve istenilen sürücü b elgesini karşılayabilecek diğer sürücü belgesi sınıfları için bu kılavuzun “3.DİĞER HUSUSLAR” bölümünde sürücü belgeleri için yapılmış açıklamalara bakılmalıdır. 2.19. TO PRAK MAHSULLERİ OFİSİ GENEL MÜDÜRLÜĞÜ"
+    }
+  },
+  "code_7303_audit": {
+    "status": "PARTIALLY_EXECUTABLE",
+    "section": "Genel Bilgiler 2.13 (PDF p.10-11)",
+    "affected_positions": 19,
+    "deterministic_conditions": [
+      "18 yaşını doldurmuş olmak",
+      "5188 sayılı Kanun kapsamında geçerli Özel Güvenlik Kimlik Kartı (6551)"
+    ],
+    "manual_review_conditions": [
+      "5237 TCK md.53 / adli sicil ve kovuşturma şartı",
+      "Görevin yapılmasına engel vücut/akıl hastalığı bulunmamak (sağlık kurulu)",
+      "Valilik güvenlik soruşturması ve arşiv araştırması"
+    ],
+    "medical_records_collected": false,
+    "evidence": {
+      "page": 10,
+      "excerpt": "2.13. KORUMA VE GÜVENLİK GÖREVLİSİ (7303) - KORUMA VE GÜVENLİK GÖREVLİSİ - SİLAHLI (7304) 5188 sayılı Özel Güvenlik Hizmetlerine Dair Kanun’un 10 uncu maddesine göre bu kadro veya pozisyonlarda çalıştırılacak personelde aşağıdaki şartlar da aranır: a) 18 yaşını doldurmuş olmak. b) 26/9/2004 tarihli ve 5237 sayılı Türk Ceza Kanununun 53 üncü maddesinde belirtilen süreler geçmiş olsa bile; Kasten işlenen bir suçtan dolayı bir yıl veya daha fazla süreyle hapis cezasına mahkûm olmamak, Affa uğramış olsa bile Devletin güvenliğine, Anayasal düzene ve bu düzenin işleyişine, özel hayata ve hayatın gizli alanına ve cinsel dokunulmazlığa karşı suçl ar ile uyuşturucu veya uyarıcı madde suçları, zimmet, irtikâp, rüşvet, hırsızlık, dolandırıcılık, sahtecilik, güveni kötüye kullanma, hileli iflas, ihaleye fesat karıştırma, edimin ifasına fesat karıştırma, suçtan kaynaklanan malvarlığı değerlerini aklama, kaçakçılık ve fuhuş suçlarından mahkûm olmamak veya bu suçlardan hakkında hükmün açıklanmasının geri bırakılması kararı verilmemiş olmak, Devletin güvenliğine, anayasal düzene ve bu düzenin işleyişine, özel hayata ve hayatın gizli alanına, cinsel dokunulm azlığa karşı suçlar ile uyuşturucu veya"
+    }
+  },
+  "code_7304_audit": {
+    "status": "PARTIALLY_EXECUTABLE",
+    "section": "Genel Bilgiler 2.13 (PDF p.10-11)",
+    "affected_positions": 18,
+    "deterministic_conditions": [
+      "21 yaşını doldurmuş olmak (24 Aralık 2005 ve öncesi doğum)",
+      "5188 sayılı Kanun kapsamında Silahlı Özel Güvenlik Kimlik Kartı"
+    ],
+    "manual_review_conditions": [
+      "'Silahlı özel güvenlik görevlisi olur' ibareli sağlık kurulu raporu",
+      "5237 TCK md.53 / adli sicil şartı",
+      "Valilik güvenlik soruşturması ve arşiv araştırması"
+    ],
+    "medical_records_collected": false,
+    "evidence": {
+      "page": 11,
+      "excerpt": "7304 Nitelik Kodunun kul lanıldığı silahlı olarak görev yapacak özel güvenlik görevlileri için Kanunda yaş sınırı bulunmamakla birlikte, 6136 sayılı Kanunun Uygulanmasına İlişkin 91/1779 Karar Sayılı Yönetmeliğin 4 üncü maddesinin birinci fıkrası hükmü doğrultusunda 21 yaşını dold urmamış olanlara silah taşıma ruhsatı verilemeyeceğinden silahlı görev yapacak özel güvenlik görevlilerinin 21 yaşın üzerinde olması şartı aranacaktır ve kendilerinden 6136 sayılı Kanun ve ilgili mevzuatı doğrultusunda kamuya ait sağlık kuruluşlarından alı nacak “silahlı özel güvenlik görevlisi olur” ibareli sağlık kurulu raporu istenecektir. (Gerekli şartları taşıyan, bunun yanında 24 Aralık 2005 ve öncesinde doğanlar bu nitelik kodunun kullanıldığı kadro ve pozisyonları tercih edebilirler. 25 Aralık 2005 t arihinde ve sonrasında doğanlar 21 yaşını doldurmadığından bu nitelik kodunun kullanıldığı kadro ve pozisyonları tercih edemezler, tercih edip yerleşseler bile atamaları yapılamaz. ) 5188 sayılı Özel Güve"
+    }
+  },
+  "code_7348_regression": {
+    "status": "PARTIALLY_EXECUTABLE_DUTY_INFO",
+    "section": "Genel Bilgiler 2.4 (PDF p.8)",
+    "affected_positions": 84,
+    "is_standalone_blocking_requirement": false,
+    "evidence": {
+      "page": 8,
+      "excerpt": "2.4. DESTEK PERSONELİ (7348) Kamu kurum ve kuruluşlarının “Destek Personeli” ünvanlı sözleşmeli personel pozisyonlarına atanacak adaylar, kurumlar ında genel olarak; her türlü dağıtım, toplama ve taşıma işlemlerini (evrak, eşya, hasta, numune vb.) yapmak; müracaat sahiplerini karşılamak ve yol göstermek; hizmet yerlerini n temizleme, aydınlatma, ısıtma, basit bakım ve onarım işlerinde çalışmak veya basit iklim rasatla rını yapmak; ilaçlama/boyama yapmak v eya tedavi kurumları ile hastanelerin temizliği ve bakımı ile park bahçe bakımı temizliği ile ilgili hizmetleri yapmak üzere istihdam edilecektir. Destek Personeli pozisyonlarından; a) “6262: Bakınız: Başvurma Özel Şart ları - Temizlik ” şartı istenen pozisyona atanacak adaylar, kurumlarında öncelikli olarak temizlik hizmetlerinde görevlendirilecektir. b) Sürücü belgesi şartı istenen pozisyona atanacak adaylar, kurumlarında öncelikli olarak şoförlük hizmetlerinde görevlendirilecektir."
+    }
+  }
+}

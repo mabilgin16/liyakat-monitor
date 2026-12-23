@@ -1,0 +1,32 @@
+{
+  "user_agent": "LiyakatCollector/2.0 (+https://github.com/liyakat-app; public-benefit-info)",
+  "timezone": "Europe/Istanbul",
+  "default_interval_minutes": 60,
+  "max_download_bytes": 52428800,
+  "connect_timeout_seconds": 10,
+  "read_timeout_seconds": 25,
+  "max_retries": 3,
+  "backoff_base_seconds": 1.5,
+  "max_concurrency": 2,
+  "rate_limit_delay_seconds": 0.6,
+  "allowed_domains": [
+    "osym.gov.tr",
+    "dokuman.osym.gov.tr",
+    "kamuilan.sbb.gov.tr",
+    "yerelyonetimler.csb.gov.tr",
+    "ilan.gov.tr",
+    "kariyerkapisi.gov.tr",
+    "iskur.gov.tr",
+    "resmigazete.gov.tr",
+    "yok.gov.tr",
+    "adalet.gov.tr",
+    "saglik.gov.tr",
+    "personeltemin.msb.gov.tr",
+    "pa.edu.tr",
+    "jandarma.gov.tr",
+    "ogm.gov.tr",
+    "diyanet.gov.tr",
+    "gsb.gov.tr"
+  ],
+  "production_recurring_sync_enabled": false
+}

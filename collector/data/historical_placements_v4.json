@@ -1,0 +1,342 @@
+{
+  "schemaVersion": 2,
+  "generatedAtIso": "2026-12-21T14:55:21.292791+00:00",
+  "periods": [
+    {
+      "periodCode": "KPSS-2025/1",
+      "title": "KPSS-2025/1 Merkezi Yerleştirme Sonuçları",
+      "resultDateIso": "2025-07-23",
+      "sourceUrl": "https://dokuman.osym.gov.tr/pdfdokuman/2025/KPSS/TERCIH1/sayisalbil23072025.pdf",
+      "applicantsTotal": 292377,
+      "vacanciesTotal": 2673,
+      "placedTotal": 2655,
+      "unfilledTotal": 18,
+      "educationLevelsCovered": [
+        "LISANS",
+        "ONLISANS",
+        "ORTAOGRETIM"
+      ],
+      "complete": true
+    },
+    {
+      "periodCode": "KPSS-2025/2",
+      "title": "KPSS-2025/2 Merkezi Yerleştirme Sonuçları",
+      "resultDateIso": "2026-01-07",
+      "sourceUrl": "https://dokuman.osym.gov.tr/pdfdokuman/2025/KPSS/TERCIH2/sayisalbil07012026.pdf",
+      "applicantsTotal": 332715,
+      "vacanciesTotal": 3732,
+      "placedTotal": 3729,
+      "unfilledTotal": 3,
+      "educationLevelsCovered": [
+        "LISANS",
+        "ONLISANS",
+        "ORTAOGRETIM"
+      ],
+      "complete": true
+    },
+    {
+      "periodCode": "KPSS-2026/1",
+      "title": "KPSS-2026/1 Merkezi Yerleştirme Sonuçları",
+      "resultDateIso": "2026-07-24",
+      "sourceUrl": "https://dokuman.osym.gov.tr/web/2026/7/kpss-20261-yerlestirme-sonuclarina-liskin-sayisal-bilgiler-24vo0pj5.pdf",
+      "applicantsTotal": 249297,
+      "vacanciesTotal": 2083,
+      "placedTotal": 2082,
+      "unfilledTotal": 1,
+      "educationLevelsCovered": [
+        "LISANS",
+        "ONLISANS",
+        "ORTAOGRETIM"
+      ],
+      "complete": true
+    }
+  ],
+  "sayisalBilgiler": {
+    "KPSS-2025/1": {
+      "period_code": "KPSS-2025/1",
+      "source_pdf": "kpss_2025_1_sayisal.pdf",
+      "page_count": 1,
+      "totals": {
+        "LISANS": {
+          "applicants": 107046,
+          "vacancies": 1593,
+          "placed": 1575,
+          "unfilled": 18
+        },
+        "ONLISANS": {
+          "applicants": 105317,
+          "vacancies": 689,
+          "placed": 689,
+          "unfilled": 0
+        },
+        "ORTAOGRETIM": {
+          "applicants": 80014,
+          "vacancies": 391,
+          "placed": 391,
+          "unfilled": 0
+        },
+        "TOTAL": {
+          "applicants": 292377,
+          "vacancies": 2673,
+          "placed": 2655,
+          "unfilled": 18
+        }
+      }
+    },
+    "KPSS-2025/2": {
+      "period_code": "KPSS-2025/2",
+      "source_pdf": "kpss_2025_2_sayisal.pdf",
+      "page_count": 1,
+      "totals": {
+        "LISANS": {
+          "applicants": 121561,
+          "vacancies": 1781,
+          "placed": 1778,
+          "unfilled": 3
+        },
+        "ONLISANS": {
+          "applicants": 98829,
+          "vacancies": 1262,
+          "placed": 1262,
+          "unfilled": 0
+        },
+        "ORTAOGRETIM": {
+          "applicants": 112325,
+          "vacancies": 689,
+          "placed": 689,
+          "unfilled": 0
+        },
+        "TOTAL": {
+          "applicants": 332715,
+          "vacancies": 3732,
+          "placed": 3729,
+          "unfilled": 3
+        }
+      }
+    },
+    "KPSS-2026/1": {
+      "period_code": "KPSS-2026/1",
+      "source_pdf": "kpss_2026_1_sayisal.pdf",
+      "page_count": 1,
+      "totals": {
+        "LISANS": {
+          "applicants": 104148,
+          "vacancies": 977,
+          "placed": 976,
+          "unfilled": 1
+        },
+        "ONLISANS": {
+          "applicants": 70990,
+          "vacancies": 828,
+          "placed": 828,
+          "unfilled": 0
+        },
+        "ORTAOGRETIM": {
+          "applicants": 74159,
+          "vacancies": 278,
+          "placed": 278,
+          "unfilled": 0
+        },
+        "TOTAL": {
+          "applicants": 249297,
+          "vacancies": 2083,
+          "placed": 2082,
+          "unfilled": 1
+        }
+      }
+    }
+  },
+  "reconciliation": {
+    "KPSS-2025/1_LISANS": {
+      "source_file": "kpss_2025_1_minmax_lisans.pdf",
+      "sha256": "61f5312e925f22676fb22f970d1a8275d713c7602c3c515703a8d34e28720515",
+      "parsed_rows": 798,
+      "parsed_vacancies": 1593,
+      "parsed_placed": 1575,
+      "parsed_unfilled": 18,
+      "null_min_score_rows": 11,
+      "official_sayisal": {
+        "applicants": 107046,
+        "vacancies": 1593,
+        "placed": 1575,
+        "unfilled": 18
+      },
+      "exact_reconciled": true,
+      "unparsed_lines_count": 0
+    },
+    "KPSS-2025/1_ONLISANS": {
+      "source_file": "kpss_2025_1_minmax_onlisans.pdf",
+      "sha256": "96daaf8508b4ddbcf028f0a58f53d24c801a35893c516083668bbc48fa203d10",
+      "parsed_rows": 418,
+      "parsed_vacancies": 689,
+      "parsed_placed": 689,
+      "parsed_unfilled": 0,
+      "null_min_score_rows": 0,
+      "official_sayisal": {
+        "applicants": 105317,
+        "vacancies": 689,
+        "placed": 689,
+        "unfilled": 0
+      },
+      "exact_reconciled": true,
+      "unparsed_lines_count": 0
+    },
+    "KPSS-2025/1_ORTAOGRETIM": {
+      "source_file": "kpss_2025_1_minmax_ortaogretim.pdf",
+      "sha256": "0496e1c3222cddd8e97ed0ab90795e21ca8f983cb312bffff0e4f91754956dbc",
+      "parsed_rows": 175,
+      "parsed_vacancies": 391,
+      "parsed_placed": 391,
+      "parsed_unfilled": 0,
+      "null_min_score_rows": 0,
+      "official_sayisal": {
+        "applicants": 80014,
+        "vacancies": 391,
+        "placed": 391,
+        "unfilled": 0
+      },
+      "exact_reconciled": true,
+      "unparsed_lines_count": 0
+    },
+    "KPSS-2025/2_LISANS": {
+      "source_file": "kpss_2025_2_minmax_lisans.pdf",
+      "sha256": "47ddb7205cdb24ba360333f0416e96ee7298428356bab3b42c5de5622e997970",
+      "parsed_rows": 990,
+      "parsed_vacancies": 1781,
+      "parsed_placed": 1778,
+      "parsed_unfilled": 3,
+      "null_min_score_rows": 0,
+      "official_sayisal": {
+        "applicants": 121561,
+        "vacancies": 1781,
+        "placed": 1778,
+        "unfilled": 3
+      },
+      "exact_reconciled": true,
+      "unparsed_lines_count": 0
+    },
+    "KPSS-2025/2_ONLISANS": {
+      "source_file": "kpss_2025_2_minmax_onlisans.pdf",
+      "sha256": "21c1ac61b2cd3fd743718977376d2030dfa0dcd16dc58d763f12f277381cd919",
+      "parsed_rows": 570,
+      "parsed_vacancies": 1262,
+      "parsed_placed": 1262,
+      "parsed_unfilled": 0,
+      "null_min_score_rows": 0,
+      "official_sayisal": {
+        "applicants": 98829,
+        "vacancies": 1262,
+        "placed": 1262,
+        "unfilled": 0
+      },
+      "exact_reconciled": true,
+      "unparsed_lines_count": 0
+    },
+    "KPSS-2025/2_ORTAOGRETIM": {
+      "source_file": "kpss_2025_2_minmax_ortaogretim.pdf",
+      "sha256": "8da522dfd7474030a6c1bac0251ecdc6209fb60f9d9600390eff08869e1ffc2b",
+      "parsed_rows": 248,
+      "parsed_vacancies": 689,
+      "parsed_placed": 689,
+      "parsed_unfilled": 0,
+      "null_min_score_rows": 0,
+      "official_sayisal": {
+        "applicants": 112325,
+        "vacancies": 689,
+        "placed": 689,
+        "unfilled": 0
+      },
+      "exact_reconciled": true,
+      "unparsed_lines_count": 0
+    },
+    "KPSS-2026/1_LISANS": {
+      "source_file": "kpss_2026_1_minmax_lisans.pdf",
+      "sha256": "920a9597eb645a4a8fe96c79d21f3dc25baa36b9a4fea338ae6335df300efc8c",
+      "parsed_rows": 555,
+      "parsed_vacancies": 977,
+      "parsed_placed": 976,
+      "parsed_unfilled": 1,
+      "null_min_score_rows": 1,
+      "official_sayisal": {
+        "applicants": 104148,
+        "vacancies": 977,
+        "placed": 976,
+        "unfilled": 1
+      },
+      "exact_reconciled": true,
+      "unparsed_lines_count": 0
+    },
+    "KPSS-2026/1_ONLISANS": {
+      "source_file": "kpss_2026_1_minmax_onlisans.pdf",
+      "sha256": "a3c1a300af32dc26b60c4c9ff2caf95a2738bb3ea2d8125ad8aacb54db4a36c1",
+      "parsed_rows": 410,
+      "parsed_vacancies": 828,
+      "parsed_placed": 828,
+      "parsed_unfilled": 0,
+      "null_min_score_rows": 0,
+      "official_sayisal": {
+        "applicants": 70990,
+        "vacancies": 828,
+        "placed": 828,
+        "unfilled": 0
+      },
+      "exact_reconciled": true,
+      "unparsed_lines_count": 0
+    },
+    "KPSS-2026/1_ORTAOGRETIM": {
+      "source_file": "kpss_2026_1_minmax_ortaogretim.pdf",
+      "sha256": "7082ee582542d31cfa3ff5a67c3cb1fceb5a1a1ea7d4b477b6b39fb0b35c0ae2",
+      "parsed_rows": 141,
+      "parsed_vacancies": 278,
+      "parsed_placed": 278,
+      "parsed_unfilled": 0,
+      "null_min_score_rows": 0,
+      "official_sayisal": {
+        "applicants": 74159,
+        "vacancies": 278,
+        "placed": 278,
+        "unfilled": 0
+      },
+      "exact_reconciled": true,
+      "unparsed_lines_count": 0
+    }
+  },
+  "unparsedSamples": {
+    "KPSS-2025/1_LISANS": [],
+    "KPSS-2025/1_ONLISANS": [],
+    "KPSS-2025/1_ORTAOGRETIM": [],
+    "KPSS-2025/2_LISANS": [],
+    "KPSS-2025/2_ONLISANS": [],
+    "KPSS-2025/2_ORTAOGRETIM": [],
+    "KPSS-2026/1_LISANS": [],
+    "KPSS-2026/1_ONLISANS": [],
+    "KPSS-2026/1_ORTAOGRETIM": []
+  },
+  "totalParsedRows": 4305,
+  "comparisonSummary": {
+    "EXACT_COMPARABLE": 92,
+    "PARTIALLY_COMPARABLE": 1281,
+    "STRONGLY_COMPARABLE": 10,
+    "INSUFFICIENT_DATA": 439
+  },
+  "comparisonMappingsCount": 1383,
+  "salaryCircular": {
+    "issuer": "T.C. Hazine ve Maliye Bakanlığı - Kamu Mali Yönetim ve Dönüşüm Genel Müdürlüğü",
+    "title": "2026 Yılı Temmuz Ayına Ait Mali ve Sosyal Haklara İlişkin Genelge",
+    "circularDateIso": "2026-07-03",
+    "documentNumber": "27998389-010.06.02-4870801",
+    "seriesNumber": "5",
+    "validFromIso": "2026-07-01",
+    "validToIso": "2026-12-31",
+    "sourceUrl": "https://ms.hmb.gov.tr/uploads/2026/07/2026-Yili-Temmuz-Ayina-Ait-Mali-ve-Sosyal-Haklara-Iliskin-Genelge-9b5304ed658d77cb.pdf",
+    "sha256": "e1b4531dcb4c9cf9d141590e960d1d8bd2ae582765aec2dd39a0d065a074ac1c",
+    "monthlyCoefficient": 1.575512,
+    "baseSalaryCoefficient": 25.794915,
+    "sidePaymentCoefficient": 0.499649,
+    "childAllowanceUnder6Try": 787.76,
+    "childAllowanceOver6Try": 393.88,
+    "khk399ContractCeilingTry": 86231.6,
+    "bkk715754ContractCeilingTry": 76873.55,
+    "note": "Resmî PDF indirildi ve SHA-256 doğrulandı. Katsayılar resmî HMB genelgesi ve doğrulanan duyuru kaydından alınmıştır; PDF görsel/taranmış biçimde olduğundan otomatik OCR yerine resmî duyuru çapraz doğrulaması yapılmıştır."
+  }
+}

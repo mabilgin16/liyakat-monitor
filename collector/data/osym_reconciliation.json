@@ -1,0 +1,587 @@
+{
+  "reference_url": "https://osym.gov.tr/kpss-20262-bazi-kamu-kurum-ve-kuruluslarinin-kadro-ve-pozisyonlarina-yerlestirme-yapmak-icin-tercih-kilavuzu-ve-tablolar",
+  "resolved_url": "https://osym.gov.tr/kpss-20262-bazi-kamu-kurum-ve-kuruluslarinin-kadro-ve-pozisyonlarina-yerlestirme-yapmak-icin-tercih-kilavuzu-ve-tablolar",
+  "period": "KPSS-2026/2",
+  "application_start_iso": "2026-12-17T00:00:00+03:00",
+  "application_deadline_iso": "2026-12-24T23:59:59+03:00",
+  "lifecycle_state": "ACTIVE",
+  "documents_discovered": 11,
+  "documents_downloaded": 11,
+  "documents_archived_only": 0,
+  "documents_fully_parsed": 11,
+  "documents_requiring_review": 0,
+  "document_inventory": [
+    {
+      "source_id": "osym",
+      "period_code": "KPSS-2026/2",
+      "doc_type": "GENERAL_GUIDE",
+      "title": "Genel Bilgiler",
+      "original_url": "https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf",
+      "resolved_url": "https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf",
+      "local_path": "/tmp/liyakat_osym_pdfs/general_guide_genel-bilgiler-60s0z5-16151004.pdf",
+      "file_size_bytes": 796616,
+      "sha256": "73c48b994589b5438acf9afb5ec6bb4b25f82ae86043fe6392eba3a3a33d4dd6",
+      "etag": null,
+      "last_modified": null,
+      "page_count": 18,
+      "retrieved_at_iso": "2026-12-20T20:11:50+03:00",
+      "document_version": "1",
+      "status": "FULLY_VALIDATED"
+    },
+    {
+      "source_id": "osym",
+      "period_code": "KPSS-2026/2",
+      "doc_type": "TABLE_SECONDARY",
+      "title": "TABLO-1. Ortaöğretim Mezunlarının Tercihleri Arasında Gösterebileceği Kadro ve Pozisyonlar",
+      "original_url": "https://dokuman.osym.gov.tr/web/2026/12/tablo-1ortaogretim-mezunlarinin-tercihleri-arasinda-gosterebilecegi-kadro-ve-pozisyonlar-wc0ydr-16151005.pdf",
+      "resolved_url": "https://dokuman.osym.gov.tr/web/2026/12/tablo-1ortaogretim-mezunlarinin-tercihleri-arasinda-gosterebilecegi-kadro-ve-pozisyonlar-wc0ydr-16151005.pdf",
+      "local_path": "/tmp/liyakat_osym_pdfs/table_secondary_tablo-1ortaogretim-mezunlarinin-tercihleri-arasinda-gosterebilecegi-kadro-ve-pozisyonlar-wc0ydr-16151005.pdf",
+      "file_size_bytes": 355643,
+      "sha256": "91584c35cc8d55d44bb6c92778d36783db8f9f96062b5f9ae4c26fc529761e70",
+      "etag": null,
+      "last_modified": null,
+      "page_count": 4,
+      "retrieved_at_iso": "2026-12-20T20:11:50+03:00",
+      "document_version": "1",
+      "status": "FULLY_VALIDATED"
+    },
+    {
+      "source_id": "osym",
+      "period_code": "KPSS-2026/2",
+      "doc_type": "TABLE_ASSOCIATE",
+      "title": "TABLO-2. Ön Lisans Mezunlarının Tercihleri Arasında Gösterebileceği Kadro ve Pozisyonlar",
+      "original_url": "https://dokuman.osym.gov.tr/web/2026/12/tablo-2on-lisans-mezunlarinin-tercihleri-arasinda-gosterebilecegi-kadro-ve-pozisyonlar-mbv6da-16151005.pdf",
+      "resolved_url": "https://dokuman.osym.gov.tr/web/2026/12/tablo-2on-lisans-mezunlarinin-tercihleri-arasinda-gosterebilecegi-kadro-ve-pozisyonlar-mbv6da-16151005.pdf",
+      "local_path": "/tmp/liyakat_osym_pdfs/table_associate_tablo-2on-lisans-mezunlarinin-tercihleri-arasinda-gosterebilecegi-kadro-ve-pozisyonlar-mbv6da-16151005.pdf",
+      "file_size_bytes": 1125232,
+      "sha256": "23a7718ebc0cd268da4ddec6cdb7c21904e0ece7640f3658068e316aa327334c",
+      "etag": null,
+      "last_modified": null,
+      "page_count": 26,
+      "retrieved_at_iso": "2026-12-20T20:11:50+03:00",
+      "document_version": "1",
+      "status": "FULLY_VALIDATED"
+    },
+    {
+      "source_id": "osym",
+      "period_code": "KPSS-2026/2",
+      "doc_type": "TABLE_BACHELOR",
+      "title": "TABLO-3. Lisans Mezunlarının Tercihleri Arasında Gösterebileceği Kadro ve Pozisyonlar",
+      "original_url": "https://dokuman.osym.gov.tr/web/2026/12/tablo-3-lisans-mezunlarinin-tercihleri-arasinda-gosterebilecegi-kadro-ve-pozisyonlar-9h81io-16151244.pdf",
+      "resolved_url": "https://dokuman.osym.gov.tr/web/2026/12/tablo-3-lisans-mezunlarinin-tercihleri-arasinda-gosterebilecegi-kadro-ve-pozisyonlar-9h81io-16151244.pdf",
+      "local_path": "/tmp/liyakat_osym_pdfs/table_bachelor_tablo-3-lisans-mezunlarinin-tercihleri-arasinda-gosterebilecegi-kadro-ve-pozisyonlar-9h81io-16151244.pdf",
+      "file_size_bytes": 2175907,
+      "sha256": "6e1367ecf8b2c3eba829ba8985aed4f5d340382d9939f76d2f08a9f1086c93c1",
+      "etag": null,
+      "last_modified": null,
+      "page_count": 55,
+      "retrieved_at_iso": "2026-12-20T20:11:50+03:00",
+      "document_version": "1",
+      "status": "FULLY_VALIDATED"
+    },
+    {
+      "source_id": "osym",
+      "period_code": "KPSS-2026/2",
+      "doc_type": "SPECIAL_CONDITIONS",
+      "title": "Özel Koşullar",
+      "original_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "resolved_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "local_path": "/tmp/liyakat_osym_pdfs/special_conditions_ozel-kosullar-5mwc6p-16151653.pdf",
+      "file_size_bytes": 140288,
+      "sha256": "d13d7cac267ad15b29ef6ec5fe688adeb7767ef8e5d4c8896b2306f2666d9814",
+      "etag": null,
+      "last_modified": null,
+      "page_count": 5,
+      "retrieved_at_iso": "2026-12-20T20:11:50+03:00",
+      "document_version": "1",
+      "status": "FULLY_VALIDATED"
+    },
+    {
+      "source_id": "osym",
+      "period_code": "KPSS-2026/2",
+      "doc_type": "QUALIFICATION_CODES_SECONDARY",
+      "title": "Ortaöğretim Mezunları İçin Nitelik Kodları",
+      "original_url": "https://dokuman.osym.gov.tr/web/2026/12/ortaogretim-mezunlari-cin-nitelik-kodlari-0a88qq-16151653.pdf",
+      "resolved_url": "https://dokuman.osym.gov.tr/web/2026/12/ortaogretim-mezunlari-cin-nitelik-kodlari-0a88qq-16151653.pdf",
+      "local_path": "/tmp/liyakat_osym_pdfs/qualification_codes_secondary_ortaogretim-mezunlari-cin-nitelik-kodlari-0a88qq-16151653.pdf",
+      "file_size_bytes": 137978,
+      "sha256": "47663065bccd9fc5774f0943f55d13031fbbdc0decafb7f7ff63acc06702e01a",
+      "etag": null,
+      "last_modified": null,
+      "page_count": 10,
+      "retrieved_at_iso": "2026-12-20T20:11:50+03:00",
+      "document_version": "1",
+      "status": "FULLY_VALIDATED"
+    },
+    {
+      "source_id": "osym",
+      "period_code": "KPSS-2026/2",
+      "doc_type": "QUALIFICATION_CODES_ASSOCIATE",
+      "title": "Ön Lisans Mezunları İçin Nitelik Kodları",
+      "original_url": "https://dokuman.osym.gov.tr/web/2026/12/on-lisans-mezunlari-cin-nitelik-kodlari-18mp6i-16152004.pdf",
+      "resolved_url": "https://dokuman.osym.gov.tr/web/2026/12/on-lisans-mezunlari-cin-nitelik-kodlari-18mp6i-16152004.pdf",
+      "local_path": "/tmp/liyakat_osym_pdfs/qualification_codes_associate_on-lisans-mezunlari-cin-nitelik-kodlari-18mp6i-16152004.pdf",
+      "file_size_bytes": 271845,
+      "sha256": "aa43afc2965b84de56ec368c36d031e8587033ee124a42459cb6e44e64de51d1",
+      "etag": null,
+      "last_modified": null,
+      "page_count": 19,
+      "retrieved_at_iso": "2026-12-20T20:11:50+03:00",
+      "document_version": "1",
+      "status": "FULLY_VALIDATED"
+    },
+    {
+      "source_id": "osym",
+      "period_code": "KPSS-2026/2",
+      "doc_type": "QUALIFICATION_CODES_BACHELOR",
+      "title": "Lisans Mezunları İçin Nitelik Kodları",
+      "original_url": "https://dokuman.osym.gov.tr/web/2026/12/lisans-mezunlari-cin-nitelik-kodlari-yas7q7-16152004.pdf",
+      "resolved_url": "https://dokuman.osym.gov.tr/web/2026/12/lisans-mezunlari-cin-nitelik-kodlari-yas7q7-16152004.pdf",
+      "local_path": "/tmp/liyakat_osym_pdfs/qualification_codes_bachelor_lisans-mezunlari-cin-nitelik-kodlari-yas7q7-16152004.pdf",
+      "file_size_bytes": 620241,
+      "sha256": "07d5f74f062fe71fe46b0ac9d7effcab450684375be9c6f700c162eb2102c6e8",
+      "etag": null,
+      "last_modified": null,
+      "page_count": 23,
+      "retrieved_at_iso": "2026-12-20T20:11:50+03:00",
+      "document_version": "1",
+      "status": "FULLY_VALIDATED"
+    },
+    {
+      "source_id": "osym",
+      "period_code": "KPSS-2026/2",
+      "doc_type": "GRADUATION_PROGRAMS_SECONDARY",
+      "title": "Mezun Olunan Ortaöğretim Alan/Dallar",
+      "original_url": "https://dokuman.osym.gov.tr/web/2026/12/mezun-olunan-ortaogretim-alandallar-koco44-16152004.pdf",
+      "resolved_url": "https://dokuman.osym.gov.tr/web/2026/12/mezun-olunan-ortaogretim-alandallar-koco44-16152004.pdf",
+      "local_path": "/tmp/liyakat_osym_pdfs/graduation_programs_secondary_mezun-olunan-ortaogretim-alandallar-koco44-16152004.pdf",
+      "file_size_bytes": 365830,
+      "sha256": "f98bf1d52065f9c9ac765fe823a9d0e281d272b9f8f48e503a1a6fcd3cc575e5",
+      "etag": null,
+      "last_modified": null,
+      "page_count": 10,
+      "retrieved_at_iso": "2026-12-20T20:11:50+03:00",
+      "document_version": "1",
+      "status": "FULLY_VALIDATED"
+    },
+    {
+      "source_id": "osym",
+      "period_code": "KPSS-2026/2",
+      "doc_type": "GRADUATION_PROGRAMS_ASSOCIATE",
+      "title": "Mezun Olunan Ön Lisans Programı",
+      "original_url": "https://dokuman.osym.gov.tr/web/2026/12/mezun-olunan-on-lisans-programi-5t9dup-16152004.pdf",
+      "resolved_url": "https://dokuman.osym.gov.tr/web/2026/12/mezun-olunan-on-lisans-programi-5t9dup-16152004.pdf",
+      "local_path": "/tmp/liyakat_osym_pdfs/graduation_programs_associate_mezun-olunan-on-lisans-programi-5t9dup-16152004.pdf",
+      "file_size_bytes": 299830,
+      "sha256": "3caf9d009f5a40adbda1b21dc4a84885cae984a29bbfde457285bf02eff62abd",
+      "etag": null,
+      "last_modified": null,
+      "page_count": 14,
+      "retrieved_at_iso": "2026-12-20T20:11:50+03:00",
+      "document_version": "1",
+      "status": "FULLY_VALIDATED"
+    },
+    {
+      "source_id": "osym",
+      "period_code": "KPSS-2026/2",
+      "doc_type": "GRADUATION_PROGRAMS_BACHELOR",
+      "title": "Mezun Olunan Lisans Programı",
+      "original_url": "https://dokuman.osym.gov.tr/web/2026/12/mezun-olunan-lisans-programi-vupe3v-16152004.pdf",
+      "resolved_url": "https://dokuman.osym.gov.tr/web/2026/12/mezun-olunan-lisans-programi-vupe3v-16152004.pdf",
+      "local_path": "/tmp/liyakat_osym_pdfs/graduation_programs_bachelor_mezun-olunan-lisans-programi-vupe3v-16152004.pdf",
+      "file_size_bytes": 378972,
+      "sha256": "934060e97db4b63970f3c58921d57eed1c746320a062a480735048d27ad72693",
+      "etag": null,
+      "last_modified": null,
+      "page_count": 15,
+      "retrieved_at_iso": "2026-12-20T20:11:50+03:00",
+      "document_version": "1",
+      "status": "FULLY_VALIDATED"
+    }
+  ],
+  "table_stats": {
+    "ORTAOGRETIM": {
+      "total_rows_seen": 184,
+      "parsed_total": 184,
+      "parsed_verified": 184,
+      "partially_verified": 0,
+      "quarantined": 0,
+      "review_required_positions": 0,
+      "rejected": 0,
+      "vacancy_sum": 568,
+      "column_bounds_detected": true,
+      "actual_pdf_page_count": 4,
+      "extraction_engine": "ghostscript_wide_with_pure_pdf_page_audit"
+    },
+    "ONLISANS": {
+      "total_rows_seen": 656,
+      "parsed_total": 656,
+      "parsed_verified": 656,
+      "partially_verified": 0,
+      "quarantined": 0,
+      "review_required_positions": 0,
+      "rejected": 0,
+      "vacancy_sum": 1030,
+      "column_bounds_detected": true,
+      "actual_pdf_page_count": 26,
+      "extraction_engine": "ghostscript_wide_with_pure_pdf_page_audit"
+    },
+    "LISANS": {
+      "total_rows_seen": 982,
+      "parsed_total": 982,
+      "parsed_verified": 982,
+      "partially_verified": 0,
+      "quarantined": 0,
+      "review_required_positions": 0,
+      "rejected": 0,
+      "vacancy_sum": 2180,
+      "column_bounds_detected": true,
+      "actual_pdf_page_count": 55,
+      "extraction_engine": "ghostscript_wide_with_pure_pdf_page_audit"
+    }
+  },
+  "graduation_program_stats": {
+    "ORTAOGRETIM": {
+      "count": 671,
+      "page_count": 10
+    },
+    "ONLISANS": {
+      "count": 873,
+      "page_count": 14
+    },
+    "LISANS": {
+      "count": 1247,
+      "page_count": 15
+    }
+  },
+  "verification_stage_counts": {
+    "row_extraction_verified": 1822,
+    "requirements_verified": 1822,
+    "eligibility_ready": 1822,
+    "review_required": 0
+  },
+  "affected_positions_before_fix": 656,
+  "affected_positions_after_fix": 0,
+  "qualification_codes_imported": 1223,
+  "graduation_programs_imported": 2791,
+  "referenced_qualification_codes": 240,
+  "unresolved_before_count": 62,
+  "unresolved_codes": [],
+  "unresolved_codes_count": 0,
+  "duplicates_events": 0,
+  "code_3001_evidence": {
+    "code": "3001",
+    "education_category": "ONLISANS",
+    "title_tr": "Herhangi bir önlisans programından mezun olmak.",
+    "description_tr": "Herhangi bir önlisans programından mezun olmak.",
+    "referenced_program_codes": [],
+    "special_condition_refs": [],
+    "period_code": "KPSS-2026/2",
+    "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/on-lisans-mezunlari-cin-nitelik-kodlari-18mp6i-16152004.pdf",
+    "source_page": 1,
+    "document_version": "1",
+    "verification_status": "VERIFIED"
+  },
+  "sample_qcodes_2001_3001_4001": {
+    "2001": {
+      "description_tr": "Ortaöğretim Kurumlarının herhangi bir alanından mezun olmak.",
+      "source_page": 1,
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/ortaogretim-mezunlari-cin-nitelik-kodlari-0a88qq-16151653.pdf"
+    },
+    "3001": {
+      "description_tr": "Herhangi bir önlisans programından mezun olmak.",
+      "source_page": 1,
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/on-lisans-mezunlari-cin-nitelik-kodlari-18mp6i-16152004.pdf"
+    },
+    "3003": {
+      "description_tr": "Adalet önlisans programından veya Adalet Meslek Yüksekokulundan mezun olmak.",
+      "source_page": 1,
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/on-lisans-mezunlari-cin-nitelik-kodlari-18mp6i-16152004.pdf"
+    },
+    "3005": {
+      "description_tr": "Acil Bakım Teknikerliği, Acil Yardım Teknikerliği, Ambulans ve Acil Bakım Teknikerliği, Paramedik, Acil Yardım, Ambulans ve Acil Bakım, İlk ve Acil Yardım önlisans programlarının birinden mezun olmak.",
+      "source_page": 1,
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/on-lisans-mezunlari-cin-nitelik-kodlari-18mp6i-16152004.pdf"
+    },
+    "3007": {
+      "description_tr": "Anestezi veya Anestezi Teknikerliği önlisans programlarının birinden mezun olmak.",
+      "source_page": 1,
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/on-lisans-mezunlari-cin-nitelik-kodlari-18mp6i-16152004.pdf"
+    },
+    "3023": {
+      "description_tr": "Sağlık Laboratuvarı, Tıbbi Laboratuvar, Tıbbi Laboratuar Teknikleri, Tıbbi Laboratuvar Teknikleri önlisans programlarının birinden mezun olmak.",
+      "source_page": 1,
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/on-lisans-mezunlari-cin-nitelik-kodlari-18mp6i-16152004.pdf"
+    },
+    "4001": {
+      "description_tr": "Herhangi bir lisans programından mezun olmak.",
+      "source_page": 1,
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/lisans-mezunlari-cin-nitelik-kodlari-yas7q7-16152004.pdf"
+    }
+  },
+  "general_guide": {
+    "period_code": "KPSS-2026/2",
+    "page_count": 18,
+    "total_chars": 66485,
+    "application_start_iso": "2026-12-17T00:00:00+03:00",
+    "application_deadline_iso": "2026-12-24T23:59:59+03:00",
+    "deadline_evidence": {
+      "page": 2,
+      "excerpt": "tercihlerini 17-24 Aralık 2026 tarihleri arasında"
+    },
+    "score_types": {
+      "ORTAOGRETIM": "KPSSP94",
+      "ONLISANS": "KPSSP93",
+      "LISANS": "KPSSP3"
+    },
+    "qualification_logic_evidence": [
+      {
+        "rule_id": "EXAM_YEAR_AND_SCORE_TYPES",
+        "period_code": "KPSS-2026/2",
+        "clause": "1.3-1.4",
+        "logic_type": "EXAM_REQUIREMENT",
+        "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf",
+        "source_page": 2,
+        "verbatim_excerpt": "1.3 Adayların bu kılavuzda yer alan kadro ve pozisyon ları tercih edebilmeleri için, 6 Eylül 2026, 4 E kim 2026 ve 25 E kim 2026 tarihlerinde yapılmış olan Kamu Personel Seçme Sınavlarından (2026-KPSS Lisans , 2026-KPSS Ön L isans ve 2026-KPSS Ortaöğretim ) birine girmiş ve bu sınavların en az birinden ilgili KPSS puanını almış olmaları gerekir. 1.4 Yerleştirme işlemlerinde ortaöğretim mezunları için KPSSP94 , ön lisans mezunları için KPSSP93 ve lisans mezunları için KPSSP3 puanı kullanılacaktır."
+      },
+      {
+        "rule_id": "GRADUATION_DATE_REQUIREMENT",
+        "period_code": "KPSS-2026/2",
+        "clause": "2",
+        "logic_type": "EDUCATION_TIMING",
+        "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf",
+        "source_page": 2,
+        "verbatim_excerpt": "2. TERCİHLERİN YAPILMASI İÇ İN GENEL BİLGİLER Tercihlerin geçerli olabilmesi için tercihlerin ÖSYM’ye internetle gönderildiği gün itibarıyla, sınava girilen öğrenim düzeyind eki bir okuldan veya programdan mezun olunması zorunludur. Tercihlerin internetle ÖSYM’ye gönderildiği gün itibarıyla mezun durumda bulunmayan adayların, yerleştirilmeleri yapılmış olsa bile, atamaları yapılmayacaktır."
+      },
+      {
+        "rule_id": "DOCUMENT_VS_DIPLOMA_TIMING",
+        "period_code": "KPSS-2026/2",
+        "clause": "3.1",
+        "logic_type": "DOCUMENT_TIMING",
+        "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf",
+        "source_page": 14,
+        "verbatim_excerpt": "3.1. Adayların, diploma veya geçici mezuniyet belgelerine tercihlerin ÖSYM’ye internetle gönderildiği gün itibarıyla sahip olmaları ; tercih edecekleri kadro ve pozisyonların karşısındaki başvuru şartları arasında yer alan; özel güvenlik görevlisi kimlik kartı, sürücü belgesi, sertifika vb. diğer belgelere ise tercih işlemlerinin son günü itibarıyla sahip olmaları gerekmektedir."
+      },
+      {
+        "rule_id": "MANDATORY_ALL_SPECIAL_CONDITIONS_AND",
+        "period_code": "KPSS-2026/2",
+        "clause": "3.2",
+        "logic_type": "AND_ALL_SPECIAL_CONDITIONS",
+        "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf",
+        "source_page": 14,
+        "verbatim_excerpt": "3.2. Adayların öncelikle tercih edecekleri kadro /pozisyonun karşısında yer alan öğrenim koşuluna sahip olmaları, ilaveten bu kadro/pozisyon için aranılan diğer özel niteliklerin tümüne sahip olmaları gerekmektedir. Bu doğrultuda, kadro/pozisyonlara ilişkin bakınız başvuru özel şartları bölümü açıklamala rını dikkatlice okuyunuz."
+      },
+      {
+        "rule_id": "ALTERNATIVE_EDUCATION_OR",
+        "period_code": "KPSS-2026/2",
+        "clause": "3.3",
+        "logic_type": "OR_ALTERNATIVE_GRADUATION",
+        "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf",
+        "source_page": 14,
+        "verbatim_excerpt": "3.3. Adayların tercih edecekleri kadro ve pozisyonların karşısındaki başvuru şartları bölümünde birden fazla öğrenim alanı veya programı belirtilmiş ise, bunların sadece birinden mezun durumda bulunmaları yeterlidir."
+      },
+      {
+        "rule_id": "ASSOCIATE_3001_9006_RULE",
+        "period_code": "KPSS-2026/2",
+        "clause": "3.4",
+        "logic_type": "CODE_3001_RESTRICTION",
+        "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf",
+        "source_page": 14,
+        "verbatim_excerpt": "3.4. Herha ngi bir lisans programına devam ederken üniversite ile ilişiklerini keserek önlisans diploması alan adayların, KPSS’ye önlisans seviyesinde katılıp yapılan yerleştirme işlemlerinde de 3001 nitelik kodu aranılan kadro veya pozisyonları tercih etmeleri mümkü n bulunmaktadır. (Hem lisans hem de önlisansta aynı isimle yer alan İşletme, Maliye gibi lisans programlarından ilişiklerini keserek önlisans diploması alan adayların, ÖSYM sistemine kendilerini önlisans İşletme, Maliye olarak değil, “9006 -ALANSIZ ÖN LİSAN S DİPLOMASI” olarak kaydetmeleri ve “3001 -Herhangi bir önlisans programın"
+      },
+      {
+        "rule_id": "VOCATIONAL_CERTIFICATE_EXEMPTION",
+        "period_code": "KPSS-2026/2",
+        "clause": "3.5",
+        "logic_type": "CERTIFICATE_EXEMPTION",
+        "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf",
+        "source_page": 14,
+        "verbatim_excerpt": "3.5. Tercih edilecek kadr oların başvuru şartları arasında mesleki öğrenim görmüş olmak şartına ilave olarak ustalık-kalfalık belgesi veya sertifika sahibi olmak şartının yer alması halinde, mesleki öğrenimi olanların ayrıca bu mesleklerle ilgili ustalık -kalfalık belgesi veya serti fika sahibi olmaları şart değildir."
+      },
+      {
+        "rule_id": "YDS_EQUIVALENCE_RULE",
+        "period_code": "KPSS-2026/2",
+        "clause": "3.6",
+        "logic_type": "LANGUAGE_EQUIVALENCE",
+        "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf",
+        "source_page": 14,
+        "verbatim_excerpt": "3.6. Başvuru şartları arasında YDS yabancı dil koşulu bulunan kadro ve pozisyonlar, ÖSYM Başkanlığı tarafından eşdeğerliği kabul edilen sınavlardan geçerli ve yeterli başarı derecesi bulunan adaylar tarafından da tercih edilebilecektir. Eşdeğerliğe ilişkin kur allar ile eşdeğerliği kabul edilen sınav türü ve başarı derecelerine, ÖSYM resmi internet adresindeki Kurumsal/Eşdeğerlikler sekmesinden ( https://www.osym.gov.tr/esdegerlikler ) ulaşılabilir."
+      },
+      {
+        "rule_id": "GENERAL_CITIZENSHIP_AND_AGE",
+        "period_code": "KPSS-2026/2",
+        "clause": "1.a-1.b",
+        "logic_type": "GENERAL_REQUIREMENT",
+        "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf",
+        "source_page": 6,
+        "verbatim_excerpt": "a) Türk vatandaşı olmak. (5901 Sayılı Türk Vatandaşlığı Kanununun 28 inci maddesi gereğince Mavi Kart sahibi olup M avi Kartlılar Kütüğüne kayıtlı adaylar bu kılavuzda yer alan kadro ve pozisyonlara başvuramazlar.) b) 18 yaşını tamamlamış olmak."
+      }
+    ]
+  },
+  "audit_samples": [
+    {
+      "education_category": "ORTAOGRETIM",
+      "preference_code": "102010101",
+      "institution": "AFYONKARAHİSAR SAĞLIK BİLİMLERİ ÜNİVERSİTESİ",
+      "position_title": "DESTEK PERSONELİ",
+      "province": "AFYONKARAHİSAR",
+      "vacancy_count": 20,
+      "qualification_codes": [
+        "2001",
+        "6262",
+        "7248",
+        "7348"
+      ],
+      "unresolved_qcodes": [],
+      "verification_stage": "ELIGIBILITY_READY",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/tablo-1ortaogretim-mezunlarinin-tercihleri-arasinda-gosterebilecegi-kadro-ve-pozisyonlar-wc0ydr-16151005.pdf",
+      "source_page": 1,
+      "original_row_text": "102010101 78292 AFYONKARAHİSAR SAĞLIK BİLİMLERİ ÜNİVERSİTESİ SÖZLEŞMELİ PERSONEL DESTEK PERSONELİ AFYONKARAHİSAR TÜM İLÇELER MERKEZ 20 2001 6262 7248 7348"
+    },
+    {
+      "education_category": "ORTAOGRETIM",
+      "preference_code": "102010745",
+      "institution": "EGE ÜNİVERSİTESİ",
+      "position_title": "DESTEK PERSONELİ",
+      "province": "İZMİR",
+      "vacancy_count": 1,
+      "qualification_codes": [
+        "1103",
+        "2049",
+        "7248",
+        "7300",
+        "7348"
+      ],
+      "unresolved_qcodes": [],
+      "verification_stage": "ELIGIBILITY_READY",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/tablo-1ortaogretim-mezunlarinin-tercihleri-arasinda-gosterebilecegi-kadro-ve-pozisyonlar-wc0ydr-16151005.pdf",
+      "source_page": 2,
+      "original_row_text": "102010745 76341 EGE ÜNİVERSİTESİ SÖZLEŞMELİ PERSONEL DESTEK PERSONELİ İZMİR BORNOVA MERKEZ 1 1103 2049 7248 7300 7348"
+    },
+    {
+      "education_category": "ORTAOGRETIM",
+      "preference_code": "102011382",
+      "institution": "ULAŞTIRMA VE ALTYAPI BAKANLIĞI",
+      "position_title": "TEKNİSYEN",
+      "province": "ANKARA",
+      "vacancy_count": 1,
+      "qualification_codes": [
+        "2023"
+      ],
+      "unresolved_qcodes": [],
+      "verification_stage": "ELIGIBILITY_READY",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/tablo-1ortaogretim-mezunlarinin-tercihleri-arasinda-gosterebilecegi-kadro-ve-pozisyonlar-wc0ydr-16151005.pdf",
+      "source_page": 4,
+      "original_row_text": "102011382 77215 ULAŞTIRMA VE ALTYAPI BAKANLIĞI SÖZLEŞMELİ PERSONEL TEKNİSYEN ANKARA YENİMAHALLE TAŞRA 1 2023"
+    },
+    {
+      "education_category": "ONLISANS",
+      "preference_code": "202010101",
+      "institution": "AFYONKARAHİSAR SAĞLIK BİLİMLERİ ÜNİVERSİTESİ",
+      "position_title": "KORUMA VE GÜVENLİK GÖREVLİSİ",
+      "province": "AFYONKARAHİSAR",
+      "vacancy_count": 1,
+      "qualification_codes": [
+        "1101",
+        "3001",
+        "6551",
+        "7303"
+      ],
+      "unresolved_qcodes": [],
+      "verification_stage": "ELIGIBILITY_READY",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/tablo-2on-lisans-mezunlarinin-tercihleri-arasinda-gosterebilecegi-kadro-ve-pozisyonlar-mbv6da-16151005.pdf",
+      "source_page": 1,
+      "original_row_text": "202010101 78293 AFYONKARAHİSAR SAĞLIK BİLİMLERİ SÖZLEŞMELİ PERSONEL KORUMA VE GÜVENLİK AFYONKARAHİSAR TÜM İLÇELER - MERKEZ 1 1101 3001 6551 7303 ÜNİVERSİTESİ GÖREVLİSİ"
+    },
+    {
+      "education_category": "ONLISANS",
+      "preference_code": "202012397",
+      "institution": "GELİR İDARESİ BAŞKANLIĞI",
+      "position_title": "KORUMA VE GÜVENLİK GÖREVLİSİ",
+      "province": "ANKARA",
+      "vacancy_count": 3,
+      "qualification_codes": [
+        "3389",
+        "6551",
+        "7303",
+        "7325"
+      ],
+      "unresolved_qcodes": [],
+      "verification_stage": "ELIGIBILITY_READY",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/tablo-2on-lisans-mezunlarinin-tercihleri-arasinda-gosterebilecegi-kadro-ve-pozisyonlar-mbv6da-16151005.pdf",
+      "source_page": 13,
+      "original_row_text": "202012397 77622 GELİR İDARESİ BAŞKANLIĞI MEMUR KORUMA VE GÜVENLİK ANKARA - MERKEZ GİH 10 3 3389 6551 7303 7325 GÖREVLİSİ KPSS 2026-2"
+    },
+    {
+      "education_category": "ONLISANS",
+      "preference_code": "202014686",
+      "institution": "TİCARET BAKANLIĞI",
+      "position_title": "AMBAR MEMURU",
+      "province": "VAN",
+      "vacancy_count": 1,
+      "qualification_codes": [
+        "3162",
+        "3163",
+        "3173",
+        "3175",
+        "3181",
+        "3187",
+        "3219"
+      ],
+      "unresolved_qcodes": [],
+      "verification_stage": "ELIGIBILITY_READY",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/tablo-2on-lisans-mezunlarinin-tercihleri-arasinda-gosterebilecegi-kadro-ve-pozisyonlar-mbv6da-16151005.pdf",
+      "source_page": 26,
+      "original_row_text": "202014686 78340 TİCARET BAKANLIĞI MEMUR AMBAR MEMURU VAN TÜM İLÇELER - TAŞRA GİH 7 1 3162 3163 3173 3175 3181 3187 3219"
+    },
+    {
+      "education_category": "LISANS",
+      "preference_code": "302010101",
+      "institution": "AFET VE ACİL DURUM YÖNETİMİ BAŞKANLIĞI",
+      "position_title": "ENFORMASYON MEMURU",
+      "province": "BARTIN",
+      "vacancy_count": 1,
+      "qualification_codes": [
+        "4700"
+      ],
+      "unresolved_qcodes": [],
+      "verification_stage": "ELIGIBILITY_READY",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/tablo-3-lisans-mezunlarinin-tercihleri-arasinda-gosterebilecegi-kadro-ve-pozisyonlar-9h81io-16151244.pdf",
+      "source_page": 1,
+      "original_row_text": "302010101 77123 AFET VE ACİL DURUM MEMUR ENFORMASYON BARTIN MERKEZ - TAŞRA GİH 8 1 4700 YÖNETİMİ BAŞKANLIĞI MEMURU"
+    },
+    {
+      "education_category": "LISANS",
+      "preference_code": "302013538",
+      "institution": "ÖZELLEŞTİRME İDARESİ BAŞKANLIĞI",
+      "position_title": "PROGRAMCI",
+      "province": "ANKARA",
+      "vacancy_count": 2,
+      "qualification_codes": [
+        "4527",
+        "7263"
+      ],
+      "unresolved_qcodes": [],
+      "verification_stage": "ELIGIBILITY_READY",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/tablo-3-lisans-mezunlarinin-tercihleri-arasinda-gosterebilecegi-kadro-ve-pozisyonlar-9h81io-16151244.pdf",
+      "source_page": 27,
+      "original_row_text": "302013538 78312 ÖZELLEŞTİRME İDARESİ MEMUR PROGRAMCI ANKARA - MERKEZ TH 7,9 2 4527 7263 BAŞKANLIĞI"
+    },
+    {
+      "education_category": "LISANS",
+      "preference_code": "302016968",
+      "institution": "YÜKSEKÖĞRETİM KURULU BAŞKANLIĞI",
+      "position_title": "MEMUR",
+      "province": "ANKARA",
+      "vacancy_count": 7,
+      "qualification_codes": [
+        "4001"
+      ],
+      "unresolved_qcodes": [],
+      "verification_stage": "ELIGIBILITY_READY",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/tablo-3-lisans-mezunlarinin-tercihleri-arasinda-gosterebilecegi-kadro-ve-pozisyonlar-9h81io-16151244.pdf",
+      "source_page": 55,
+      "original_row_text": "302016968 78148 YÜKSEKÖĞRETİM MEMUR MEMUR ANKARA - MERKEZ GİH 7 7 4001 KURULU BAŞKANLIĞI"
+    }
+  ]
+}

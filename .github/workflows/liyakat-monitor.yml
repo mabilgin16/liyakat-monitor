@@ -1,0 +1,241 @@
+# Liyakat Resmi Kamu Ilanlari Merkezi Izleme ve Yayin Is Akisi (Asama 5.2)
+#
+# GUVENLIK VE MALIYET ILKELERI:
+# - Varsayilan izin: contents: read. Yayin isi (publish-release) yalnizca onayli kosulda contents: write alir.
+# - Uc guvenli calisma modu:
+#   1) Manuel dogrulama (mode=validate_only, publish_release=false) — yayin yapmaz.
+#   2) Sahip onayli manuel yayin (mode=publish_approved, publish_release=true).
+#   3) Zamanlanmis otomatik toplama & yayin — teslim paketinde KAPALIDIR.
+#      Etkinlestirmek icin sahip: (a) `schedule:` satirlarinin yorumunu kaldirmali ve
+#      (b) depo degiskenlerinde LIYAKAT_AUTO_PUBLISH_ENABLED=true tanimlamalidir.
+# - GitHub Public Repo + Actions + Releases = $0/ay (kredi karti / faturalandirma gerekmez).
+# - Ozel imzalama anahtari (ECDSA P-256) yalnizca GitHub Secrets icinde saklanir:
+#   LIYAKAT_MANIFEST_SIGNING_PRIVATE_KEY_PEM (private)
+#   LIYAKAT_MANIFEST_PUBLIC_KEY_PEM (optional verify step)
+
+name: Liyakat Official Recruitment Monitor
+
+on:
+  # Sahip onayindan sonra asagidaki schedule blogunu acarak zamanlanmis calismayi etkinlestirin:
+  # schedule:
+  #   - cron: '*/30 * * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Calisma modu (validate_only veya publish_approved)'
+        required: true
+        type: choice
+        default: 'validate_only'
+        options:
+          - validate_only
+          - publish_approved
+      publish_release:
+        description: 'GitHub Releases yayinini onayliyorum (yalnizca publish_approved modunda)'
+        required: false
+        type: boolean
+        default: false
+      force_refresh:
+        description: 'Kaynak bekleme suresini yok sayarak tum izinli kaynaklari kontrol et'
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: liyakat-official-monitor
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  collect-and-validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      snapshot_version: ${{ steps.summary.outputs.snapshot_version }}
+      data_changed: ${{ steps.summary.outputs.data_changed }}
+      should_publish: ${{ steps.summary.outputs.should_publish }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Restore persistent collector state from cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            collector/data/monitor_state.json
+            collector/data/latest_good_snapshot.json.gz
+          key: liyakat-monitor-state-${{ github.run_id }}
+          restore-keys: |
+            liyakat-monitor-state-
+
+      - name: Bootstrap state and last-known-good snapshot from latest GitHub Release (fresh runner fallback)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ ! -f collector/data/monitor_state.json ] || [ ! -f collector/data/latest_good_snapshot.json.gz ]; then
+            echo "Restoring state from latest release if available..."
+            mkdir -p collector/data
+            gh release download --repo "${{ github.repository }}" --pattern "monitor_state.json" --dir collector/data --clobber || true
+            gh release download --repo "${{ github.repository }}" --pattern "manifest.json" --dir collector/data/prev_dist --clobber || true
+            if [ -f collector/data/prev_dist/manifest.json ]; then
+              PREV_VER=$(python3 -c "import json; print(json.load(open('collector/data/prev_dist/manifest.json'))['snapshotVersion'])")
+              gh release download --repo "${{ github.repository }}" --pattern "liyakat_snapshot_v${PREV_VER}.json.gz" --dir collector/data --clobber || true
+              if [ -f "collector/data/liyakat_snapshot_v${PREV_VER}.json.gz" ]; then
+                cp "collector/data/liyakat_snapshot_v${PREV_VER}.json.gz" collector/data/latest_good_snapshot.json.gz
+              fi
+            fi
+          fi
+
+      - name: Run collector automated unit & end-to-end tests
+        env:
+          PYTHONPATH: collector
+        run: |
+          python3 -m unittest discover -s collector/tests -v
+
+      - name: Run production official source collector
+        env:
+          PYTHONPATH: collector
+        run: |
+          FORCE_FLAG=""
+          if [ "${{ inputs.force_refresh }}" = "true" ]; then
+            FORCE_FLAG="--force"
+          fi
+          python3 collector/monitor_service.py --mode collect $FORCE_FLAG \
+            --state-path collector/data/monitor_state.json \
+            --output-snapshot collector/data/latest_good_snapshot.json.gz \
+            --summary-path collector/data/last_run_summary.json
+
+      - name: Build dynamic versioned snapshot and signed manifest
+        env:
+          PYTHONPATH: collector
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          LIYAKAT_BASE_URL: https://github.com/${{ github.repository }}/releases/latest/download
+          LIYAKAT_MANIFEST_SIGNING_PRIVATE_KEY_PEM: ${{ secrets.LIYAKAT_MANIFEST_SIGNING_PRIVATE_KEY_PEM }}
+          LIYAKAT_SIGNING_KEY_ID: ${{ vars.LIYAKAT_SIGNING_KEY_ID || 'prod-ecdsa-p256-1' }}
+        run: |
+          REQ_KEY_FLAG=""
+          if [ "${{ inputs.mode }}" = "publish_approved" ] || [ "${{ github.event_name }}" = "schedule" ]; then
+            REQ_KEY_FLAG="--require-signing-key"
+          fi
+          python3 collector/publish_snapshot.py \
+            --snapshot collector/data/latest_good_snapshot.json.gz \
+            --dist-dir collector/data/dist \
+            --state-path collector/data/monitor_state.json \
+            --repository "${{ github.repository }}" \
+            $REQ_KEY_FLAG
+
+      - name: Verify manifest integrity and signature (if public key configured)
+        env:
+          PYTHONPATH: collector
+          LIYAKAT_MANIFEST_PUBLIC_KEY_PEM: ${{ secrets.LIYAKAT_MANIFEST_PUBLIC_KEY_PEM }}
+        run: |
+          REQ_FLAG=""
+          if [ -n "$LIYAKAT_MANIFEST_PUBLIC_KEY_PEM" ]; then
+            REQ_FLAG="--require-signature"
+          fi
+          python3 collector/manifest_verify.py \
+            --manifest collector/data/dist/manifest.json \
+            --dist-dir collector/data/dist \
+            --expected-repo "${{ github.repository }}" \
+            $REQ_FLAG
+
+      - name: Compute workflow outputs
+        id: summary
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_MODE: ${{ inputs.mode }}
+          INPUT_PUBLISH: ${{ inputs.publish_release }}
+          AUTO_PUBLISH_VAR: ${{ vars.LIYAKAT_AUTO_PUBLISH_ENABLED }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          m = json.load(open("collector/data/dist/manifest.json", encoding="utf-8"))
+          event_name = os.environ["EVENT_NAME"]
+          manual_ok = (event_name == "workflow_dispatch" and os.environ["INPUT_MODE"] == "publish_approved" and os.environ["INPUT_PUBLISH"] == "true")
+          sched_ok = (event_name == "schedule" and os.environ["AUTO_PUBLISH_VAR"] == "true")
+          should_pub = "true" if (manual_ok or sched_ok) else "false"
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"snapshot_version={m['snapshotVersion']}\n")
+              out.write(f"data_changed={str(bool(m.get('dataChanged'))).lower()}\n")
+              out.write(f"should_publish={should_pub}\n")
+          print(f"snapshot_version={m['snapshotVersion']} data_changed={m.get('dataChanged')} should_publish={should_pub}")
+          PY
+
+      - name: Save persistent collector state to cache
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            collector/data/monitor_state.json
+            collector/data/latest_good_snapshot.json.gz
+          key: liyakat-monitor-state-${{ github.run_id }}
+
+      - name: Upload dist & summary artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: liyakat-snapshot-dist
+          path: |
+            collector/data/dist/
+            collector/data/last_run_summary.json
+          retention-days: 14
+          if-no-files-found: error
+
+  publish-release:
+    needs: collect-and-validate
+    if: >-
+      needs.collect-and-validate.outputs.should_publish == 'true' &&
+      ((github.event_name == 'workflow_dispatch' && inputs.mode == 'publish_approved' && inputs.publish_release == true) ||
+       (github.event_name == 'schedule' && vars.LIYAKAT_AUTO_PUBLISH_ENABLED == 'true'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Download validated dist artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: liyakat-snapshot-dist
+          path: dist_upload
+
+      - name: Publish immutable versioned GitHub Release and update latest pointer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SNAP_VER: ${{ needs.collect-and-validate.outputs.snapshot_version }}
+          DATA_CHANGED: ${{ needs.collect-and-validate.outputs.data_changed }}
+        run: |
+          TAG="snapshot-v${SNAP_VER}"
+          SNAP_FILE="dist_upload/liyakat_snapshot_v${SNAP_VER}.json.gz"
+          MANIFEST_FILE="dist_upload/manifest.json"
+          SHA_FILE="dist_upload/manifest.json.sha256"
+          HEALTH_FILE="dist_upload/health.json"
+          STATE_FILE="dist_upload/monitor_state.json"
+
+          if [ ! -f "$SNAP_FILE" ] || [ ! -f "$MANIFEST_FILE" ]; then
+            echo "Required release assets missing!" >&2
+            exit 1
+          fi
+
+          # Degistirilemez (immutable) surum release'i yoksa olustur
+          if ! gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            ASSETS=("$SNAP_FILE" "$MANIFEST_FILE" "$SHA_FILE" "$HEALTH_FILE" "$STATE_FILE")
+            if [ -f "dist_upload/liyakat_historical_v5.json.gzbin" ]; then
+              ASSETS+=("dist_upload/liyakat_historical_v5.json.gzbin")
+            elif [ -f "dist_upload/liyakat_historical_v4.json.gzbin" ]; then
+              ASSETS+=("dist_upload/liyakat_historical_v4.json.gzbin")
+            fi
+            gh release create "$TAG" "${ASSETS[@]}" \
+              --repo "$REPO" \
+              --title "Liyakat Snapshot v${SNAP_VER}" \
+              --notes "Automated official public recruitment snapshot v${SNAP_VER} (no PII)." \
+              --latest
+          else
+            # Ayni surumde yalnizca saglik/manifest kontrol ozeti ve state guncellenir; snapshot asset korunur
+            echo "Immutable snapshot tag $TAG already exists (data_changed=$DATA_CHANGED); preserving existing snapshot asset."
+            gh release upload "$TAG" "$HEALTH_FILE" "$STATE_FILE" --repo "$REPO" --clobber
+          fi

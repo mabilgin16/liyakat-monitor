@@ -1,0 +1,7 @@
+# Liyakat Monitor - Python runtime dependencies
+# Intentionally empty: Python 3.11+ standard library only.
+# Zero PyPI runtime packages and zero paid SDKs are required.
+#
+# Optional system CLI (ONLY for local wide-table OSYM PDF layout extraction):
+#   ghostscript (-dSAFER -sDEVICE=txtwrite) -- GNU AGPLv3, NOT bundled.
+# See LICENSE_INVENTORY.md for licensing details and MIT/BSD alternatives.

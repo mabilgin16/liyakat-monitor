@@ -1,0 +1,2358 @@
+{
+  "audit_version": "stage4.1-45-codes-v1",
+  "generated_at_utc": "2026-12-21T14:54:58.363098+00:00",
+  "total_audited_codes": 45,
+  "partially_executable_count": 4,
+  "manual_review_count": 41,
+  "genel_bilgiler_referenced_count": 30,
+  "genel_bilgiler_page_count": 18,
+  "ozel_kosullar_page_count": 5,
+  "driving_license_hierarchy_audit": {
+    "source_url": "https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf",
+    "pages_checked": [
+      14,
+      15
+    ],
+    "raw_evidence": [
+      {
+        "page": 14,
+        "excerpt": "2.24. TÜRKİYE TAŞKÖMÜRÜ KURUMU GENEL MÜDÜRLÜĞÜ (7376) Türkiye T aşkömürü Kurumu Genel Müdürlüğüne ait 7376 nitelik kodunun kullanıldığı pozisyonlara atanacak adayların, yer altı maden işletmelerinde ağır ve çok tehlikeli işlerde çalışmaya engel bir sağlık durumunun bulunmaması gerekmektedir. Adayların, Ku rumun Beden Gücü Yönergesinin 5 inci maddesi ile “ EK -2 Sözleşmeli Statüde Alınacak Teknik Person elde Aranılacak Sağlık Şartları” tablosunda belirtilen sağlık şartlarını sağlamaları zorunludur. (Adaylardan; yer altı maden işletmelerinde ağır ve çok tehlikeli işlerde görev yapabileceğine dair Kurumun belirleyeceği tam teşekküllü devlet veya üniversite hastanelerinden “Sağlık Kurulu Raporu” almış olmak şartı aranacaktır. ) 3149 nitelik kodunun kullanıldığı “Tekniker” ünvanlı pozisyona atanacak aday, Türkiye geneli orman işletmeleri depolarında maden direği alım işlerinde çalıştırılaca ktır. Bu bakımdan a day ın, Kurumun Beden Gücü Yönergesinin 5 inci maddesi ile “EK -2 Sözleşmel i Statüde Alınacak Teknik Personelde Aranılacak Sağlık Şartları” tablosunda belirtilen sağlık şartlarını sağlama sı zorunludur. (Aday dan; Kurumun belirleyeceği tam teşekküllü devlet veya üniversite hastanelerinden “Sağlık Kurulu Raporu ” almış olmak şartı ar anır.) 3223 nitelik kodunun kullanıldığı “M emur” ünvanlı pozisyona atanacak aday, bu Kurumun merkeze bağlı misafirhanesinde istihdam edilecektir. Adayların tercih yaparken tüm bu hususları göz önünde bulundurmaları gerekmektedir . 3. DİĞER HUSUSLAR Adayların tercihlerini yaparken aşağıdaki hususlara dikkat etmeleri gerekmektedir: 3.1. Adayların, diploma veya geçici mezuniyet belgelerine tercihlerin ÖSYM’ye internetle gönderildiği gün itibarıyla sahip olmaları ; tercih edecekleri kadro ve pozisyonların karşısındaki başvuru şartları arasında yer alan; özel güvenlik görevlisi kimlik kartı, sürücü belgesi, sertifika vb. diğer belgelere ise tercih işlemlerinin son günü itibarıyla sahip olmaları gerekmektedir. 3.2. Adayların öncelikle tercih edecekleri kadro /pozisyonun karşısında yer alan öğrenim koşuluna sahip olmaları, ilaveten bu kadro/pozisyon için aranılan diğer özel niteliklerin tümüne sahip olmaları gerekmektedir. Bu doğrultuda,"
+      },
+      {
+        "page": 15,
+        "excerpt": "İSTENİLEN SÜRÜCÜ DİĞER SÜRÜCÜ BELGESİ İLE BELGESİ TERCİHTE BULUNABİLECEKLER B, BE, C1, C1E, C, CE, D1, D1E, D, DE sınıfı sürücü belgelerinden B sınıfı sürücü belgesi herhangi birine sahip olanlar C sınıfı sürücü belgesi C, CE sınıfı sürücü belgelerinden herhangi birine sahip olanlar D sınıfı sürücü belgesi D, DE sınıfı sürücü belgelerinden herhangi birine sahip olanlar DE sınıfı sürücü belgesine veya CE sınıfı ve D sınıfı sürücü belgelerinin DE sınıfı sürücü belgesi her ikisine birden sahip olanlar G sınıfı sürücü belgesi G sınıfı sürücü belgesine sahip olanlar 3.8. Başvuru şartları arasında “6225: MEB Onaylı Bilgisayar İşletmeni Sertifikası Sahibi Olmak” niteliği aranan kadroları, MEB’den Onaylı Bilgisayar Programcısı Sertifikası, MEB’den Onaylı Bilgisayar Analist Programcı Sertifikası sahibi olanlar da tercih edebi leceklerdir. 3.9. Öğrenimi sırasında zorunlu/ortak/seçmeli bilgisayar dersi alan ve bu hususu resmi olarak belgeleyen adaylar “6225: MEB Onaylı Bilgisayar İşletmeni Sertifikasına Sahip Olmak” niteliğine sahip olarak değerlendirilecektir. 3.10. Adaylar dan istenilen sertifikaların, Milli Eğitim Bakanlığından veya Milli Eğitim Bakanlığından onaylı kurslardan veya yükseköğrenim kurumlarından alınmış olması gerekmektedir. 3.11. İş Güvenliği Uzmanlarının Görev, Yetki, Sorumluluk ve Eğitimleri Hakkında Yöne tmelik hükümleri doğrultusunda A sınıfı iş güvenliği uzmanı belgesi bulunan adaylar B ve C sınıfı iş güvenliği uzmanı belgesi istenilen kadro ve pozisyonlara, B sınıfı iş güvenliği uzmanı belgesi bulunan adaylar C sınıfı iş güvenliği uzmanı belgesi istenil en kadro ve pozisyonlara başvuru yapabilmektedir. 3.12. Adaylar tercih edecekleri kadro ve pozisyonların nitelikleri arasında birebir kendi mezun oldukları alan/programların yer aldığı kadro ve pozisyonları tercih edebileceklerdir. 3.13. Yerleştirme işl eml eri, adayların mezun oldukları ü nvanlara göre değil, mezun olunan alan/program esas alınmak suretiyle yapılmaktadır. (Örneğin; nitelikleri arasında (3017) “Hemşirelik, Sağlık Memurluğu veya Sağlık Teknikerliği önlisans programlarının birinden mezun olma k.” koşulu aranan kadro ve pozisyonlara ilgili programlardan mezun olan adaylar başvurabilecek"
+      }
+    ],
+    "equivalence_rules_verified_summary": {
+      "6506_B": [
+        "B",
+        "BE",
+        "C1",
+        "C1E",
+        "C",
+        "CE",
+        "D1",
+        "D1E",
+        "D",
+        "DE"
+      ],
+      "6510_C": [
+        "C",
+        "CE"
+      ],
+      "6514_D": [
+        "D",
+        "DE"
+      ],
+      "6516_G": [
+        "G"
+      ]
+    },
+    "note": "Resmî Genel Bilgiler PDF p.15 sürücü belgesi denklik tablosuna göre üst sınıf ehliyetler (ör. C/CE/D/DE) B sınıfını kapsar. Mevcut ProductionEligibilityEngine exact equality (==) kontrolünü yaptığı için false negative riski taşır."
+  },
+  "codes": [
+    {
+      "code": "7348",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - Destek Personeli",
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf",
+      "document_page": 8,
+      "section": "2.4",
+      "period_code": "KPSS-2026/2",
+      "genel_bilgiler_hits": [
+        {
+          "page": 8,
+          "excerpt": "2.4. DESTEK PERSONELİ (7348) Kamu kurum ve kuruluşlarının “Destek Personeli” ünvanlı sözleşmeli personel pozisyonlarına atanacak adaylar, kurumlar ında genel olarak; her türlü dağıtım, toplama ve taşıma işlemlerini (evrak, eşya, hasta, numune vb.) yapmak; müracaat sahiplerini karşılamak ve yol göstermek; hizmet yerlerini n temizleme, aydınlatma, ısıtma, basit bakım ve onarım işlerinde çalışmak veya basit"
+        }
+      ],
+      "ozel_kosullar_hits": [
+        {
+          "page": 5,
+          "excerpt": "ühendisi 7347 Bakınız: Başvurma Özel Şartları - Kaloriferci 7348 Bakınız: Başvurma Özel Şartları - Destek Personeli 7350 Bakınız: Başvurma Özel Şartları - Sağlık Bakanlığı 7351 Bakınız: Başvurma Özel Şartları - Sağlık Bakanlığı-Ebe-Hemşire 7353 Bakınız: Başvurma Özel Şartları - Aşçı 7358 Bakınız: Başvurma Özel Şartları - Zabıta Memuru 7359 Bakınız: Başvurma Özel Şartları - İtfaiye Eri 7361 Bakınız: Başvurma Özel Şartları - Avukat 7362 Bakın"
+        }
+      ],
+      "affected_positions": 84,
+      "affected_vacancies": 381,
+      "onlisans_positions": 9,
+      "education_breakdown": {
+        "ORTAOGRETIM": 75,
+        "ONLISANS": 9
+      },
+      "semantic_classification": [
+        "JOB_DUTY_DESCRIPTION",
+        "CONDITIONAL_REQUIREMENT",
+        "CROSS_REFERENCE",
+        "WORKING_CONDITION"
+      ],
+      "mandatory_conditions": [],
+      "conditional_requirements": [
+        "Diğer nitelik kodlarıyla (6262, 6506/6510/6514/6516, 2117/3222/6205 vb.) tetiklenen alt bent (a)-(g) görevlendirmeleri"
+      ],
+      "exemptions": [],
+      "job_descriptions": [
+        "Genel Bilgiler 2.4 (s.8): Destek Personeli genel görev tanımı"
+      ],
+      "working_conditions": [
+        "Temizlik, taşıma, basit bakım-onarım, bahçe bakımı vb. fiziki hizmetler"
+      ],
+      "required_candidate_profile_fields": [],
+      "executable_rule_status": "PARTIALLY_EXECUTABLE",
+      "candidate_declaration_sufficient": true,
+      "independent_verification_required": false,
+      "upgrade_recommendation": "KEEP_PARTIALLY_EXECUTABLE_DUTY_INFO",
+      "rationale_tr": "Tek başına eleme/engel koşulu değildir; görev tanımı ve alt bent bilgileri gösterilir."
+    },
+    {
+      "code": "6225",
+      "namespace": "GENEL",
+      "verbatim_description": "MEB onaylı Bilgisayar İşletmenliği Sertifikası sahibi olmak.",
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf",
+      "document_page": 15,
+      "section": "3.8",
+      "period_code": "KPSS-2026/2",
+      "genel_bilgiler_hits": [
+        {
+          "page": 15,
+          "excerpt": "ücü belgesine sahip olanlar 3.8. Başvuru şartları arasında “6225: MEB Onaylı Bilgisayar İşletmeni Sertifikası Sahibi Olmak” niteliği aranan kadroları, MEB’den Onaylı Bilgisayar Programcısı Sertifikası, MEB’den Onaylı Bilgisayar Analist Programcı Sertifikası sahibi olanlar da tercih edebi leceklerdir. 3.9. Öğrenimi sırasında zorunlu/ortak/seçmeli bilgisayar dersi alan ve bu hususu resmi olarak belgeleyen adaylar “6225: MEB Onaylı Bilgisayar"
+        },
+        {
+          "page": 15,
+          "excerpt": "ar dersi alan ve bu hususu resmi olarak belgeleyen adaylar “6225: MEB Onaylı Bilgisayar İşletmeni Sertifikasına Sahip Olmak” niteliğine sahip olarak değerlendirilecektir. 3.10. Adaylar dan istenilen sertifikaların, Milli Eğitim Bakanlığından veya Milli Eğitim Bakanlığından onaylı kurslardan veya yükseköğrenim kurumlarından alınmış olması gerekmektedir. 3.11. İş Güvenliği Uzmanlarının Görev, Yetki, Sorumluluk ve Eğitimleri Hakkında Yöne tmel"
+        }
+      ],
+      "ozel_kosullar_hits": [
+        {
+          "page": 1,
+          "excerpt": "ın olmak. 6205 MEB onaylı Aşçılık Sertifikası sahibi olmak. 6225 MEB onaylı Bilgisayar İşletmenliği Sertifikası sahibi olmak. 6251 MEB onaylı Doğalgaz Kalorifer Ateşçiliği Sertifikası sahibi olmak. 6262 Bakınız: Başvurma Özel Şartları - Temizlik 6297 MEB onaylı Kalorifer Ateşçiliği Sertifikası sahibi olmak. 6501 M Sınıfı Sürücü Belgesi sahibi olmak. 6502 A1 Sınıfı Sürücü Belgesi sahibi olmak. 6503 A2 Sınıfı Sürücü Belgesi sahibi olmak. 6504"
+        }
+      ],
+      "affected_positions": 38,
+      "affected_vacancies": 53,
+      "onlisans_positions": 2,
+      "education_breakdown": {
+        "ONLISANS": 2,
+        "LISANS": 36
+      },
+      "semantic_classification": [
+        "MANDATORY_ELIGIBILITY_REQUIREMENT",
+        "EXEMPTION",
+        "ALTERNATIVE_PATH"
+      ],
+      "mandatory_conditions": [
+        "MEB onaylı Bilgisayar İşletmeni Sertifikasına sahip olmak"
+      ],
+      "conditional_requirements": [
+        "Sertifikası olmayanlar için örgün eğitimde zorunlu/ortak/seçmeli bilgisayar dersi aldığını belgelemek"
+      ],
+      "exemptions": [
+        "Kılavuz 3.8-3.9 uyarınca resmi öğretim programında bilgisayar dersi alanlar/bilgisayar bölümlerinden mezun olanlar sertifika şartından muaftır."
+      ],
+      "job_descriptions": [],
+      "working_conditions": [],
+      "required_candidate_profile_fields": [
+        "certificates (COMPUTER_CERTIFICATE)",
+        "computer_course_exemption_declared"
+      ],
+      "executable_rule_status": "PARTIALLY_EXECUTABLE",
+      "candidate_declaration_sufficient": false,
+      "independent_verification_required": true,
+      "upgrade_recommendation": "KEEP_PARTIALLY_EXECUTABLE",
+      "rationale_tr": "Sertifika varsa deterministik PASS; sertifika yoksa bilgisayar dersi muafiyeti belge/transkript kontrolü gerektirdiğinden REVIEW_REQUIRED korunur."
+    },
+    {
+      "code": "7303",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - Koruma Ve Güvenlik Görevlisi",
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf",
+      "document_page": 10,
+      "section": "2.13",
+      "period_code": "KPSS-2026/2",
+      "genel_bilgiler_hits": [
+        {
+          "page": 10,
+          "excerpt": "lemeleri gerekmektedir. 2.13. KORUMA VE GÜVENLİK GÖREVLİSİ (7303) - KORUMA VE GÜVENLİK GÖREVLİSİ - SİLAHLI (7304) 5188 sayılı Özel Güvenlik Hizmetlerine Dair Kanun’un 10 uncu maddesine göre bu kadro veya pozisyonlarda çalıştırılacak personelde aşağıdaki şartlar da aranır: a) 18 yaşını doldurmuş olmak. b) 26/9/2004 tarihli ve 5237 sayılı Türk Ceza Kanununun 53 üncü maddesinde belirtilen süreler geçmiş olsa bile; Kasten işlenen bir suçtan dol"
+        }
+      ],
+      "ozel_kosullar_hits": [
+        {
+          "page": 4,
+          "excerpt": "gulanmaktadır. 7302 Bakınız: Başvurma Özel Şartları - Şoför 7303 Bakınız: Başvurma Özel Şartları - Koruma Ve Güvenlik Görevlisi 7304 Bakınız: Başvurma Özel Şartları - Koruma Ve Güvenlik Görevlisi-Silahlı 7306 Bakınız: Başvurma Özel Şartları - Aile ve Sosyal Hizmetler Bakanlığı - Destek Personeli(Bakım Personeli-Çocuk Bakıcısı) 7307 Bakınız: Başvurma Özel Şartları - ARFF Memuru - İtfaiyeci 7311 Bakınız: Başvurma Özel Şartları - Çözümleyici 7"
+        }
+      ],
+      "affected_positions": 19,
+      "affected_vacancies": 68,
+      "onlisans_positions": 19,
+      "education_breakdown": {
+        "ONLISANS": 19
+      },
+      "semantic_classification": [
+        "MANDATORY_ELIGIBILITY_REQUIREMENT",
+        "CROSS_REFERENCE",
+        "WORKING_CONDITION",
+        "MIXED_REQUIREMENT"
+      ],
+      "mandatory_conditions": [
+        "5188 sayılı Kanun kapsamında geçerli Özel Güvenlik Görevlisi Kimlik Kartı",
+        "Kurumun öngördüğü boy/kilo, sağlık, yaş ve vardiya/nöbet koşulları"
+      ],
+      "conditional_requirements": [
+        "Erkek adaylar için askerlik, kurum bazlı ek güvenlik/sağlık kurulu şartları"
+      ],
+      "exemptions": [],
+      "job_descriptions": [
+        "Koruma ve Güvenlik Görevlisi görevleri (5188 sayılı Kanun)"
+      ],
+      "working_conditions": [
+        "Gece/gündüz vardiyalı çalışma ve iç/dış mekan nöbet koşulları"
+      ],
+      "required_candidate_profile_fields": [
+        "securityCardType",
+        "securityCardExpiry",
+        "heightCm",
+        "healthSuitability",
+        "gender"
+      ],
+      "executable_rule_status": "PARTIALLY_EXECUTABLE",
+      "candidate_declaration_sufficient": false,
+      "independent_verification_required": true,
+      "upgrade_recommendation": "KEEP_PARTIALLY_EXECUTABLE",
+      "rationale_tr": "Kart yoksa/silahsızsa deterministik INELIGIBLE; kart mevcutsa boy/sağlık/yaş/kurul şartları nedeniyle REVIEW_REQUIRED korunur."
+    },
+    {
+      "code": "7304",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - Koruma Ve Güvenlik Görevlisi-Silahlı",
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf",
+      "document_page": 10,
+      "section": null,
+      "period_code": "KPSS-2026/2",
+      "genel_bilgiler_hits": [
+        {
+          "page": 10,
+          "excerpt": "GÖREVLİSİ (7303) - KORUMA VE GÜVENLİK GÖREVLİSİ - SİLAHLI (7304) 5188 sayılı Özel Güvenlik Hizmetlerine Dair Kanun’un 10 uncu maddesine göre bu kadro veya pozisyonlarda çalıştırılacak personelde aşağıdaki şartlar da aranır: a) 18 yaşını doldurmuş olmak. b) 26/9/2004 tarihli ve 5237 sayılı Türk Ceza Kanununun 53 üncü maddesinde belirtilen süreler geçmiş olsa bile; Kasten işlenen bir suçtan dolayı bir yıl veya daha fazla süreyle hapis cezası"
+        },
+        {
+          "page": 11,
+          "excerpt": "n aşaması olarak silah kullanma yetkisini de kapsamaktadır. 7304 Nitelik Kodunun kul lanıldığı silahlı olarak görev yapacak özel güvenlik görevlileri için Kanunda yaş sınırı bulunmamakla birlikte, 6136 sayılı Kanunun Uygulanmasına İlişkin 91/1779 Karar Sayılı Yönetmeliğin 4 üncü maddesinin birinci fıkrası hükmü doğrultusunda 21 yaşını dold urmamış olanlara silah taşıma ruhsatı verilemeyeceğinden silahlı görev yapacak özel güvenlik görevlile"
+        }
+      ],
+      "ozel_kosullar_hits": [
+        {
+          "page": 4,
+          "excerpt": "ınız: Başvurma Özel Şartları - Koruma Ve Güvenlik Görevlisi 7304 Bakınız: Başvurma Özel Şartları - Koruma Ve Güvenlik Görevlisi-Silahlı 7306 Bakınız: Başvurma Özel Şartları - Aile ve Sosyal Hizmetler Bakanlığı - Destek Personeli(Bakım Personeli-Çocuk Bakıcısı) 7307 Bakınız: Başvurma Özel Şartları - ARFF Memuru - İtfaiyeci 7311 Bakınız: Başvurma Özel Şartları - Çözümleyici 7314 Bakınız: Başvurma Özel Şartları - Makina ve Kimya Endüstrisi Kur"
+        }
+      ],
+      "affected_positions": 18,
+      "affected_vacancies": 59,
+      "onlisans_positions": 18,
+      "education_breakdown": {
+        "ONLISANS": 18
+      },
+      "semantic_classification": [
+        "MANDATORY_ELIGIBILITY_REQUIREMENT",
+        "CROSS_REFERENCE",
+        "WORKING_CONDITION",
+        "MIXED_REQUIREMENT"
+      ],
+      "mandatory_conditions": [
+        "5188 sayılı Kanun kapsamında geçerli Özel Güvenlik Görevlisi Kimlik Kartı (Silahlı)",
+        "Kurumun öngördüğü boy/kilo, sağlık, yaş ve vardiya/nöbet koşulları"
+      ],
+      "conditional_requirements": [
+        "Erkek adaylar için askerlik, kurum bazlı ek güvenlik/sağlık kurulu şartları"
+      ],
+      "exemptions": [],
+      "job_descriptions": [
+        "Koruma ve Güvenlik Görevlisi görevleri (5188 sayılı Kanun)"
+      ],
+      "working_conditions": [
+        "Gece/gündüz vardiyalı çalışma ve iç/dış mekan nöbet koşulları"
+      ],
+      "required_candidate_profile_fields": [
+        "securityCardType",
+        "securityCardExpiry",
+        "heightCm",
+        "healthSuitability",
+        "gender"
+      ],
+      "executable_rule_status": "PARTIALLY_EXECUTABLE",
+      "candidate_declaration_sufficient": false,
+      "independent_verification_required": true,
+      "upgrade_recommendation": "KEEP_PARTIALLY_EXECUTABLE",
+      "rationale_tr": "Kart yoksa/silahsızsa deterministik INELIGIBLE; kart mevcutsa boy/sağlık/yaş/kurul şartları nedeniyle REVIEW_REQUIRED korunur."
+    },
+    {
+      "code": "7257",
+      "namespace": "GENEL",
+      "verbatim_description": "Seyahate ve/veya arazide çalışmaya uygun olmak.",
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "document_page": 4,
+      "section": null,
+      "period_code": "KPSS-2026/2",
+      "genel_bilgiler_hits": [],
+      "ozel_kosullar_hits": [
+        {
+          "page": 4,
+          "excerpt": "ve silah kullanabilir.\" ibareli sağlık kurulu raporu almak. 7257 Seyahate ve/veya arazide çalışmaya uygun olmak. 7261 En az 2 yüksek düzeyli programlama dilini bilmek ve bu alanda en az 2 yıl çalışmış olduğunu belgelemek. 7263 En az iki yüksek düzeyli programlama dilini bildiğini belgelemek. 7265 Oracle ve C++ veya Delphi programlama dilini bildiğini belgelemek. 7267 Client-Server ya da büyük sistemlerin işletim sistemlerinden en az birini"
+        }
+      ],
+      "affected_positions": 431,
+      "affected_vacancies": 650,
+      "onlisans_positions": 196,
+      "education_breakdown": {
+        "ORTAOGRETIM": 13,
+        "ONLISANS": 196,
+        "LISANS": 222
+      },
+      "semantic_classification": [
+        "WORKING_CONDITION",
+        "HEALTH_OR_SUITABILITY_DECLARATION"
+      ],
+      "mandatory_conditions": [
+        "Seyahate ve/veya arazide çalışmaya uygun olmak"
+      ],
+      "conditional_requirements": [
+        "Atama aşamasında kurum tarafından tam teşekküllü sağlık kurulu raporu istenebilir"
+      ],
+      "exemptions": [],
+      "job_descriptions": [],
+      "working_conditions": [
+        "Seyahat / arazi çalışması"
+      ],
+      "required_candidate_profile_fields": [
+        "working_condition_declaration_7257"
+      ],
+      "executable_rule_status": "MANUAL_REVIEW_REQUIRED",
+      "candidate_declaration_sufficient": false,
+      "independent_verification_required": true,
+      "upgrade_recommendation": "REMAIN_REVIEW_WITH_CLEAR_WORK_CONDITION_LABEL",
+      "rationale_tr": "Aday beyanı çalışma tercihi olarak bilgilendirici gösterilebilir; ancak resmi sağlık kurulu/görev uygunluk doğrulaması yerine geçmediğinden otomatik PASS verilmez."
+    },
+    {
+      "code": "7327",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - T.C. Devlet Demiryolları İşletmesi Genel Müdürlüğü",
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf",
+      "document_page": 13,
+      "section": null,
+      "period_code": "KPSS-2026/2",
+      "genel_bilgiler_hits": [
+        {
+          "page": 13,
+          "excerpt": "CUMHURİYETİ DEVLET DEMİRYOLLARI İŞLETMESİ GENEL MÜDÜRLÜĞÜ (7327) T.C. Devlet Demiryolları İşletmesi Genel Müdürlüğü pozisyonlarında istihdam edilecek personelin tümü , atandıkları işyerinde en az beş (5) yıl süre ile görev yapmadan yer değişikliği isteğinde bulunamayacak olup adayların tercih yaparken bu hususu göz önünd e bulundurmaları gerekmektedir. Ha reket Memuru ve Mühendis pozisyonlarını tercih edecek adayların “Demiryolu Emniyet Kr"
+        }
+      ],
+      "ozel_kosullar_hits": [
+        {
+          "page": 4,
+          "excerpt": "akınız: Başvurma Özel Şartları - Hazine ve Maliye Bakanlığı 7327 Bakınız: Başvurma Özel Şartları - T.C. Devlet Demiryolları İşletmesi Genel Müdürlüğü Bakınız: Başvurma Özel Şartları - T.C. Devlet Demiryolları İşletmesi Genel Müdürlüğü-Hareket Memuru-Memur(Hat Bakım Onarım Memuru)- 7328 Sürveyan 7329 Bakınız: Başvurma Özel Şartları - Yüksek Seçim Kurulu Başkanlığı 7330 Bakınız: Başvurma Özel Şartları - Maden Tetkik ve Arama Genel Müdürlüğü 7"
+        }
+      ],
+      "affected_positions": 108,
+      "affected_vacancies": 169,
+      "onlisans_positions": 2,
+      "education_breakdown": {
+        "ONLISANS": 2,
+        "LISANS": 106
+      },
+      "semantic_classification": [
+        "CROSS_REFERENCE",
+        "INSTITUTIONAL_SPECIAL_CONDITIONS",
+        "MIXED_REQUIREMENT"
+      ],
+      "mandatory_conditions": [
+        "Bakınız: Başvurma Özel Şartları - T.C. Devlet Demiryolları İşletmesi Genel Müdürlüğü"
+      ],
+      "conditional_requirements": [
+        "Genel Bilgiler kılavuzunda yer alan ilgili kurumun ek şartlar/sağlık/yaş/güvenlik maddeleri"
+      ],
+      "exemptions": [],
+      "job_descriptions": [
+        "İlgili kurumun görev/pozisyon açıklamaları Genel Bilgiler kılavuzundadır"
+      ],
+      "working_conditions": [
+        "Kuruma özgü vardiya/nöbet/seyahat/sağlık şartları içerebilir"
+      ],
+      "required_candidate_profile_fields": [
+        "institutional_annex_verification"
+      ],
+      "executable_rule_status": "MANUAL_REVIEW_REQUIRED",
+      "candidate_declaration_sufficient": false,
+      "independent_verification_required": true,
+      "upgrade_recommendation": "REMAIN_MANUAL_REVIEW_EXPLICIT_CITATION",
+      "rationale_tr": "Kurumsal çapraz referans kodu birden fazla özel şart (sağlık, boy, sicil, deneyim, sınav vb.) içerdiğinden kesinlikle otomatik PASS verilmez; resmi PDF sayfası kaynak gösterilerek manuel inceleme istenir."
+    },
+    {
+      "code": "7368",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - T.C. Devlet Demiryolları Taşımacılık A.Ş. Genel Müdürlüğü",
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf",
+      "document_page": 8,
+      "section": "2.5",
+      "period_code": "KPSS-2026/2",
+      "genel_bilgiler_hits": [
+        {
+          "page": 8,
+          "excerpt": "2.5. DEVLET DEMİRYOLLARI TAŞIMACILIK A.Ş. GENEL MÜDÜRLÜĞÜ (7368) Devlet Demiryolları Taşımacılık A.Ş. Genel Müdürlüğü pozisyonlarında istihdam edilecek personelin tümü, “TCDD Taşımacılık A.Ş. Genel Müdürlüğü Memur, Sözleşmeli ve İşçi Personelin İsteğe ve Mazerete Bağlı Yer Değişimleri Usul ve Esas ları” kapsamında atandıkları işyerinde beş (5) yıl süre ile görev yapmadan isteğe bağlı yer değişikliği talebinde bulunamayacak olup adayların t"
+        }
+      ],
+      "ozel_kosullar_hits": [
+        {
+          "page": 5,
+          "excerpt": "ğü 7366 Bakınız: Başvurma Özel Şartları - Ticaret Bakanlığı 7368 Bakınız: Başvurma Özel Şartları - T.C. Devlet Demiryolları Taşımacılık A.Ş. Genel Müdürlüğü 7369 Bakınız: Başvurma Özel Şartları - Türkiye Hudut ve Sahiller Sağlık Genel Müdürlüğü 7370 Bakınız: Başvurma Özel Şartları - Türkiye Kömür İşletmeleri Kurumu Genel Müdürlüğü 7371 Bakınız: Başvurma Özel Şartları - İstanbul Üniversitesi Rektörlüğü 7373 Bakınız: Başvurma Özel Şartları -"
+        }
+      ],
+      "affected_positions": 93,
+      "affected_vacancies": 167,
+      "onlisans_positions": 42,
+      "education_breakdown": {
+        "ORTAOGRETIM": 35,
+        "ONLISANS": 42,
+        "LISANS": 16
+      },
+      "semantic_classification": [
+        "CROSS_REFERENCE",
+        "INSTITUTIONAL_SPECIAL_CONDITIONS",
+        "MIXED_REQUIREMENT"
+      ],
+      "mandatory_conditions": [
+        "Bakınız: Başvurma Özel Şartları - T.C. Devlet Demiryolları Taşımacılık A.Ş. Genel Müdürlüğü"
+      ],
+      "conditional_requirements": [
+        "Genel Bilgiler kılavuzunda yer alan ilgili kurumun ek şartlar/sağlık/yaş/güvenlik maddeleri"
+      ],
+      "exemptions": [],
+      "job_descriptions": [
+        "İlgili kurumun görev/pozisyon açıklamaları Genel Bilgiler kılavuzundadır"
+      ],
+      "working_conditions": [
+        "Kuruma özgü vardiya/nöbet/seyahat/sağlık şartları içerebilir"
+      ],
+      "required_candidate_profile_fields": [
+        "institutional_annex_verification"
+      ],
+      "executable_rule_status": "MANUAL_REVIEW_REQUIRED",
+      "candidate_declaration_sufficient": false,
+      "independent_verification_required": true,
+      "upgrade_recommendation": "REMAIN_MANUAL_REVIEW_EXPLICIT_CITATION",
+      "rationale_tr": "Kurumsal çapraz referans kodu birden fazla özel şart (sağlık, boy, sicil, deneyim, sınav vb.) içerdiğinden kesinlikle otomatik PASS verilmez; resmi PDF sayfası kaynak gösterilerek manuel inceleme istenir."
+    },
+    {
+      "code": "7248",
+      "namespace": "GENEL",
+      "verbatim_description": "Vardiyalı çalışmasına engel bir durumu bulunmamak.",
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "document_page": 4,
+      "section": null,
+      "period_code": "KPSS-2026/2",
+      "genel_bilgiler_hits": [],
+      "ozel_kosullar_hits": [
+        {
+          "page": 4,
+          "excerpt": "tehlikeli işlerde çalışmasına engel bir durumu bulunmamak. 7248 Vardiyalı çalışmasına engel bir durumu bulunmamak. 7251 ICAO ANNEX 1'deki sağlık kriterlerine uygun olmak. 7252 Tam teşekküllü resmi sağlık kurumlarından \"Yurdun her yerinde görev yapabilir ve silah kullanabilir.\" ibareli sağlık kurulu raporu almak. 7257 Seyahate ve/veya arazide çalışmaya uygun olmak. 7261 En az 2 yüksek düzeyli programlama dilini bilmek ve bu alanda en az 2 y"
+        }
+      ],
+      "affected_positions": 87,
+      "affected_vacancies": 320,
+      "onlisans_positions": 12,
+      "education_breakdown": {
+        "ORTAOGRETIM": 44,
+        "ONLISANS": 12,
+        "LISANS": 31
+      },
+      "semantic_classification": [
+        "WORKING_CONDITION",
+        "HEALTH_OR_SUITABILITY_DECLARATION"
+      ],
+      "mandatory_conditions": [
+        "Vardiyalı çalışmasına engel bir durumu bulunmamak"
+      ],
+      "conditional_requirements": [
+        "Atama aşamasında kurum tarafından tam teşekküllü sağlık kurulu raporu istenebilir"
+      ],
+      "exemptions": [],
+      "job_descriptions": [],
+      "working_conditions": [
+        "Vardiyalı çalışma"
+      ],
+      "required_candidate_profile_fields": [
+        "working_condition_declaration_7248"
+      ],
+      "executable_rule_status": "MANUAL_REVIEW_REQUIRED",
+      "candidate_declaration_sufficient": false,
+      "independent_verification_required": true,
+      "upgrade_recommendation": "REMAIN_REVIEW_WITH_CLEAR_WORK_CONDITION_LABEL",
+      "rationale_tr": "Aday beyanı çalışma tercihi olarak bilgilendirici gösterilebilir; ancak resmi sağlık kurulu/görev uygunluk doğrulaması yerine geçmediğinden otomatik PASS verilmez."
+    },
+    {
+      "code": "7324",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - Toprak Mahsulleri Ofisi Genel Müdürlüğü",
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf",
+      "document_page": 12,
+      "section": "2.19",
+      "period_code": "KPSS-2026/2",
+      "genel_bilgiler_hits": [
+        {
+          "page": 12,
+          "excerpt": "kılmalıdır. 2.19. TO PRAK MAHSULLERİ OFİSİ GENEL MÜDÜRLÜĞÜ (7324) Toprak Mahsulleri Ofisi Genel Müdürlüğü (TMO) pozisyonlarında istihdam edilecek personelin tümü, atandıkları işyerinde en az üç (3) yıl süre ile görev yapmadan yer değişikliği isteğinde bulunamayacak olup adayla rın tercih yaparken bu hususu göz önünde bulundurmaları gerekmektedir. Afyonkarahisar ili Bolvadin ilçesinde yer alan pozisyonlara atanacak adaylar; bu ilçede bulunan"
+        }
+      ],
+      "ozel_kosullar_hits": [
+        {
+          "page": 4,
+          "excerpt": "23 Bakınız: Başvurma Özel Şartları - Köprü Operatörü (DHMİ) 7324 Bakınız: Başvurma Özel Şartları - Toprak Mahsulleri Ofisi Genel Müdürlüğü 7325 Bakınız: Başvurma Özel Şartları - Gelir İdaresi Başkanlığı 7326 Bakınız: Başvurma Özel Şartları - Hazine ve Maliye Bakanlığı 7327 Bakınız: Başvurma Özel Şartları - T.C. Devlet Demiryolları İşletmesi Genel Müdürlüğü Bakınız: Başvurma Özel Şartları - T.C. Devlet Demiryolları İşletmesi Genel Müdürlüğü-"
+        }
+      ],
+      "affected_positions": 65,
+      "affected_vacancies": 69,
+      "onlisans_positions": 12,
+      "education_breakdown": {
+        "ORTAOGRETIM": 25,
+        "ONLISANS": 12,
+        "LISANS": 28
+      },
+      "semantic_classification": [
+        "CROSS_REFERENCE",
+        "INSTITUTIONAL_SPECIAL_CONDITIONS",
+        "MIXED_REQUIREMENT"
+      ],
+      "mandatory_conditions": [
+        "Bakınız: Başvurma Özel Şartları - Toprak Mahsulleri Ofisi Genel Müdürlüğü"
+      ],
+      "conditional_requirements": [
+        "Genel Bilgiler kılavuzunda yer alan ilgili kurumun ek şartlar/sağlık/yaş/güvenlik maddeleri"
+      ],
+      "exemptions": [],
+      "job_descriptions": [
+        "İlgili kurumun görev/pozisyon açıklamaları Genel Bilgiler kılavuzundadır"
+      ],
+      "working_conditions": [
+        "Kuruma özgü vardiya/nöbet/seyahat/sağlık şartları içerebilir"
+      ],
+      "required_candidate_profile_fields": [
+        "institutional_annex_verification"
+      ],
+      "executable_rule_status": "MANUAL_REVIEW_REQUIRED",
+      "candidate_declaration_sufficient": false,
+      "independent_verification_required": true,
+      "upgrade_recommendation": "REMAIN_MANUAL_REVIEW_EXPLICIT_CITATION",
+      "rationale_tr": "Kurumsal çapraz referans kodu birden fazla özel şart (sağlık, boy, sicil, deneyim, sınav vb.) içerdiğinden kesinlikle otomatik PASS verilmez; resmi PDF sayfası kaynak gösterilerek manuel inceleme istenir."
+    },
+    {
+      "code": "7322",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - Devlet Hava Meydanları İşletmesi Genel Müdürlüğü",
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf",
+      "document_page": 9,
+      "section": "2.6",
+      "period_code": "KPSS-2026/2",
+      "genel_bilgiler_hits": [
+        {
+          "page": 9,
+          "excerpt": "dir. 2.6. DEVLET HAVA MEYDANLARI İŞLETMESİ GENEL MÜDÜRLÜĞÜ (7322) Devlet Hava Meydanları İşletmesi Genel Müdürlüğü pozisyonlarında istihdam edilecek personelin tümü atandıkları işyerinde en az dört (4) yıl süre ile görev yapmadan isteğe bağlı yer değişikliği talebinde bulunamayacak olup adayların tercih yaparken bu husus u göz önünde bulundurmaları gerekmektedir. 7300 nitelik kodunun kullanıldığı pozisyonlarda görev yapacakların vardiyalı ç"
+        }
+      ],
+      "ozel_kosullar_hits": [
+        {
+          "page": 4,
+          "excerpt": "Memuru 7321 Bakınız: Başvurma Özel Şartları - Apron Memuru 7322 Bakınız: Başvurma Özel Şartları - Devlet Hava Meydanları İşletmesi Genel Müdürlüğü 7323 Bakınız: Başvurma Özel Şartları - Köprü Operatörü (DHMİ) 7324 Bakınız: Başvurma Özel Şartları - Toprak Mahsulleri Ofisi Genel Müdürlüğü 7325 Bakınız: Başvurma Özel Şartları - Gelir İdaresi Başkanlığı 7326 Bakınız: Başvurma Özel Şartları - Hazine ve Maliye Bakanlığı 7327 Bakınız: Başvurma Öz"
+        }
+      ],
+      "affected_positions": 59,
+      "affected_vacancies": 71,
+      "onlisans_positions": 30,
+      "education_breakdown": {
+        "ORTAOGRETIM": 1,
+        "ONLISANS": 30,
+        "LISANS": 28
+      },
+      "semantic_classification": [
+        "CROSS_REFERENCE",
+        "INSTITUTIONAL_SPECIAL_CONDITIONS",
+        "MIXED_REQUIREMENT"
+      ],
+      "mandatory_conditions": [
+        "Bakınız: Başvurma Özel Şartları - Devlet Hava Meydanları İşletmesi Genel Müdürlüğü"
+      ],
+      "conditional_requirements": [
+        "Genel Bilgiler kılavuzunda yer alan ilgili kurumun ek şartlar/sağlık/yaş/güvenlik maddeleri"
+      ],
+      "exemptions": [],
+      "job_descriptions": [
+        "İlgili kurumun görev/pozisyon açıklamaları Genel Bilgiler kılavuzundadır"
+      ],
+      "working_conditions": [
+        "Kuruma özgü vardiya/nöbet/seyahat/sağlık şartları içerebilir"
+      ],
+      "required_candidate_profile_fields": [
+        "institutional_annex_verification"
+      ],
+      "executable_rule_status": "MANUAL_REVIEW_REQUIRED",
+      "candidate_declaration_sufficient": false,
+      "independent_verification_required": true,
+      "upgrade_recommendation": "REMAIN_MANUAL_REVIEW_EXPLICIT_CITATION",
+      "rationale_tr": "Kurumsal çapraz referans kodu birden fazla özel şart (sağlık, boy, sicil, deneyim, sınav vb.) içerdiğinden kesinlikle otomatik PASS verilmez; resmi PDF sayfası kaynak gösterilerek manuel inceleme istenir."
+    },
+    {
+      "code": "7247",
+      "namespace": "GENEL",
+      "verbatim_description": "Tehlikeli ve çok tehlikeli işlerde çalışmasına engel bir durumu bulunmamak.",
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "document_page": 4,
+      "section": null,
+      "period_code": "KPSS-2026/2",
+      "genel_bilgiler_hits": [],
+      "ozel_kosullar_hits": [
+        {
+          "page": 4,
+          "excerpt": "mak. 7245 İmam-Hatiplik yapmaya engel bir özürü bulunmamak. 7247 Tehlikeli ve çok tehlikeli işlerde çalışmasına engel bir durumu bulunmamak. 7248 Vardiyalı çalışmasına engel bir durumu bulunmamak. 7251 ICAO ANNEX 1'deki sağlık kriterlerine uygun olmak. 7252 Tam teşekküllü resmi sağlık kurumlarından \"Yurdun her yerinde görev yapabilir ve silah kullanabilir.\" ibareli sağlık kurulu raporu almak. 7257 Seyahate ve/veya arazide çalışmaya uygun ol"
+        }
+      ],
+      "affected_positions": 58,
+      "affected_vacancies": 199,
+      "onlisans_positions": 9,
+      "education_breakdown": {
+        "ONLISANS": 9,
+        "LISANS": 49
+      },
+      "semantic_classification": [
+        "WORKING_CONDITION",
+        "HEALTH_OR_SUITABILITY_DECLARATION"
+      ],
+      "mandatory_conditions": [
+        "Tehlikeli ve çok tehlikeli işlerde çalışmasına engel bir durumu bulunmamak"
+      ],
+      "conditional_requirements": [
+        "Atama aşamasında kurum tarafından tam teşekküllü sağlık kurulu raporu istenebilir"
+      ],
+      "exemptions": [],
+      "job_descriptions": [],
+      "working_conditions": [
+        "Tehlikeli / çok tehlikeli iş"
+      ],
+      "required_candidate_profile_fields": [
+        "working_condition_declaration_7247"
+      ],
+      "executable_rule_status": "MANUAL_REVIEW_REQUIRED",
+      "candidate_declaration_sufficient": false,
+      "independent_verification_required": true,
+      "upgrade_recommendation": "REMAIN_REVIEW_WITH_CLEAR_WORK_CONDITION_LABEL",
+      "rationale_tr": "Aday beyanı çalışma tercihi olarak bilgilendirici gösterilebilir; ancak resmi sağlık kurulu/görev uygunluk doğrulaması yerine geçmediğinden otomatik PASS verilmez."
+    },
+    {
+      "code": "7205",
+      "namespace": "GENEL",
+      "verbatim_description": "Avukatlık Ruhsatı sahibi olmak.",
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "document_page": 3,
+      "section": null,
+      "period_code": "KPSS-2026/2",
+      "genel_bilgiler_hits": [],
+      "ozel_kosullar_hits": [
+        {
+          "page": 3,
+          "excerpt": "isansına sahip olmak. 7202 Pedagojik formasyona sahip olmak 7205 Avukatlık Ruhsatı sahibi olmak. 7207 Avukatlık Ruhsatı aldıktan sonra en az 2 yıl mesleği ile ilgili çalışmış olmak. 7229 Geçerlilik süresi dolmamış Elektrik Kuvvetli Akım Tesislerinde Yüksek Gerilim Altında Çalışma İzin Belgesi (EKAT) sahibi olmak. 3"
+        }
+      ],
+      "affected_positions": 55,
+      "affected_vacancies": 83,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "LISANS": 55
+      },
+      "semantic_classification": [
+        "MANDATORY_ELIGIBILITY_REQUIREMENT",
+        "PROFESSIONAL_LICENSE"
+      ],
+      "mandatory_conditions": [
+        "Avukatlık Ruhsatı sahibi olmak."
+      ],
+      "conditional_requirements": [
+        "Baro levhasına kayıt / ruhsatname geçerliliği"
+      ],
+      "exemptions": [],
+      "job_descriptions": [],
+      "working_conditions": [],
+      "required_candidate_profile_fields": [
+        "barRegistration",
+        "lawyerLicenseDate",
+        "experienceMonths"
+      ],
+      "executable_rule_status": "MANUAL_REVIEW_REQUIRED",
+      "candidate_declaration_sufficient": false,
+      "independent_verification_required": true,
+      "upgrade_recommendation": "REMAIN_MANUAL_REVIEW",
+      "rationale_tr": "Avukatlık ruhsatı ve mesleki kıdem resmi baro/SGK belgesi gerektirir."
+    },
+    {
+      "code": "7377",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - Türkiye Elektrik İletim A.Ş. Genel Müdürlüğü (TEİAŞ)",
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf",
+      "document_page": 13,
+      "section": "2.22",
+      "period_code": "KPSS-2026/2",
+      "genel_bilgiler_hits": [
+        {
+          "page": 13,
+          "excerpt": "2.22. TÜRKİYE ELEKTRİK İLETİM A.Ş. GENEL MÜDÜRLÜĞÜ (TEİAŞ) (7377) Türkiye Elektrik İletim A.Ş. Genel Müdürlüğü (TEİAŞ) pozisyonlarında istihdam edilecek personelin tümü atandıkları işyerinde en az iki (2) yıl süre ile görev yapmadan isteğe bağlı yer değişikliği talebinde bulunamayacak olup adayların tercih yaparken bu hususu göz önünde bulundurmaları gerekmektedir . 2.23. TÜRKİYE ŞEKER FABRİKALARI A.Ş. GENEL MÜDÜRLÜĞÜ (7374) Türkiye Şeker F"
+        }
+      ],
+      "ozel_kosullar_hits": [
+        {
+          "page": 5,
+          "excerpt": "ma Özel Şartları - Türkiye Taşkömürü Kurumu Genel Müdürlüğü 7377 Bakınız: Başvurma Özel Şartları - Türkiye Elektrik İletim A.Ş. Genel Müdürlüğü (TEİAŞ) 7378 Bakınız: Başvurma Özel Şartları - Tarım İşletmeleri Genel Müdürlüğü 7770 Bakınız: Başvurma Özel Şartları (6191 Sayılı Kanun)-Çarşı ve Mahalle Bekçisi 7771 Bakınız: Başvurma Özel Şartları (6191 Sayılı Kanun)-İnfaz ve Koruma Memuru 7772 Bakınız: Başvurma Özel Şartları (6191 Sayılı Kanun)-"
+        }
+      ],
+      "affected_positions": 52,
+      "affected_vacancies": 174,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "LISANS": 52
+      },
+      "semantic_classification": [
+        "CROSS_REFERENCE",
+        "INSTITUTIONAL_SPECIAL_CONDITIONS",
+        "MIXED_REQUIREMENT"
+      ],
+      "mandatory_conditions": [
+        "Bakınız: Başvurma Özel Şartları - Türkiye Elektrik İletim A.Ş. Genel Müdürlüğü (TEİAŞ)"
+      ],
+      "conditional_requirements": [
+        "Genel Bilgiler kılavuzunda yer alan ilgili kurumun ek şartlar/sağlık/yaş/güvenlik maddeleri"
+      ],
+      "exemptions": [],
+      "job_descriptions": [
+        "İlgili kurumun görev/pozisyon açıklamaları Genel Bilgiler kılavuzundadır"
+      ],
+      "working_conditions": [
+        "Kuruma özgü vardiya/nöbet/seyahat/sağlık şartları içerebilir"
+      ],
+      "required_candidate_profile_fields": [
+        "institutional_annex_verification"
+      ],
+      "executable_rule_status": "MANUAL_REVIEW_REQUIRED",
+      "candidate_declaration_sufficient": false,
+      "independent_verification_required": true,
+      "upgrade_recommendation": "REMAIN_MANUAL_REVIEW_EXPLICIT_CITATION",
+      "rationale_tr": "Kurumsal çapraz referans kodu birden fazla özel şart (sağlık, boy, sicil, deneyim, sınav vb.) içerdiğinden kesinlikle otomatik PASS verilmez; resmi PDF sayfası kaynak gösterilerek manuel inceleme istenir."
+    },
+    {
+      "code": "7361",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - Avukat",
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf",
+      "document_page": 7,
+      "section": "2.2",
+      "period_code": "KPSS-2026/2",
+      "genel_bilgiler_hits": [
+        {
+          "page": 7,
+          "excerpt": "elerinden “Sağlık Kurulu Raporu ” almış olmak. 2.2. AVUKAT (7361) 1136 sayılı Avukatlık Kanununun 9 uncu maddesine göre avukatlığa kabulün ruhsatnamenin verildiği andan itibaren hüküm ifade etmesi ve av ukatlığa kabulden sonra avukat ü nvanının kullanılabilmesi sebebiyle, avukat kadro veya pozisyonlarını tercih edecek aday ların avukatlık ruhsatnamesine tercih işlemlerinin son günü itibarıyla sahip olmaları gerekmektedir. Aksi halde yerleşt"
+        }
+      ],
+      "ozel_kosullar_hits": [
+        {
+          "page": 5,
+          "excerpt": "a Memuru 7359 Bakınız: Başvurma Özel Şartları - İtfaiye Eri 7361 Bakınız: Başvurma Özel Şartları - Avukat 7362 Bakınız: Başvurma Özel Şartları - Türkiye Petrolleri Anonim Ortaklığı 7363 Bakınız: Başvurma Özel Şartları - Türk Silahlı Kuvvetleri, Jandarma Genel Komutanlığı ve Sahil Güvenlik Komutanlığı 7364 Bakınız: Başvurma Özel Şartları - Devlet Malzeme Ofisi Genel Müdürlüğü 7365 Bakınız: Başvurma Özel Şartları - Emniyet Genel Müdürlüğü 736"
+        }
+      ],
+      "affected_positions": 49,
+      "affected_vacancies": 76,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "LISANS": 49
+      },
+      "semantic_classification": [
+        "CROSS_REFERENCE",
+        "INSTITUTIONAL_SPECIAL_CONDITIONS",
+        "MIXED_REQUIREMENT"
+      ],
+      "mandatory_conditions": [
+        "Bakınız: Başvurma Özel Şartları - Avukat"
+      ],
+      "conditional_requirements": [
+        "Genel Bilgiler kılavuzunda yer alan ilgili kurumun ek şartlar/sağlık/yaş/güvenlik maddeleri"
+      ],
+      "exemptions": [],
+      "job_descriptions": [
+        "İlgili kurumun görev/pozisyon açıklamaları Genel Bilgiler kılavuzundadır"
+      ],
+      "working_conditions": [
+        "Kuruma özgü vardiya/nöbet/seyahat/sağlık şartları içerebilir"
+      ],
+      "required_candidate_profile_fields": [
+        "institutional_annex_verification"
+      ],
+      "executable_rule_status": "MANUAL_REVIEW_REQUIRED",
+      "candidate_declaration_sufficient": false,
+      "independent_verification_required": true,
+      "upgrade_recommendation": "REMAIN_MANUAL_REVIEW_EXPLICIT_CITATION",
+      "rationale_tr": "Kurumsal çapraz referans kodu birden fazla özel şart (sağlık, boy, sicil, deneyim, sınav vb.) içerdiğinden kesinlikle otomatik PASS verilmez; resmi PDF sayfası kaynak gösterilerek manuel inceleme istenir."
+    },
+    {
+      "code": "7302",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - Şoför",
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf",
+      "document_page": 12,
+      "section": "2.18",
+      "period_code": "KPSS-2026/2",
+      "genel_bilgiler_hits": [
+        {
+          "page": 12,
+          "excerpt": "decek, bu kişilerin atamaları yapılmayacaktır. 2.18. ŞOFÖR (7302) 18.07.1997 tarihli ve 23053 sayılı Resmi Gazete’de yayımlanan Karayolları Trafik Yönetmeliğinin 75 inci maddesi kapsamında sürücü belgesi sınıfları ile belge sahiplerine sürme yetkisi verilen motorlu araçlar ve özellikleri düzenlenmiştir. Örneğin, B sınıfı sürücü belgesi istenilen kadroları BE sınıfı sürücü belgesine sahip olanların, C sınıfı sürücü belgesi istenilen kadrolar"
+        }
+      ],
+      "ozel_kosullar_hits": [
+        {
+          "page": 4,
+          "excerpt": ". 7300 Bu kadro/pozisyonda vardiya sistemi uygulanmaktadır. 7302 Bakınız: Başvurma Özel Şartları - Şoför 7303 Bakınız: Başvurma Özel Şartları - Koruma Ve Güvenlik Görevlisi 7304 Bakınız: Başvurma Özel Şartları - Koruma Ve Güvenlik Görevlisi-Silahlı 7306 Bakınız: Başvurma Özel Şartları - Aile ve Sosyal Hizmetler Bakanlığı - Destek Personeli(Bakım Personeli-Çocuk Bakıcısı) 7307 Bakınız: Başvurma Özel Şartları - ARFF Memuru - İtfaiyeci 7311 Ba"
+        }
+      ],
+      "affected_positions": 42,
+      "affected_vacancies": 64,
+      "onlisans_positions": 19,
+      "education_breakdown": {
+        "ORTAOGRETIM": 13,
+        "ONLISANS": 19,
+        "LISANS": 10
+      },
+      "semantic_classification": [
+        "CROSS_REFERENCE",
+        "INSTITUTIONAL_SPECIAL_CONDITIONS",
+        "MIXED_REQUIREMENT"
+      ],
+      "mandatory_conditions": [
+        "Bakınız: Başvurma Özel Şartları - Şoför"
+      ],
+      "conditional_requirements": [
+        "Genel Bilgiler kılavuzunda yer alan ilgili kurumun ek şartlar/sağlık/yaş/güvenlik maddeleri"
+      ],
+      "exemptions": [],
+      "job_descriptions": [
+        "İlgili kurumun görev/pozisyon açıklamaları Genel Bilgiler kılavuzundadır"
+      ],
+      "working_conditions": [
+        "Kuruma özgü vardiya/nöbet/seyahat/sağlık şartları içerebilir"
+      ],
+      "required_candidate_profile_fields": [
+        "institutional_annex_verification"
+      ],
+      "executable_rule_status": "MANUAL_REVIEW_REQUIRED",
+      "candidate_declaration_sufficient": false,
+      "independent_verification_required": true,
+      "upgrade_recommendation": "REMAIN_MANUAL_REVIEW_EXPLICIT_CITATION",
+      "rationale_tr": "Kurumsal çapraz referans kodu birden fazla özel şart (sağlık, boy, sicil, deneyim, sınav vb.) içerdiğinden kesinlikle otomatik PASS verilmez; resmi PDF sayfası kaynak gösterilerek manuel inceleme istenir."
+    },
+    {
+      "code": "6262",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - Temizlik",
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf",
+      "document_page": 8,
+      "section": null,
+      "period_code": "KPSS-2026/2",
+      "genel_bilgiler_hits": [
+        {
+          "page": 8,
+          "excerpt": "stihdam edilecektir. Destek Personeli pozisyonlarından; a) “6262: Bakınız: Başvurma Özel Şart ları - Temizlik ” şartı istenen pozisyona atanacak adaylar, kurumlarında öncelikli olarak temizlik hizmetlerinde görevlendirilecektir. b) Sürücü belgesi şartı istenen pozisyona atanacak adaylar, kurumlarında öncelikli olarak şoförlük hizmetlerinde görevlendirilecektir. c) 2117 veya 3222 nitelik kodlarının kullanıldığı veyahut “6205: MEB onaylı Aşçı"
+        }
+      ],
+      "ozel_kosullar_hits": [
+        {
+          "page": 1,
+          "excerpt": "ylı Doğalgaz Kalorifer Ateşçiliği Sertifikası sahibi olmak. 6262 Bakınız: Başvurma Özel Şartları - Temizlik 6297 MEB onaylı Kalorifer Ateşçiliği Sertifikası sahibi olmak. 6501 M Sınıfı Sürücü Belgesi sahibi olmak. 6502 A1 Sınıfı Sürücü Belgesi sahibi olmak. 6503 A2 Sınıfı Sürücü Belgesi sahibi olmak. 6504 A Sınıfı Sürücü Belgesi sahibi olmak. 6505 B1 Sınıfı Sürücü Belgesi sahibi olmak. 6506 B Sınıfı Sürücü Belgesi sahibi olmak. 6507 BE Sını"
+        }
+      ],
+      "affected_positions": 40,
+      "affected_vacancies": 269,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "ORTAOGRETIM": 40
+      },
+      "semantic_classification": [
+        "CROSS_REFERENCE",
+        "INSTITUTIONAL_SPECIAL_CONDITIONS",
+        "MIXED_REQUIREMENT"
+      ],
+      "mandatory_conditions": [
+        "Bakınız: Başvurma Özel Şartları - Temizlik"
+      ],
+      "conditional_requirements": [
+        "Genel Bilgiler kılavuzunda yer alan ilgili kurumun ek şartlar/sağlık/yaş/güvenlik maddeleri"
+      ],
+      "exemptions": [],
+      "job_descriptions": [
+        "İlgili kurumun görev/pozisyon açıklamaları Genel Bilgiler kılavuzundadır"
+      ],
+      "working_conditions": [
+        "Kuruma özgü vardiya/nöbet/seyahat/sağlık şartları içerebilir"
+      ],
+      "required_candidate_profile_fields": [
+        "institutional_annex_verification"
+      ],
+      "executable_rule_status": "MANUAL_REVIEW_REQUIRED",
+      "candidate_declaration_sufficient": false,
+      "independent_verification_required": true,
+      "upgrade_recommendation": "REMAIN_MANUAL_REVIEW_EXPLICIT_CITATION",
+      "rationale_tr": "Kurumsal çapraz referans kodu birden fazla özel şart (sağlık, boy, sicil, deneyim, sınav vb.) içerdiğinden kesinlikle otomatik PASS verilmez; resmi PDF sayfası kaynak gösterilerek manuel inceleme istenir."
+    },
+    {
+      "code": "7328",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - T.C. Devlet Demiryolları İşletmesi Genel Müdürlüğü-Hareket Memuru-Memur(Hat Bakım Onarım Memuru)- Sürveyan",
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf",
+      "document_page": 13,
+      "section": null,
+      "period_code": "KPSS-2026/2",
+      "genel_bilgiler_hits": [
+        {
+          "page": 13,
+          "excerpt": "- HAREKET MEMURU -MEMUR(HAT BAKIM ONARIM MEMURU) -SÜRVEYAN (7328) T.C. Devlet Demiryolları İşletmesi Genel Müdürlüğü ne ait Hareket Memuru pozisyonlarını tercih edecek adayların; “ Türkiye Cumhuriyeti Devlet Demiryolları İşletmesi Genel Müdürlüğünde İstihdam Edilecek Sözleşmeli Mühendis, Mim ar, Tekniker, Sürveyan, Hat Bakım Onarı m Memuru, Tren Teşkil Memuru, Hareket Memurları Hakkında Sınav v e Atama Yönetmeliği ”nin 9 uncu maddesinin bir"
+        }
+      ],
+      "ozel_kosullar_hits": [
+        {
+          "page": 4,
+          "excerpt": "el Müdürlüğü-Hareket Memuru-Memur(Hat Bakım Onarım Memuru)- 7328 Sürveyan 7329 Bakınız: Başvurma Özel Şartları - Yüksek Seçim Kurulu Başkanlığı 7330 Bakınız: Başvurma Özel Şartları - Maden Tetkik ve Arama Genel Müdürlüğü 7331 Bakınız: Başvurma Özel Şartları - Öğretmen 7332 Bakınız: Başvurma Özel Şartları - Dil ve Konuşma Terapisti 7333 Bakınız: Başvurma Özel Şartları - Odyolog 4"
+        }
+      ],
+      "affected_positions": 28,
+      "affected_vacancies": 40,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "LISANS": 28
+      },
+      "semantic_classification": [
+        "CROSS_REFERENCE",
+        "INSTITUTIONAL_SPECIAL_CONDITIONS",
+        "MIXED_REQUIREMENT"
+      ],
+      "mandatory_conditions": [
+        "Bakınız: Başvurma Özel Şartları - T.C. Devlet Demiryolları İşletmesi Genel Müdürlüğü-Hareket Memuru-Memur(Hat Bakım Onarım Memuru)- Sürveyan"
+      ],
+      "conditional_requirements": [
+        "Genel Bilgiler kılavuzunda yer alan ilgili kurumun ek şartlar/sağlık/yaş/güvenlik maddeleri"
+      ],
+      "exemptions": [],
+      "job_descriptions": [
+        "İlgili kurumun görev/pozisyon açıklamaları Genel Bilgiler kılavuzundadır"
+      ],
+      "working_conditions": [
+        "Kuruma özgü vardiya/nöbet/seyahat/sağlık şartları içerebilir"
+      ],
+      "required_candidate_profile_fields": [
+        "institutional_annex_verification"
+      ],
+      "executable_rule_status": "MANUAL_REVIEW_REQUIRED",
+      "candidate_declaration_sufficient": false,
+      "independent_verification_required": true,
+      "upgrade_recommendation": "REMAIN_MANUAL_REVIEW_EXPLICIT_CITATION",
+      "rationale_tr": "Kurumsal çapraz referans kodu birden fazla özel şart (sağlık, boy, sicil, deneyim, sınav vb.) içerdiğinden kesinlikle otomatik PASS verilmez; resmi PDF sayfası kaynak gösterilerek manuel inceleme istenir."
+    },
+    {
+      "code": "7374",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - Türkiye Şeker Fabrikaları A.Ş. Genel Müdürlüğü",
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf",
+      "document_page": 13,
+      "section": "2.23",
+      "period_code": "KPSS-2026/2",
+      "genel_bilgiler_hits": [
+        {
+          "page": 13,
+          "excerpt": "dir . 2.23. TÜRKİYE ŞEKER FABRİKALARI A.Ş. GENEL MÜDÜRLÜĞÜ (7374) Türkiye Şeker Fabrikaları A.Ş. Genel Müdürlüğü (TÜRKŞEKER) pozisyonlarında istihdam edilecek personelin tümü, atandıkları işyerinde en az üç (3) yıl süre ile görev yapmadan yer değişikliği isteğ inde bulunamayacak olup adayların tercih yaparken bu hususu göz önünde bulundurmaları gerekmektedir. TÜRKŞEKER üst yönetimi tarafından belirlenen amaç ve ilkelere uygun olarak görev y"
+        }
+      ],
+      "ozel_kosullar_hits": [
+        {
+          "page": 5,
+          "excerpt": "Bakınız: Başvurma Özel Şartları - Gençlik ve Spor Bakanlığı 7374 Bakınız: Başvurma Özel Şartları - Türkiye Şeker Fabrikaları A.Ş. Genel Müdürlüğü 7375 Bakınız: Başvurma Özel Şartları - Diyanet İşleri Başkanlığı 7376 Bakınız: Başvurma Özel Şartları - Türkiye Taşkömürü Kurumu Genel Müdürlüğü 7377 Bakınız: Başvurma Özel Şartları - Türkiye Elektrik İletim A.Ş. Genel Müdürlüğü (TEİAŞ) 7378 Bakınız: Başvurma Özel Şartları - Tarım İşletmeleri Gene"
+        }
+      ],
+      "affected_positions": 16,
+      "affected_vacancies": 26,
+      "onlisans_positions": 2,
+      "education_breakdown": {
+        "ONLISANS": 2,
+        "LISANS": 14
+      },
+      "semantic_classification": [
+        "CROSS_REFERENCE",
+        "INSTITUTIONAL_SPECIAL_CONDITIONS",
+        "MIXED_REQUIREMENT"
+      ],
+      "mandatory_conditions": [
+        "Bakınız: Başvurma Özel Şartları - Türkiye Şeker Fabrikaları A.Ş. Genel Müdürlüğü"
+      ],
+      "conditional_requirements": [
+        "Genel Bilgiler kılavuzunda yer alan ilgili kurumun ek şartlar/sağlık/yaş/güvenlik maddeleri"
+      ],
+      "exemptions": [],
+      "job_descriptions": [
+        "İlgili kurumun görev/pozisyon açıklamaları Genel Bilgiler kılavuzundadır"
+      ],
+      "working_conditions": [
+        "Kuruma özgü vardiya/nöbet/seyahat/sağlık şartları içerebilir"
+      ],
+      "required_candidate_profile_fields": [
+        "institutional_annex_verification"
+      ],
+      "executable_rule_status": "MANUAL_REVIEW_REQUIRED",
+      "candidate_declaration_sufficient": false,
+      "independent_verification_required": true,
+      "upgrade_recommendation": "REMAIN_MANUAL_REVIEW_EXPLICIT_CITATION",
+      "rationale_tr": "Kurumsal çapraz referans kodu birden fazla özel şart (sağlık, boy, sicil, deneyim, sınav vb.) içerdiğinden kesinlikle otomatik PASS verilmez; resmi PDF sayfası kaynak gösterilerek manuel inceleme istenir."
+    },
+    {
+      "code": "7376",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - Türkiye Taşkömürü Kurumu Genel Müdürlüğü",
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf",
+      "document_page": 14,
+      "section": "2.24",
+      "period_code": "KPSS-2026/2",
+      "genel_bilgiler_hits": [
+        {
+          "page": 14,
+          "excerpt": "2.24. TÜRKİYE TAŞKÖMÜRÜ KURUMU GENEL MÜDÜRLÜĞÜ (7376) Türkiye T aşkömürü Kurumu Genel Müdürlüğüne ait 7376 nitelik kodunun kullanıldığı pozisyonlara atanacak adayların, yer altı maden işletmelerinde ağır ve çok tehlikeli işlerde çalışmaya engel bir sağlık durumunun bulunmaması gerekmektedir. Adayların, Ku rumun Beden Gücü Yönergesinin 5 inci maddesi ile “ EK -2 Sözleşmeli Statüde Alınacak Teknik Person elde Aranılacak Sağlık Şar"
+        },
+        {
+          "page": 14,
+          "excerpt": "LÜĞÜ (7376) Türkiye T aşkömürü Kurumu Genel Müdürlüğüne ait 7376 nitelik kodunun kullanıldığı pozisyonlara atanacak adayların, yer altı maden işletmelerinde ağır ve çok tehlikeli işlerde çalışmaya engel bir sağlık durumunun bulunmaması gerekmektedir. Adayların, Ku rumun Beden Gücü Yönergesinin 5 inci maddesi ile “ EK -2 Sözleşmeli Statüde Alınacak Teknik Person elde Aranılacak Sağlık Şartları” tablosunda belirtilen sağlık şartlarını sağlama"
+        }
+      ],
+      "ozel_kosullar_hits": [
+        {
+          "page": 5,
+          "excerpt": "Bakınız: Başvurma Özel Şartları - Diyanet İşleri Başkanlığı 7376 Bakınız: Başvurma Özel Şartları - Türkiye Taşkömürü Kurumu Genel Müdürlüğü 7377 Bakınız: Başvurma Özel Şartları - Türkiye Elektrik İletim A.Ş. Genel Müdürlüğü (TEİAŞ) 7378 Bakınız: Başvurma Özel Şartları - Tarım İşletmeleri Genel Müdürlüğü 7770 Bakınız: Başvurma Özel Şartları (6191 Sayılı Kanun)-Çarşı ve Mahalle Bekçisi 7771 Bakınız: Başvurma Özel Şartları (6191 Sayılı Kanun)-"
+        }
+      ],
+      "affected_positions": 16,
+      "affected_vacancies": 51,
+      "onlisans_positions": 8,
+      "education_breakdown": {
+        "ONLISANS": 8,
+        "LISANS": 8
+      },
+      "semantic_classification": [
+        "CROSS_REFERENCE",
+        "INSTITUTIONAL_SPECIAL_CONDITIONS",
+        "MIXED_REQUIREMENT"
+      ],
+      "mandatory_conditions": [
+        "Bakınız: Başvurma Özel Şartları - Türkiye Taşkömürü Kurumu Genel Müdürlüğü"
+      ],
+      "conditional_requirements": [
+        "Genel Bilgiler kılavuzunda yer alan ilgili kurumun ek şartlar/sağlık/yaş/güvenlik maddeleri"
+      ],
+      "exemptions": [],
+      "job_descriptions": [
+        "İlgili kurumun görev/pozisyon açıklamaları Genel Bilgiler kılavuzundadır"
+      ],
+      "working_conditions": [
+        "Kuruma özgü vardiya/nöbet/seyahat/sağlık şartları içerebilir"
+      ],
+      "required_candidate_profile_fields": [
+        "institutional_annex_verification"
+      ],
+      "executable_rule_status": "MANUAL_REVIEW_REQUIRED",
+      "candidate_declaration_sufficient": false,
+      "independent_verification_required": true,
+      "upgrade_recommendation": "REMAIN_MANUAL_REVIEW_EXPLICIT_CITATION",
+      "rationale_tr": "Kurumsal çapraz referans kodu birden fazla özel şart (sağlık, boy, sicil, deneyim, sınav vb.) içerdiğinden kesinlikle otomatik PASS verilmez; resmi PDF sayfası kaynak gösterilerek manuel inceleme istenir."
+    },
+    {
+      "code": "7315",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - İcra Memuru",
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf",
+      "document_page": 10,
+      "section": "2.11",
+      "period_code": "KPSS-2026/2",
+      "genel_bilgiler_hits": [
+        {
+          "page": 10,
+          "excerpt": "göz önünde bulundurmaları gerekmektedir. 2.11. İCRA MEMURU (7315) Sosyal Güvenlik Kurumu Başkanlığına ait b u kadroyu tercih edecek adayların, “Sosyal Güvenlik Ku rumu İcra Memurları Yönetmeliği” nin 5 inci maddesinin birinci fıkrasının (b) bendi gereğince, başvuru tarihi itibarı ile 30 yaşını bitirmemiş olmaları gerekmektedir . (Öğrenim şartını taşıyan, bunun yanında 17 Aralık 1996 ve sonrasında doğanlar bu kadroyu t ercih edebilirler. 16"
+        }
+      ],
+      "ozel_kosullar_hits": [
+        {
+          "page": 4,
+          "excerpt": "artları - Makina ve Kimya Endüstrisi Kurumu Genel Müdürlüğü 7315 Bakınız: Başvurma Özel Şartları - İcra Memuru 7321 Bakınız: Başvurma Özel Şartları - Apron Memuru 7322 Bakınız: Başvurma Özel Şartları - Devlet Hava Meydanları İşletmesi Genel Müdürlüğü 7323 Bakınız: Başvurma Özel Şartları - Köprü Operatörü (DHMİ) 7324 Bakınız: Başvurma Özel Şartları - Toprak Mahsulleri Ofisi Genel Müdürlüğü 7325 Bakınız: Başvurma Özel Şartları - Gelir İdaresi"
+        }
+      ],
+      "affected_positions": 15,
+      "affected_vacancies": 23,
+      "onlisans_positions": 3,
+      "education_breakdown": {
+        "ONLISANS": 3,
+        "LISANS": 12
+      },
+      "semantic_classification": [
+        "CROSS_REFERENCE",
+        "INSTITUTIONAL_SPECIAL_CONDITIONS",
+        "MIXED_REQUIREMENT"
+      ],
+      "mandatory_conditions": [
+        "Bakınız: Başvurma Özel Şartları - İcra Memuru"
+      ],
+      "conditional_requirements": [
+        "Genel Bilgiler kılavuzunda yer alan ilgili kurumun ek şartlar/sağlık/yaş/güvenlik maddeleri"
+      ],
+      "exemptions": [],
+      "job_descriptions": [
+        "İlgili kurumun görev/pozisyon açıklamaları Genel Bilgiler kılavuzundadır"
+      ],
+      "working_conditions": [
+        "Kuruma özgü vardiya/nöbet/seyahat/sağlık şartları içerebilir"
+      ],
+      "required_candidate_profile_fields": [
+        "institutional_annex_verification"
+      ],
+      "executable_rule_status": "MANUAL_REVIEW_REQUIRED",
+      "candidate_declaration_sufficient": false,
+      "independent_verification_required": true,
+      "upgrade_recommendation": "REMAIN_MANUAL_REVIEW_EXPLICIT_CITATION",
+      "rationale_tr": "Kurumsal çapraz referans kodu birden fazla özel şart (sağlık, boy, sicil, deneyim, sınav vb.) içerdiğinden kesinlikle otomatik PASS verilmez; resmi PDF sayfası kaynak gösterilerek manuel inceleme istenir."
+    },
+    {
+      "code": "7115",
+      "namespace": "GENEL",
+      "verbatim_description": "Son 5 yıl içinde en az YDS E düzeyinde İngilizce yeterliği almış olmak.",
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "document_page": 3,
+      "section": null,
+      "period_code": "KPSS-2026/2",
+      "genel_bilgiler_hits": [],
+      "ozel_kosullar_hits": [
+        {
+          "page": 3,
+          "excerpt": "inde en az YDS D düzeyinde İngilizce yeterliği almış olmak. 7115 Son 5 yıl içinde en az YDS E düzeyinde İngilizce yeterliği almış olmak. 7149 A Grubu planlama alanı için yeterlilik belgesi sahibi olmak. 7151 B Grubu planlama alanı için yeterlilik belgesi sahibi olmak. 7153 C Grubu planlama alanı için yeterlilik belgesi sahibi olmak. 7155 D Grubu planlama alanı için yeterlilik belgesi sahibi olmak. 7157 E Grubu planlama alanı için yeterlilik"
+        }
+      ],
+      "affected_positions": 12,
+      "affected_vacancies": 17,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "LISANS": 12
+      },
+      "semantic_classification": [
+        "MANDATORY_ELIGIBILITY_REQUIREMENT",
+        "LANGUAGE_EXAM",
+        "EXEMPTION"
+      ],
+      "mandatory_conditions": [
+        "Son 5 yıl içinde en az YDS E (50+) düzeyinde İngilizce yeterliği"
+      ],
+      "conditional_requirements": [
+        "Kılavuz 3.6 uyarınca ÖSYM tarafından eşdeğerliği kabul edilen yabancı dil sınavları da geçerlidir"
+      ],
+      "exemptions": [
+        "ÖSYM eşdeğerlik tablosu kapsamındaki sınavlar"
+      ],
+      "job_descriptions": [],
+      "working_conditions": [],
+      "required_candidate_profile_fields": [
+        "languageExamType",
+        "languageScore",
+        "languageExamDateIso",
+        "language"
+      ],
+      "executable_rule_status": "MANUAL_REVIEW_REQUIRED",
+      "candidate_declaration_sufficient": false,
+      "independent_verification_required": true,
+      "upgrade_recommendation": "CANDIDATE_FOR_FUTURE_STRUCTURED_RULE",
+      "rationale_tr": "Mevcut profilde yapılandırılmış sınav geçerlilik tarihi, dil türü ve ÖSYM denklik tablosu bulunmadığından otomatik doğrulama yapılmaz."
+    },
+    {
+      "code": "7325",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - Gelir İdaresi Başkanlığı",
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf",
+      "document_page": 9,
+      "section": "2.9",
+      "period_code": "KPSS-2026/2",
+      "genel_bilgiler_hits": [
+        {
+          "page": 9,
+          "excerpt": "n atamaları yapılmayacaktır. 2.9. GELİR İDARESİ BAŞKANLIĞI (7325) “Gelir İdaresi Başkanlığı Personeli Görevde Yükselme ve Unvan Değişikliği Y önetmeli ği”nin “Çalışma şartı” başlıklı ek 1 inci maddesinde; “…18/3/2002 tarihli ve 2002/3975 sayılı Bakanlar Kurulu Kararıyla yürürlüğe konulan Kamu Görevlerine İlk Defa Atanacaklar İçin Yapılacak Sınavlar Hakkında Genel Yönetmelik uyarınca yapılan sınav lar sonucunda (B) grubu kadrolara atananlar,"
+        }
+      ],
+      "ozel_kosullar_hits": [
+        {
+          "page": 4,
+          "excerpt": "rma Özel Şartları - Toprak Mahsulleri Ofisi Genel Müdürlüğü 7325 Bakınız: Başvurma Özel Şartları - Gelir İdaresi Başkanlığı 7326 Bakınız: Başvurma Özel Şartları - Hazine ve Maliye Bakanlığı 7327 Bakınız: Başvurma Özel Şartları - T.C. Devlet Demiryolları İşletmesi Genel Müdürlüğü Bakınız: Başvurma Özel Şartları - T.C. Devlet Demiryolları İşletmesi Genel Müdürlüğü-Hareket Memuru-Memur(Hat Bakım Onarım Memuru)- 7328 Sürveyan 7329 Bakınız: Başv"
+        }
+      ],
+      "affected_positions": 12,
+      "affected_vacancies": 25,
+      "onlisans_positions": 6,
+      "education_breakdown": {
+        "ORTAOGRETIM": 3,
+        "ONLISANS": 6,
+        "LISANS": 3
+      },
+      "semantic_classification": [
+        "CROSS_REFERENCE",
+        "INSTITUTIONAL_SPECIAL_CONDITIONS",
+        "MIXED_REQUIREMENT"
+      ],
+      "mandatory_conditions": [
+        "Bakınız: Başvurma Özel Şartları - Gelir İdaresi Başkanlığı"
+      ],
+      "conditional_requirements": [
+        "Genel Bilgiler kılavuzunda yer alan ilgili kurumun ek şartlar/sağlık/yaş/güvenlik maddeleri"
+      ],
+      "exemptions": [],
+      "job_descriptions": [
+        "İlgili kurumun görev/pozisyon açıklamaları Genel Bilgiler kılavuzundadır"
+      ],
+      "working_conditions": [
+        "Kuruma özgü vardiya/nöbet/seyahat/sağlık şartları içerebilir"
+      ],
+      "required_candidate_profile_fields": [
+        "institutional_annex_verification"
+      ],
+      "executable_rule_status": "MANUAL_REVIEW_REQUIRED",
+      "candidate_declaration_sufficient": false,
+      "independent_verification_required": true,
+      "upgrade_recommendation": "REMAIN_MANUAL_REVIEW_EXPLICIT_CITATION",
+      "rationale_tr": "Kurumsal çapraz referans kodu birden fazla özel şart (sağlık, boy, sicil, deneyim, sınav vb.) içerdiğinden kesinlikle otomatik PASS verilmez; resmi PDF sayfası kaynak gösterilerek manuel inceleme istenir."
+    },
+    {
+      "code": "7364",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - Devlet Malzeme Ofisi Genel Müdürlüğü",
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf",
+      "document_page": 9,
+      "section": "2.7",
+      "period_code": "KPSS-2026/2",
+      "genel_bilgiler_hits": [
+        {
+          "page": 9,
+          "excerpt": "ı gerekmektedir. 2.7. DEVLET MALZEME OFİSİ GENEL MÜDÜRLÜĞÜ (7364) Devlet Malzeme Ofisi Genel Müdürlüğü pozisyonlarında istihdam edilecek personelin tümü, atandıkları ilde sağlık özrü ve eş durumu haricinde en az üç (3) yıl süre ile görev yapmadan yer değişikliği isteğinde bulunamayacak olup adayların tercih yaparken bu hususu göz önünde bulundurmaları gerekmektedir. 2.8. DİL VE KONUŞMA TERAPİSTİ (7332) Dil ve Konuşma Terapisti kadrolarına;"
+        }
+      ],
+      "ozel_kosullar_hits": [
+        {
+          "page": 5,
+          "excerpt": "i, Jandarma Genel Komutanlığı ve Sahil Güvenlik Komutanlığı 7364 Bakınız: Başvurma Özel Şartları - Devlet Malzeme Ofisi Genel Müdürlüğü 7365 Bakınız: Başvurma Özel Şartları - Emniyet Genel Müdürlüğü 7366 Bakınız: Başvurma Özel Şartları - Ticaret Bakanlığı 7368 Bakınız: Başvurma Özel Şartları - T.C. Devlet Demiryolları Taşımacılık A.Ş. Genel Müdürlüğü 7369 Bakınız: Başvurma Özel Şartları - Türkiye Hudut ve Sahiller Sağlık Genel Müdürlüğü 737"
+        }
+      ],
+      "affected_positions": 12,
+      "affected_vacancies": 16,
+      "onlisans_positions": 3,
+      "education_breakdown": {
+        "ONLISANS": 3,
+        "LISANS": 9
+      },
+      "semantic_classification": [
+        "CROSS_REFERENCE",
+        "INSTITUTIONAL_SPECIAL_CONDITIONS",
+        "MIXED_REQUIREMENT"
+      ],
+      "mandatory_conditions": [
+        "Bakınız: Başvurma Özel Şartları - Devlet Malzeme Ofisi Genel Müdürlüğü"
+      ],
+      "conditional_requirements": [
+        "Genel Bilgiler kılavuzunda yer alan ilgili kurumun ek şartlar/sağlık/yaş/güvenlik maddeleri"
+      ],
+      "exemptions": [],
+      "job_descriptions": [
+        "İlgili kurumun görev/pozisyon açıklamaları Genel Bilgiler kılavuzundadır"
+      ],
+      "working_conditions": [
+        "Kuruma özgü vardiya/nöbet/seyahat/sağlık şartları içerebilir"
+      ],
+      "required_candidate_profile_fields": [
+        "institutional_annex_verification"
+      ],
+      "executable_rule_status": "MANUAL_REVIEW_REQUIRED",
+      "candidate_declaration_sufficient": false,
+      "independent_verification_required": true,
+      "upgrade_recommendation": "REMAIN_MANUAL_REVIEW_EXPLICIT_CITATION",
+      "rationale_tr": "Kurumsal çapraz referans kodu birden fazla özel şart (sağlık, boy, sicil, deneyim, sınav vb.) içerdiğinden kesinlikle otomatik PASS verilmez; resmi PDF sayfası kaynak gösterilerek manuel inceleme istenir."
+    },
+    {
+      "code": "7321",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - Apron Memuru",
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf",
+      "document_page": 7,
+      "section": "2.1",
+      "period_code": "KPSS-2026/2",
+      "genel_bilgiler_hits": [
+        {
+          "page": 7,
+          "excerpt": "atamalarının yapılması mümkün değildir. 2.1. APRON MEMURU (7321) Devlet Hava Meydanları İşletmesi Genel Müdürlüğüne ait “Apron Memuru ” pozisyonunu tercih edecek adayların aşağıdaki şartları da taşımaları gerekmektedir; a) Renk körlüğü, ileri derecede işitme kaybı/görme bozukluğu, epilepsi, kekemelik vb. biyolojik rahatsızlığı bulunmamak, b) Aşırı psikolojik duyarlılık ve heyecan, davranış bozuklukları vb. psikolojik ve sinirsel rahatsızlı"
+        }
+      ],
+      "ozel_kosullar_hits": [
+        {
+          "page": 4,
+          "excerpt": "üdürlüğü 7315 Bakınız: Başvurma Özel Şartları - İcra Memuru 7321 Bakınız: Başvurma Özel Şartları - Apron Memuru 7322 Bakınız: Başvurma Özel Şartları - Devlet Hava Meydanları İşletmesi Genel Müdürlüğü 7323 Bakınız: Başvurma Özel Şartları - Köprü Operatörü (DHMİ) 7324 Bakınız: Başvurma Özel Şartları - Toprak Mahsulleri Ofisi Genel Müdürlüğü 7325 Bakınız: Başvurma Özel Şartları - Gelir İdaresi Başkanlığı 7326 Bakınız: Başvurma Özel Şartları -"
+        }
+      ],
+      "affected_positions": 10,
+      "affected_vacancies": 12,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "LISANS": 10
+      },
+      "semantic_classification": [
+        "CROSS_REFERENCE",
+        "INSTITUTIONAL_SPECIAL_CONDITIONS",
+        "MIXED_REQUIREMENT"
+      ],
+      "mandatory_conditions": [
+        "Bakınız: Başvurma Özel Şartları - Apron Memuru"
+      ],
+      "conditional_requirements": [
+        "Genel Bilgiler kılavuzunda yer alan ilgili kurumun ek şartlar/sağlık/yaş/güvenlik maddeleri"
+      ],
+      "exemptions": [],
+      "job_descriptions": [
+        "İlgili kurumun görev/pozisyon açıklamaları Genel Bilgiler kılavuzundadır"
+      ],
+      "working_conditions": [
+        "Kuruma özgü vardiya/nöbet/seyahat/sağlık şartları içerebilir"
+      ],
+      "required_candidate_profile_fields": [
+        "institutional_annex_verification"
+      ],
+      "executable_rule_status": "MANUAL_REVIEW_REQUIRED",
+      "candidate_declaration_sufficient": false,
+      "independent_verification_required": true,
+      "upgrade_recommendation": "REMAIN_MANUAL_REVIEW_EXPLICIT_CITATION",
+      "rationale_tr": "Kurumsal çapraz referans kodu birden fazla özel şart (sağlık, boy, sicil, deneyim, sınav vb.) içerdiğinden kesinlikle otomatik PASS verilmez; resmi PDF sayfası kaynak gösterilerek manuel inceleme istenir."
+    },
+    {
+      "code": "7337",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - Denizcilik Sörvey Mühendisi",
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf",
+      "document_page": 7,
+      "section": "2.3",
+      "period_code": "KPSS-2026/2",
+      "genel_bilgiler_hits": [
+        {
+          "page": 7,
+          "excerpt": "ara başvuru hakkı vermez. 2.3. DENİZCİLİK SÖRVEY MÜHENDİSİ (7337) Ulaştırma ve Altyapı Bakanlığındaki Denizcilik Sörvey Mühendisi kadrosunu tercih edecek adayların genel şartların yanında “Ulaştırma ve Altyapı Bakanlığı Personeli Görevde Yükselme ve Unvan Değişikliği Yönetmeliği ”nin 7 nci maddesinin birinci fıkrasının (f ) bendi gereğince aşağıdaki şartları da taşımaları gerekmektedir; a) Tercih işlemlerinin son günü itibarıyla, denizcilik"
+        }
+      ],
+      "ozel_kosullar_hits": [
+        {
+          "page": 5,
+          "excerpt": "çisi 7336 Bakınız: Başvurma Özel Şartları - Klinik Psikolog 7337 Bakınız: Başvurma Özel Şartları - Denizcilik Sörvey Mühendisi 7347 Bakınız: Başvurma Özel Şartları - Kaloriferci 7348 Bakınız: Başvurma Özel Şartları - Destek Personeli 7350 Bakınız: Başvurma Özel Şartları - Sağlık Bakanlığı 7351 Bakınız: Başvurma Özel Şartları - Sağlık Bakanlığı-Ebe-Hemşire 7353 Bakınız: Başvurma Özel Şartları - Aşçı 7358 Bakınız: Başvurma Özel Şartları - Zab"
+        }
+      ],
+      "affected_positions": 9,
+      "affected_vacancies": 11,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "LISANS": 9
+      },
+      "semantic_classification": [
+        "CROSS_REFERENCE",
+        "INSTITUTIONAL_SPECIAL_CONDITIONS",
+        "MIXED_REQUIREMENT"
+      ],
+      "mandatory_conditions": [
+        "Bakınız: Başvurma Özel Şartları - Denizcilik Sörvey Mühendisi"
+      ],
+      "conditional_requirements": [
+        "Genel Bilgiler kılavuzunda yer alan ilgili kurumun ek şartlar/sağlık/yaş/güvenlik maddeleri"
+      ],
+      "exemptions": [],
+      "job_descriptions": [
+        "İlgili kurumun görev/pozisyon açıklamaları Genel Bilgiler kılavuzundadır"
+      ],
+      "working_conditions": [
+        "Kuruma özgü vardiya/nöbet/seyahat/sağlık şartları içerebilir"
+      ],
+      "required_candidate_profile_fields": [
+        "institutional_annex_verification"
+      ],
+      "executable_rule_status": "MANUAL_REVIEW_REQUIRED",
+      "candidate_declaration_sufficient": false,
+      "independent_verification_required": true,
+      "upgrade_recommendation": "REMAIN_MANUAL_REVIEW_EXPLICIT_CITATION",
+      "rationale_tr": "Kurumsal çapraz referans kodu birden fazla özel şart (sağlık, boy, sicil, deneyim, sınav vb.) içerdiğinden kesinlikle otomatik PASS verilmez; resmi PDF sayfası kaynak gösterilerek manuel inceleme istenir."
+    },
+    {
+      "code": "7207",
+      "namespace": "GENEL",
+      "verbatim_description": "Avukatlık Ruhsatı aldıktan sonra en az 2 yıl mesleği ile ilgili çalışmış olmak.",
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "document_page": 3,
+      "section": null,
+      "period_code": "KPSS-2026/2",
+      "genel_bilgiler_hits": [],
+      "ozel_kosullar_hits": [
+        {
+          "page": 3,
+          "excerpt": "formasyona sahip olmak 7205 Avukatlık Ruhsatı sahibi olmak. 7207 Avukatlık Ruhsatı aldıktan sonra en az 2 yıl mesleği ile ilgili çalışmış olmak. 7229 Geçerlilik süresi dolmamış Elektrik Kuvvetli Akım Tesislerinde Yüksek Gerilim Altında Çalışma İzin Belgesi (EKAT) sahibi olmak. 3"
+        }
+      ],
+      "affected_positions": 6,
+      "affected_vacancies": 7,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "LISANS": 6
+      },
+      "semantic_classification": [
+        "MANDATORY_ELIGIBILITY_REQUIREMENT",
+        "PROFESSIONAL_LICENSE"
+      ],
+      "mandatory_conditions": [
+        "Avukatlık Ruhsatı aldıktan sonra en az 2 yıl mesleği ile ilgili çalışmış olmak."
+      ],
+      "conditional_requirements": [
+        "Baro levhasına kayıt / ruhsatname geçerliliği ve +2 yıl mesleki deneyim"
+      ],
+      "exemptions": [],
+      "job_descriptions": [],
+      "working_conditions": [],
+      "required_candidate_profile_fields": [
+        "barRegistration",
+        "lawyerLicenseDate",
+        "experienceMonths"
+      ],
+      "executable_rule_status": "MANUAL_REVIEW_REQUIRED",
+      "candidate_declaration_sufficient": false,
+      "independent_verification_required": true,
+      "upgrade_recommendation": "REMAIN_MANUAL_REVIEW",
+      "rationale_tr": "Avukatlık ruhsatı ve mesleki kıdem resmi baro/SGK belgesi gerektirir."
+    },
+    {
+      "code": "6251",
+      "namespace": "GENEL",
+      "verbatim_description": "MEB onaylı Doğalgaz Kalorifer Ateşçiliği Sertifikası sahibi olmak.",
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf",
+      "document_page": 8,
+      "section": "2.5",
+      "period_code": "KPSS-2026/2",
+      "genel_bilgiler_hits": [
+        {
+          "page": 8,
+          "excerpt": "g) 2111 veya 3233 nitelik kodlarının kullanıldığı veyahut “6251: MEB onaylı Doğalgaz Kalorifer Ateşçiliği Sertifikası sahibi olmak.” ile “6297: MEB onaylı Kalorifer Ateşçiliği Sertifikası sahibi olmak.” şartları istenen pozisyona atanacak adaylar, kurumlarında öncelikli olarak kalorifercilik hizmetlerinde görevlendirilecektir. Adayların tercih yaparken tüm bu hususları göz önünde bulundurmaları gerekmektedir. 2.5. DEVLET DEMİRYOLLARI TAŞIM"
+        }
+      ],
+      "ozel_kosullar_hits": [
+        {
+          "page": 1,
+          "excerpt": "EB onaylı Bilgisayar İşletmenliği Sertifikası sahibi olmak. 6251 MEB onaylı Doğalgaz Kalorifer Ateşçiliği Sertifikası sahibi olmak. 6262 Bakınız: Başvurma Özel Şartları - Temizlik 6297 MEB onaylı Kalorifer Ateşçiliği Sertifikası sahibi olmak. 6501 M Sınıfı Sürücü Belgesi sahibi olmak. 6502 A1 Sınıfı Sürücü Belgesi sahibi olmak. 6503 A2 Sınıfı Sürücü Belgesi sahibi olmak. 6504 A Sınıfı Sürücü Belgesi sahibi olmak. 6505 B1 Sınıfı Sürücü Belge"
+        }
+      ],
+      "affected_positions": 4,
+      "affected_vacancies": 5,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "ORTAOGRETIM": 4
+      },
+      "semantic_classification": [
+        "MANDATORY_ELIGIBILITY_REQUIREMENT",
+        "CERTIFICATE"
+      ],
+      "mandatory_conditions": [
+        "MEB onaylı Doğalgaz Kalorifer Ateşçiliği Sertifikası sahibi olmak."
+      ],
+      "conditional_requirements": [
+        "Kılavuz 3.5 kapsamında ilgili mesleki öğrenim mezunlarında muafiyet ihtimali"
+      ],
+      "exemptions": [
+        "Genel Bilgiler 3.5 mesleki öğrenim muafiyeti kontrol edilmelidir"
+      ],
+      "job_descriptions": [],
+      "working_conditions": [],
+      "required_candidate_profile_fields": [
+        "certificates"
+      ],
+      "executable_rule_status": "MANUAL_REVIEW_REQUIRED",
+      "candidate_declaration_sufficient": false,
+      "independent_verification_required": true,
+      "upgrade_recommendation": "REMAIN_MANUAL_REVIEW",
+      "rationale_tr": "MEB onaylı teknik sertifika içeriği ve mesleki öğrenim muafiyeti resmi belge kontrolü gerektirir."
+    },
+    {
+      "code": "7326",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - Hazine ve Maliye Bakanlığı",
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf",
+      "document_page": 10,
+      "section": "2.10",
+      "period_code": "KPSS-2026/2",
+      "genel_bilgiler_hits": [
+        {
+          "page": 10,
+          "excerpt": "ndurmaları gerekmektedir. 2.10. HAZİNE VE MALİYE BAKANLIĞI (7326) “Hazine ve Maliye Bakanlığı Personeli Görevde Yükselme ve Unvan Değişikliği Yönetmeliği”nin “Çalışma şartı” başlıklı 24 üncü maddesinde; “ 18/3/2002 tarihli ve 2002/3975 sayılı Bakanlar Kurulu Kararıyla yürürlüğe konulan Kamu Görevlerine İlk Defa Atanacaklar İçin Yapılacak Sınavlar Hakkında Genel Yönetmelik gereği yapılan sınavlar sonucunda (B) grubu kadrolara atananlar, … ;"
+        }
+      ],
+      "ozel_kosullar_hits": [
+        {
+          "page": 4,
+          "excerpt": "Bakınız: Başvurma Özel Şartları - Gelir İdaresi Başkanlığı 7326 Bakınız: Başvurma Özel Şartları - Hazine ve Maliye Bakanlığı 7327 Bakınız: Başvurma Özel Şartları - T.C. Devlet Demiryolları İşletmesi Genel Müdürlüğü Bakınız: Başvurma Özel Şartları - T.C. Devlet Demiryolları İşletmesi Genel Müdürlüğü-Hareket Memuru-Memur(Hat Bakım Onarım Memuru)- 7328 Sürveyan 7329 Bakınız: Başvurma Özel Şartları - Yüksek Seçim Kurulu Başkanlığı 7330 Bakınız"
+        }
+      ],
+      "affected_positions": 4,
+      "affected_vacancies": 8,
+      "onlisans_positions": 1,
+      "education_breakdown": {
+        "ONLISANS": 1,
+        "LISANS": 3
+      },
+      "semantic_classification": [
+        "CROSS_REFERENCE",
+        "INSTITUTIONAL_SPECIAL_CONDITIONS",
+        "MIXED_REQUIREMENT"
+      ],
+      "mandatory_conditions": [
+        "Bakınız: Başvurma Özel Şartları - Hazine ve Maliye Bakanlığı"
+      ],
+      "conditional_requirements": [
+        "Genel Bilgiler kılavuzunda yer alan ilgili kurumun ek şartlar/sağlık/yaş/güvenlik maddeleri"
+      ],
+      "exemptions": [],
+      "job_descriptions": [
+        "İlgili kurumun görev/pozisyon açıklamaları Genel Bilgiler kılavuzundadır"
+      ],
+      "working_conditions": [
+        "Kuruma özgü vardiya/nöbet/seyahat/sağlık şartları içerebilir"
+      ],
+      "required_candidate_profile_fields": [
+        "institutional_annex_verification"
+      ],
+      "executable_rule_status": "MANUAL_REVIEW_REQUIRED",
+      "candidate_declaration_sufficient": false,
+      "independent_verification_required": true,
+      "upgrade_recommendation": "REMAIN_MANUAL_REVIEW_EXPLICIT_CITATION",
+      "rationale_tr": "Kurumsal çapraz referans kodu birden fazla özel şart (sağlık, boy, sicil, deneyim, sınav vb.) içerdiğinden kesinlikle otomatik PASS verilmez; resmi PDF sayfası kaynak gösterilerek manuel inceleme istenir."
+    },
+    {
+      "code": "7347",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - Kaloriferci",
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf",
+      "document_page": 10,
+      "section": "2.12",
+      "period_code": "KPSS-2026/2",
+      "genel_bilgiler_hits": [
+        {
+          "page": 10,
+          "excerpt": "yerleşseler bile atamaları yapılamaz .) 2.12. KALORİFERCİ (7347) Kaloriferci kadro veya pozisyonlarını tercih edecek olan ada yların, Özel Şart olarak belirlenmiş olan MEB’den onaylı sertifikalardan ya da 3308 sayılı Mesleki Eğitim Kanununa göre bu daldaki ustalık/kalfalık belgelerinden herhangi birine sahip olmaları veya örgün eğitim yoluyla zorunlu/ortak/seçmeli olarak konu ile ilgili ders almış olmaları ve bu hususu resmi olarak belgele"
+        }
+      ],
+      "ozel_kosullar_hits": [
+        {
+          "page": 5,
+          "excerpt": "kınız: Başvurma Özel Şartları - Denizcilik Sörvey Mühendisi 7347 Bakınız: Başvurma Özel Şartları - Kaloriferci 7348 Bakınız: Başvurma Özel Şartları - Destek Personeli 7350 Bakınız: Başvurma Özel Şartları - Sağlık Bakanlığı 7351 Bakınız: Başvurma Özel Şartları - Sağlık Bakanlığı-Ebe-Hemşire 7353 Bakınız: Başvurma Özel Şartları - Aşçı 7358 Bakınız: Başvurma Özel Şartları - Zabıta Memuru 7359 Bakınız: Başvurma Özel Şartları - İtfaiye Eri 7361"
+        }
+      ],
+      "affected_positions": 4,
+      "affected_vacancies": 5,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "ORTAOGRETIM": 4
+      },
+      "semantic_classification": [
+        "CROSS_REFERENCE",
+        "INSTITUTIONAL_SPECIAL_CONDITIONS",
+        "MIXED_REQUIREMENT"
+      ],
+      "mandatory_conditions": [
+        "Bakınız: Başvurma Özel Şartları - Kaloriferci"
+      ],
+      "conditional_requirements": [
+        "Genel Bilgiler kılavuzunda yer alan ilgili kurumun ek şartlar/sağlık/yaş/güvenlik maddeleri"
+      ],
+      "exemptions": [],
+      "job_descriptions": [
+        "İlgili kurumun görev/pozisyon açıklamaları Genel Bilgiler kılavuzundadır"
+      ],
+      "working_conditions": [
+        "Kuruma özgü vardiya/nöbet/seyahat/sağlık şartları içerebilir"
+      ],
+      "required_candidate_profile_fields": [
+        "institutional_annex_verification"
+      ],
+      "executable_rule_status": "MANUAL_REVIEW_REQUIRED",
+      "candidate_declaration_sufficient": false,
+      "independent_verification_required": true,
+      "upgrade_recommendation": "REMAIN_MANUAL_REVIEW_EXPLICIT_CITATION",
+      "rationale_tr": "Kurumsal çapraz referans kodu birden fazla özel şart (sağlık, boy, sicil, deneyim, sınav vb.) içerdiğinden kesinlikle otomatik PASS verilmez; resmi PDF sayfası kaynak gösterilerek manuel inceleme istenir."
+    },
+    {
+      "code": "6297",
+      "namespace": "GENEL",
+      "verbatim_description": "MEB onaylı Kalorifer Ateşçiliği Sertifikası sahibi olmak.",
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf",
+      "document_page": 8,
+      "section": "2.5",
+      "period_code": "KPSS-2026/2",
+      "genel_bilgiler_hits": [
+        {
+          "page": 8,
+          "excerpt": "ğalgaz Kalorifer Ateşçiliği Sertifikası sahibi olmak.” ile “6297: MEB onaylı Kalorifer Ateşçiliği Sertifikası sahibi olmak.” şartları istenen pozisyona atanacak adaylar, kurumlarında öncelikli olarak kalorifercilik hizmetlerinde görevlendirilecektir. Adayların tercih yaparken tüm bu hususları göz önünde bulundurmaları gerekmektedir. 2.5. DEVLET DEMİRYOLLARI TAŞIMACILIK A.Ş. GENEL MÜDÜRLÜĞÜ (7368) Devlet Demiryolları Taşımacılık A.Ş. Genel M"
+        }
+      ],
+      "ozel_kosullar_hits": [
+        {
+          "page": 1,
+          "excerpt": "hibi olmak. 6262 Bakınız: Başvurma Özel Şartları - Temizlik 6297 MEB onaylı Kalorifer Ateşçiliği Sertifikası sahibi olmak. 6501 M Sınıfı Sürücü Belgesi sahibi olmak. 6502 A1 Sınıfı Sürücü Belgesi sahibi olmak. 6503 A2 Sınıfı Sürücü Belgesi sahibi olmak. 6504 A Sınıfı Sürücü Belgesi sahibi olmak. 6505 B1 Sınıfı Sürücü Belgesi sahibi olmak. 6506 B Sınıfı Sürücü Belgesi sahibi olmak. 6507 BE Sınıfı Sürücü Belgesi sahibi olmak. 6508 C1 Sınıfı S"
+        }
+      ],
+      "affected_positions": 3,
+      "affected_vacancies": 3,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "ORTAOGRETIM": 3
+      },
+      "semantic_classification": [
+        "MANDATORY_ELIGIBILITY_REQUIREMENT",
+        "CERTIFICATE"
+      ],
+      "mandatory_conditions": [
+        "MEB onaylı Kalorifer Ateşçiliği Sertifikası sahibi olmak."
+      ],
+      "conditional_requirements": [
+        "Kılavuz 3.5 kapsamında ilgili mesleki öğrenim mezunlarında muafiyet ihtimali"
+      ],
+      "exemptions": [
+        "Genel Bilgiler 3.5 mesleki öğrenim muafiyeti kontrol edilmelidir"
+      ],
+      "job_descriptions": [],
+      "working_conditions": [],
+      "required_candidate_profile_fields": [
+        "certificates"
+      ],
+      "executable_rule_status": "MANUAL_REVIEW_REQUIRED",
+      "candidate_declaration_sufficient": false,
+      "independent_verification_required": true,
+      "upgrade_recommendation": "REMAIN_MANUAL_REVIEW",
+      "rationale_tr": "MEB onaylı teknik sertifika içeriği ve mesleki öğrenim muafiyeti resmi belge kontrolü gerektirir."
+    },
+    {
+      "code": "7107",
+      "namespace": "GENEL",
+      "verbatim_description": "Son 5 yıl içinde YDS A düzeyinde İngilizce yeterliği almış olmak.",
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "document_page": 3,
+      "section": null,
+      "period_code": "KPSS-2026/2",
+      "genel_bilgiler_hits": [],
+      "ozel_kosullar_hits": [
+        {
+          "page": 3,
+          "excerpt": "içinde en az YDS E düzeyinde Yunanca yeterliği almış olmak. 7107 Son 5 yıl içinde YDS A düzeyinde İngilizce yeterliği almış olmak. 7109 Son 5 yıl içinde en az YDS B düzeyinde İngilizce yeterliği almış olmak. 7111 Son 5 yıl içinde en az YDS C düzeyinde İngilizce yeterliği almış olmak. 7113 Son 5 yıl içinde en az YDS D düzeyinde İngilizce yeterliği almış olmak. 7115 Son 5 yıl içinde en az YDS E düzeyinde İngilizce yeterliği almış olmak. 7149"
+        }
+      ],
+      "affected_positions": 3,
+      "affected_vacancies": 3,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "LISANS": 3
+      },
+      "semantic_classification": [
+        "MANDATORY_ELIGIBILITY_REQUIREMENT",
+        "LANGUAGE_EXAM",
+        "EXEMPTION"
+      ],
+      "mandatory_conditions": [
+        "Son 5 yıl içinde en az YDS A (90–100) düzeyinde İngilizce yeterliği"
+      ],
+      "conditional_requirements": [
+        "Kılavuz 3.6 uyarınca ÖSYM tarafından eşdeğerliği kabul edilen yabancı dil sınavları da geçerlidir"
+      ],
+      "exemptions": [
+        "ÖSYM eşdeğerlik tablosu kapsamındaki sınavlar"
+      ],
+      "job_descriptions": [],
+      "working_conditions": [],
+      "required_candidate_profile_fields": [
+        "languageExamType",
+        "languageScore",
+        "languageExamDateIso",
+        "language"
+      ],
+      "executable_rule_status": "MANUAL_REVIEW_REQUIRED",
+      "candidate_declaration_sufficient": false,
+      "independent_verification_required": true,
+      "upgrade_recommendation": "CANDIDATE_FOR_FUTURE_STRUCTURED_RULE",
+      "rationale_tr": "Mevcut profilde yapılandırılmış sınav geçerlilik tarihi, dil türü ve ÖSYM denklik tablosu bulunmadığından otomatik doğrulama yapılmaz."
+    },
+    {
+      "code": "7113",
+      "namespace": "GENEL",
+      "verbatim_description": "Son 5 yıl içinde en az YDS D düzeyinde İngilizce yeterliği almış olmak.",
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf",
+      "document_page": 9,
+      "section": "2.7",
+      "period_code": "KPSS-2026/2",
+      "genel_bilgiler_hits": [
+        {
+          "page": 9,
+          "excerpt": "kselme ve Unvan Değişikliği Yönetmeliği ” hükümleri gereği “7113: S on 5 yıl içinde en az YDS D düzeyinde İngilizce yeterliği almış olması” şartı gerekmektedir. 2.7. DEVLET MALZEME OFİSİ GENEL MÜDÜRLÜĞÜ (7364) Devlet Malzeme Ofisi Genel Müdürlüğü pozisyonlarında istihdam edilecek personelin tümü, atandıkları ilde sağlık özrü ve eş durumu haricinde en az üç (3) yıl süre ile görev yapmadan yer değişikliği isteğinde bulunamayacak olup adayları"
+        }
+      ],
+      "ozel_kosullar_hits": [
+        {
+          "page": 3,
+          "excerpt": "inde en az YDS C düzeyinde İngilizce yeterliği almış olmak. 7113 Son 5 yıl içinde en az YDS D düzeyinde İngilizce yeterliği almış olmak. 7115 Son 5 yıl içinde en az YDS E düzeyinde İngilizce yeterliği almış olmak. 7149 A Grubu planlama alanı için yeterlilik belgesi sahibi olmak. 7151 B Grubu planlama alanı için yeterlilik belgesi sahibi olmak. 7153 C Grubu planlama alanı için yeterlilik belgesi sahibi olmak. 7155 D Grubu planlama alanı için"
+        }
+      ],
+      "affected_positions": 2,
+      "affected_vacancies": 2,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "LISANS": 2
+      },
+      "semantic_classification": [
+        "MANDATORY_ELIGIBILITY_REQUIREMENT",
+        "LANGUAGE_EXAM",
+        "EXEMPTION"
+      ],
+      "mandatory_conditions": [
+        "Son 5 yıl içinde en az YDS D (60+) düzeyinde İngilizce yeterliği"
+      ],
+      "conditional_requirements": [
+        "Kılavuz 3.6 uyarınca ÖSYM tarafından eşdeğerliği kabul edilen yabancı dil sınavları da geçerlidir"
+      ],
+      "exemptions": [
+        "ÖSYM eşdeğerlik tablosu kapsamındaki sınavlar"
+      ],
+      "job_descriptions": [],
+      "working_conditions": [],
+      "required_candidate_profile_fields": [
+        "languageExamType",
+        "languageScore",
+        "languageExamDateIso",
+        "language"
+      ],
+      "executable_rule_status": "MANUAL_REVIEW_REQUIRED",
+      "candidate_declaration_sufficient": false,
+      "independent_verification_required": true,
+      "upgrade_recommendation": "CANDIDATE_FOR_FUTURE_STRUCTURED_RULE",
+      "rationale_tr": "Mevcut profilde yapılandırılmış sınav geçerlilik tarihi, dil türü ve ÖSYM denklik tablosu bulunmadığından otomatik doğrulama yapılmaz."
+    },
+    {
+      "code": "7263",
+      "namespace": "GENEL",
+      "verbatim_description": "En az iki yüksek düzeyli programlama dilini bildiğini belgelemek.",
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "document_page": 4,
+      "section": null,
+      "period_code": "KPSS-2026/2",
+      "genel_bilgiler_hits": [],
+      "ozel_kosullar_hits": [
+        {
+          "page": 4,
+          "excerpt": "lmek ve bu alanda en az 2 yıl çalışmış olduğunu belgelemek. 7263 En az iki yüksek düzeyli programlama dilini bildiğini belgelemek. 7265 Oracle ve C++ veya Delphi programlama dilini bildiğini belgelemek. 7267 Client-Server ya da büyük sistemlerin işletim sistemlerinden en az birini bildiğini belgelemek. 7271 Java ve J2EE bildiğini belgelemek. 7273 SQL veya PL/SQL bildiğini belgelemek. 7275 Unix bildiğini belgelemek. 7277 Linux bildiğini belg"
+        }
+      ],
+      "affected_positions": 2,
+      "affected_vacancies": 3,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "LISANS": 2
+      },
+      "semantic_classification": [
+        "MANDATORY_ELIGIBILITY_REQUIREMENT",
+        "TECHNICAL_SKILL_DOCUMENT"
+      ],
+      "mandatory_conditions": [
+        "En az iki yüksek düzeyli programlama dilini bildiğini belgelemek."
+      ],
+      "conditional_requirements": [
+        "Transkriptte ders alınması veya sertifika/iş yeri belgesi ile belgelendirme"
+      ],
+      "exemptions": [],
+      "job_descriptions": [],
+      "working_conditions": [],
+      "required_candidate_profile_fields": [
+        "technicalCertificates",
+        "transcriptCourses"
+      ],
+      "executable_rule_status": "MANUAL_REVIEW_REQUIRED",
+      "candidate_declaration_sufficient": false,
+      "independent_verification_required": true,
+      "upgrade_recommendation": "REMAIN_MANUAL_REVIEW",
+      "rationale_tr": "Teknik bilgi/belge yeterliliği transkript veya onaylı sertifika doğrulaması gerektirir."
+    },
+    {
+      "code": "7267",
+      "namespace": "GENEL",
+      "verbatim_description": "Client-Server ya da büyük sistemlerin işletim sistemlerinden en az birini bildiğini belgelemek.",
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "document_page": 4,
+      "section": null,
+      "period_code": "KPSS-2026/2",
+      "genel_bilgiler_hits": [],
+      "ozel_kosullar_hits": [
+        {
+          "page": 4,
+          "excerpt": "ve C++ veya Delphi programlama dilini bildiğini belgelemek. 7267 Client-Server ya da büyük sistemlerin işletim sistemlerinden en az birini bildiğini belgelemek. 7271 Java ve J2EE bildiğini belgelemek. 7273 SQL veya PL/SQL bildiğini belgelemek. 7275 Unix bildiğini belgelemek. 7277 Linux bildiğini belgelemek. 7279 Cisco ağ sistemlerini bildiğini belgelemek. 7281 Oracle veri tabanı yönetim sistemlerini bildiğini belgelemek. 7283 Web tasarımı k"
+        }
+      ],
+      "affected_positions": 2,
+      "affected_vacancies": 2,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "LISANS": 2
+      },
+      "semantic_classification": [
+        "MANDATORY_ELIGIBILITY_REQUIREMENT",
+        "TECHNICAL_SKILL_DOCUMENT"
+      ],
+      "mandatory_conditions": [
+        "Client-Server ya da büyük sistemlerin işletim sistemlerinden en az birini bildiğini belgelemek."
+      ],
+      "conditional_requirements": [
+        "Transkriptte ders alınması veya sertifika/iş yeri belgesi ile belgelendirme"
+      ],
+      "exemptions": [],
+      "job_descriptions": [],
+      "working_conditions": [],
+      "required_candidate_profile_fields": [
+        "technicalCertificates",
+        "transcriptCourses"
+      ],
+      "executable_rule_status": "MANUAL_REVIEW_REQUIRED",
+      "candidate_declaration_sufficient": false,
+      "independent_verification_required": true,
+      "upgrade_recommendation": "REMAIN_MANUAL_REVIEW",
+      "rationale_tr": "Teknik bilgi/belge yeterliliği transkript veya onaylı sertifika doğrulaması gerektirir."
+    },
+    {
+      "code": "7323",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - Köprü Operatörü (DHMİ)",
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf",
+      "document_page": 11,
+      "section": "2.14",
+      "period_code": "KPSS-2026/2",
+      "genel_bilgiler_hits": [
+        {
+          "page": 11,
+          "excerpt": "larca atamaları yapılacaktır. 2.14. KÖPRÜ OPERATÖRÜ (DHMİ) (7323) Devlet Hava Meydanları İşletmesi Genel Müdürlüğüne ait; yolcu köprüleri hizmetlerinin yürütülmesini sağlamak, köprüler ile ekipmanlarının (su verme sistemleri, PCA, 400 Hz. güç kaynakları ve otomatik uçak park etme sistemleri) kontrolünü yapmak ve faal durumda kalmasını sağlamak gibi görevleri bulunan Köprü Operatörü pozisyonunu tercih edecek adayların aşağıdaki şartları da t"
+        }
+      ],
+      "ozel_kosullar_hits": [
+        {
+          "page": 4,
+          "excerpt": "Şartları - Devlet Hava Meydanları İşletmesi Genel Müdürlüğü 7323 Bakınız: Başvurma Özel Şartları - Köprü Operatörü (DHMİ) 7324 Bakınız: Başvurma Özel Şartları - Toprak Mahsulleri Ofisi Genel Müdürlüğü 7325 Bakınız: Başvurma Özel Şartları - Gelir İdaresi Başkanlığı 7326 Bakınız: Başvurma Özel Şartları - Hazine ve Maliye Bakanlığı 7327 Bakınız: Başvurma Özel Şartları - T.C. Devlet Demiryolları İşletmesi Genel Müdürlüğü Bakınız: Başvurma Özel"
+        }
+      ],
+      "affected_positions": 2,
+      "affected_vacancies": 3,
+      "onlisans_positions": 2,
+      "education_breakdown": {
+        "ONLISANS": 2
+      },
+      "semantic_classification": [
+        "CROSS_REFERENCE",
+        "INSTITUTIONAL_SPECIAL_CONDITIONS",
+        "MIXED_REQUIREMENT"
+      ],
+      "mandatory_conditions": [
+        "Bakınız: Başvurma Özel Şartları - Köprü Operatörü (DHMİ)"
+      ],
+      "conditional_requirements": [
+        "Genel Bilgiler kılavuzunda yer alan ilgili kurumun ek şartlar/sağlık/yaş/güvenlik maddeleri"
+      ],
+      "exemptions": [],
+      "job_descriptions": [
+        "İlgili kurumun görev/pozisyon açıklamaları Genel Bilgiler kılavuzundadır"
+      ],
+      "working_conditions": [
+        "Kuruma özgü vardiya/nöbet/seyahat/sağlık şartları içerebilir"
+      ],
+      "required_candidate_profile_fields": [
+        "institutional_annex_verification"
+      ],
+      "executable_rule_status": "MANUAL_REVIEW_REQUIRED",
+      "candidate_declaration_sufficient": false,
+      "independent_verification_required": true,
+      "upgrade_recommendation": "REMAIN_MANUAL_REVIEW_EXPLICIT_CITATION",
+      "rationale_tr": "Kurumsal çapraz referans kodu birden fazla özel şart (sağlık, boy, sicil, deneyim, sınav vb.) içerdiğinden kesinlikle otomatik PASS verilmez; resmi PDF sayfası kaynak gösterilerek manuel inceleme istenir."
+    },
+    {
+      "code": "7334",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - Perfüzyonist",
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf",
+      "document_page": 11,
+      "section": "2.16",
+      "period_code": "KPSS-2026/2",
+      "genel_bilgiler_hits": [
+        {
+          "page": 11,
+          "excerpt": "bu kişilerin atamaları yapılmayacaktır. 2.16. PERFÜZYONİST (7334) Perfüzyonist kadrosuna; perfüzyon alanında lisans eğitimi veren fakülte ya da yüksekokullardan mezun olan veya herhangi bir lisans programı üzerine per füzyon alanında yüksek lisans/doktora yapan veya lisanüstü eğitiminin 10"
+        }
+      ],
+      "ozel_kosullar_hits": [
+        {
+          "page": 5,
+          "excerpt": "Nitelik Kodları - Özel Koşullar Kodu Nitelik Adı 7334 Bakınız: Başvurma Özel Şartları - Perfüzyonist 7335 Bakınız: Başvurma Özel Şartları - Sağlık Fizikçisi 7336 Bakınız: Başvurma Özel Şartları - Klinik Psikolog 7337 Bakınız: Başvurma Özel Şartları - Denizcilik Sörvey Mühendisi 7347 Bakınız: Başvurma Özel Şartları - Kaloriferci 7348 Bakınız: Başvurma Özel Şartları - Destek Personeli 7350 Bakınız: Başvurma Özel Şartları - Sağlık B"
+        }
+      ],
+      "affected_positions": 2,
+      "affected_vacancies": 4,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "LISANS": 2
+      },
+      "semantic_classification": [
+        "CROSS_REFERENCE",
+        "INSTITUTIONAL_SPECIAL_CONDITIONS",
+        "MIXED_REQUIREMENT"
+      ],
+      "mandatory_conditions": [
+        "Bakınız: Başvurma Özel Şartları - Perfüzyonist"
+      ],
+      "conditional_requirements": [
+        "Genel Bilgiler kılavuzunda yer alan ilgili kurumun ek şartlar/sağlık/yaş/güvenlik maddeleri"
+      ],
+      "exemptions": [],
+      "job_descriptions": [
+        "İlgili kurumun görev/pozisyon açıklamaları Genel Bilgiler kılavuzundadır"
+      ],
+      "working_conditions": [
+        "Kuruma özgü vardiya/nöbet/seyahat/sağlık şartları içerebilir"
+      ],
+      "required_candidate_profile_fields": [
+        "institutional_annex_verification"
+      ],
+      "executable_rule_status": "MANUAL_REVIEW_REQUIRED",
+      "candidate_declaration_sufficient": false,
+      "independent_verification_required": true,
+      "upgrade_recommendation": "REMAIN_MANUAL_REVIEW_EXPLICIT_CITATION",
+      "rationale_tr": "Kurumsal çapraz referans kodu birden fazla özel şart (sağlık, boy, sicil, deneyim, sınav vb.) içerdiğinden kesinlikle otomatik PASS verilmez; resmi PDF sayfası kaynak gösterilerek manuel inceleme istenir."
+    },
+    {
+      "code": "7335",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - Sağlık Fizikçisi",
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf",
+      "document_page": 12,
+      "section": "2.17",
+      "period_code": "KPSS-2026/2",
+      "genel_bilgiler_hits": [
+        {
+          "page": 12,
+          "excerpt": "işilerin atamaları yapılmayacaktır. 2.17. SAĞLIK FİZİKÇİSİ (7335) Sağlık Fizikçisi kadrosuna; fizik, fi zik mühendisliği veya nükleer enerji mühendisliği eğitimi üzerine radyoterapi fiziği, diagnostik radyoloji fiziği veya nükleer tıp fiziği dallarının birinde yüksek lisans mezunu olan veya lisansüstü eğitiminin (yüksek lisans) Yükseköğretim Kurulu Başkanlığ ınca bu alanlara eşdeğer olduğunu gösterir belgeye sahip adaylar başvurabilecektir."
+        }
+      ],
+      "ozel_kosullar_hits": [
+        {
+          "page": 5,
+          "excerpt": "lik Adı 7334 Bakınız: Başvurma Özel Şartları - Perfüzyonist 7335 Bakınız: Başvurma Özel Şartları - Sağlık Fizikçisi 7336 Bakınız: Başvurma Özel Şartları - Klinik Psikolog 7337 Bakınız: Başvurma Özel Şartları - Denizcilik Sörvey Mühendisi 7347 Bakınız: Başvurma Özel Şartları - Kaloriferci 7348 Bakınız: Başvurma Özel Şartları - Destek Personeli 7350 Bakınız: Başvurma Özel Şartları - Sağlık Bakanlığı 7351 Bakınız: Başvurma Özel Şartları - Sağl"
+        }
+      ],
+      "affected_positions": 2,
+      "affected_vacancies": 2,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "LISANS": 2
+      },
+      "semantic_classification": [
+        "CROSS_REFERENCE",
+        "INSTITUTIONAL_SPECIAL_CONDITIONS",
+        "MIXED_REQUIREMENT"
+      ],
+      "mandatory_conditions": [
+        "Bakınız: Başvurma Özel Şartları - Sağlık Fizikçisi"
+      ],
+      "conditional_requirements": [
+        "Genel Bilgiler kılavuzunda yer alan ilgili kurumun ek şartlar/sağlık/yaş/güvenlik maddeleri"
+      ],
+      "exemptions": [],
+      "job_descriptions": [
+        "İlgili kurumun görev/pozisyon açıklamaları Genel Bilgiler kılavuzundadır"
+      ],
+      "working_conditions": [
+        "Kuruma özgü vardiya/nöbet/seyahat/sağlık şartları içerebilir"
+      ],
+      "required_candidate_profile_fields": [
+        "institutional_annex_verification"
+      ],
+      "executable_rule_status": "MANUAL_REVIEW_REQUIRED",
+      "candidate_declaration_sufficient": false,
+      "independent_verification_required": true,
+      "upgrade_recommendation": "REMAIN_MANUAL_REVIEW_EXPLICIT_CITATION",
+      "rationale_tr": "Kurumsal çapraz referans kodu birden fazla özel şart (sağlık, boy, sicil, deneyim, sınav vb.) içerdiğinden kesinlikle otomatik PASS verilmez; resmi PDF sayfası kaynak gösterilerek manuel inceleme istenir."
+    },
+    {
+      "code": "7271",
+      "namespace": "GENEL",
+      "verbatim_description": "Java ve J2EE bildiğini belgelemek.",
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "document_page": 4,
+      "section": null,
+      "period_code": "KPSS-2026/2",
+      "genel_bilgiler_hits": [],
+      "ozel_kosullar_hits": [
+        {
+          "page": 4,
+          "excerpt": "n işletim sistemlerinden en az birini bildiğini belgelemek. 7271 Java ve J2EE bildiğini belgelemek. 7273 SQL veya PL/SQL bildiğini belgelemek. 7275 Unix bildiğini belgelemek. 7277 Linux bildiğini belgelemek. 7279 Cisco ağ sistemlerini bildiğini belgelemek. 7281 Oracle veri tabanı yönetim sistemlerini bildiğini belgelemek. 7283 Web tasarımı konusunda belge sahibi olmak. MS Visual Studio.Net (ASP.NET,C#) platformunda web tabanlı yazılım geliş"
+        }
+      ],
+      "affected_positions": 1,
+      "affected_vacancies": 1,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "LISANS": 1
+      },
+      "semantic_classification": [
+        "MANDATORY_ELIGIBILITY_REQUIREMENT",
+        "TECHNICAL_SKILL_DOCUMENT"
+      ],
+      "mandatory_conditions": [
+        "Java ve J2EE bildiğini belgelemek."
+      ],
+      "conditional_requirements": [
+        "Transkriptte ders alınması veya sertifika/iş yeri belgesi ile belgelendirme"
+      ],
+      "exemptions": [],
+      "job_descriptions": [],
+      "working_conditions": [],
+      "required_candidate_profile_fields": [
+        "technicalCertificates",
+        "transcriptCourses"
+      ],
+      "executable_rule_status": "MANUAL_REVIEW_REQUIRED",
+      "candidate_declaration_sufficient": false,
+      "independent_verification_required": true,
+      "upgrade_recommendation": "REMAIN_MANUAL_REVIEW",
+      "rationale_tr": "Teknik bilgi/belge yeterliliği transkript veya onaylı sertifika doğrulaması gerektirir."
+    },
+    {
+      "code": "7273",
+      "namespace": "GENEL",
+      "verbatim_description": "SQL veya PL/SQL bildiğini belgelemek.",
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "document_page": 4,
+      "section": null,
+      "period_code": "KPSS-2026/2",
+      "genel_bilgiler_hits": [],
+      "ozel_kosullar_hits": [
+        {
+          "page": 4,
+          "excerpt": "ldiğini belgelemek. 7271 Java ve J2EE bildiğini belgelemek. 7273 SQL veya PL/SQL bildiğini belgelemek. 7275 Unix bildiğini belgelemek. 7277 Linux bildiğini belgelemek. 7279 Cisco ağ sistemlerini bildiğini belgelemek. 7281 Oracle veri tabanı yönetim sistemlerini bildiğini belgelemek. 7283 Web tasarımı konusunda belge sahibi olmak. MS Visual Studio.Net (ASP.NET,C#) platformunda web tabanlı yazılım geliştirme konusunda bilgi sahibi olduğunu ve"
+        }
+      ],
+      "affected_positions": 1,
+      "affected_vacancies": 1,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "LISANS": 1
+      },
+      "semantic_classification": [
+        "MANDATORY_ELIGIBILITY_REQUIREMENT",
+        "TECHNICAL_SKILL_DOCUMENT"
+      ],
+      "mandatory_conditions": [
+        "SQL veya PL/SQL bildiğini belgelemek."
+      ],
+      "conditional_requirements": [
+        "Transkriptte ders alınması veya sertifika/iş yeri belgesi ile belgelendirme"
+      ],
+      "exemptions": [],
+      "job_descriptions": [],
+      "working_conditions": [],
+      "required_candidate_profile_fields": [
+        "technicalCertificates",
+        "transcriptCourses"
+      ],
+      "executable_rule_status": "MANUAL_REVIEW_REQUIRED",
+      "candidate_declaration_sufficient": false,
+      "independent_verification_required": true,
+      "upgrade_recommendation": "REMAIN_MANUAL_REVIEW",
+      "rationale_tr": "Teknik bilgi/belge yeterliliği transkript veya onaylı sertifika doğrulaması gerektirir."
+    },
+    {
+      "code": "7277",
+      "namespace": "GENEL",
+      "verbatim_description": "Linux bildiğini belgelemek.",
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "document_page": 4,
+      "section": null,
+      "period_code": "KPSS-2026/2",
+      "genel_bilgiler_hits": [],
+      "ozel_kosullar_hits": [
+        {
+          "page": 4,
+          "excerpt": "L/SQL bildiğini belgelemek. 7275 Unix bildiğini belgelemek. 7277 Linux bildiğini belgelemek. 7279 Cisco ağ sistemlerini bildiğini belgelemek. 7281 Oracle veri tabanı yönetim sistemlerini bildiğini belgelemek. 7283 Web tasarımı konusunda belge sahibi olmak. MS Visual Studio.Net (ASP.NET,C#) platformunda web tabanlı yazılım geliştirme konusunda bilgi sahibi olduğunu veya bu konuda çalışma yaptığını 7284 belgelemek. 7285 MS Visual Studio.NET ("
+        }
+      ],
+      "affected_positions": 1,
+      "affected_vacancies": 1,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "LISANS": 1
+      },
+      "semantic_classification": [
+        "MANDATORY_ELIGIBILITY_REQUIREMENT",
+        "TECHNICAL_SKILL_DOCUMENT"
+      ],
+      "mandatory_conditions": [
+        "Linux bildiğini belgelemek."
+      ],
+      "conditional_requirements": [
+        "Transkriptte ders alınması veya sertifika/iş yeri belgesi ile belgelendirme"
+      ],
+      "exemptions": [],
+      "job_descriptions": [],
+      "working_conditions": [],
+      "required_candidate_profile_fields": [
+        "technicalCertificates",
+        "transcriptCourses"
+      ],
+      "executable_rule_status": "MANUAL_REVIEW_REQUIRED",
+      "candidate_declaration_sufficient": false,
+      "independent_verification_required": true,
+      "upgrade_recommendation": "REMAIN_MANUAL_REVIEW",
+      "rationale_tr": "Teknik bilgi/belge yeterliliği transkript veya onaylı sertifika doğrulaması gerektirir."
+    },
+    {
+      "code": "7279",
+      "namespace": "GENEL",
+      "verbatim_description": "Cisco ağ sistemlerini bildiğini belgelemek.",
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "document_page": 4,
+      "section": null,
+      "period_code": "KPSS-2026/2",
+      "genel_bilgiler_hits": [],
+      "ozel_kosullar_hits": [
+        {
+          "page": 4,
+          "excerpt": "Unix bildiğini belgelemek. 7277 Linux bildiğini belgelemek. 7279 Cisco ağ sistemlerini bildiğini belgelemek. 7281 Oracle veri tabanı yönetim sistemlerini bildiğini belgelemek. 7283 Web tasarımı konusunda belge sahibi olmak. MS Visual Studio.Net (ASP.NET,C#) platformunda web tabanlı yazılım geliştirme konusunda bilgi sahibi olduğunu veya bu konuda çalışma yaptığını 7284 belgelemek. 7285 MS Visual Studio.NET (ASP.NET, C#) platformunda web tab"
+        }
+      ],
+      "affected_positions": 1,
+      "affected_vacancies": 1,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "LISANS": 1
+      },
+      "semantic_classification": [
+        "MANDATORY_ELIGIBILITY_REQUIREMENT",
+        "TECHNICAL_SKILL_DOCUMENT"
+      ],
+      "mandatory_conditions": [
+        "Cisco ağ sistemlerini bildiğini belgelemek."
+      ],
+      "conditional_requirements": [
+        "Transkriptte ders alınması veya sertifika/iş yeri belgesi ile belgelendirme"
+      ],
+      "exemptions": [],
+      "job_descriptions": [],
+      "working_conditions": [],
+      "required_candidate_profile_fields": [
+        "technicalCertificates",
+        "transcriptCourses"
+      ],
+      "executable_rule_status": "MANUAL_REVIEW_REQUIRED",
+      "candidate_declaration_sufficient": false,
+      "independent_verification_required": true,
+      "upgrade_recommendation": "REMAIN_MANUAL_REVIEW",
+      "rationale_tr": "Teknik bilgi/belge yeterliliği transkript veya onaylı sertifika doğrulaması gerektirir."
+    },
+    {
+      "code": "7288",
+      "namespace": "GENEL",
+      "verbatim_description": "Spring Framework bildiğini veya Spring kullanarak çalışma yaptığını belgelemek.",
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "document_page": 4,
+      "section": null,
+      "period_code": "KPSS-2026/2",
+      "genel_bilgiler_hits": [],
+      "ozel_kosullar_hits": [
+        {
+          "page": 4,
+          "excerpt": "önetimi konusunda en az 2 yıl çalışmış olduğunu belgelemek. 7288 Spring Framework bildiğini veya Spring kullanarak çalışma yaptığını belgelemek. 7289 Hibernate ORM bildiğini veya Hibernate kullanarak çalışma yaptığını belgelemek. 7290 C# programlama dili bildiğini veya C# kullanarak çalışma yaptığını belgelemek. 7291 DevExpress, Ext.Net bildiğini veya DevExpress,Ext.Net kullanarak çalışma yaptığını belgelemek. 7292 Cisco Certified Network P"
+        }
+      ],
+      "affected_positions": 1,
+      "affected_vacancies": 1,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "LISANS": 1
+      },
+      "semantic_classification": [
+        "MANDATORY_ELIGIBILITY_REQUIREMENT",
+        "TECHNICAL_SKILL_DOCUMENT"
+      ],
+      "mandatory_conditions": [
+        "Spring Framework bildiğini veya Spring kullanarak çalışma yaptığını belgelemek."
+      ],
+      "conditional_requirements": [
+        "Transkriptte ders alınması veya sertifika/iş yeri belgesi ile belgelendirme"
+      ],
+      "exemptions": [],
+      "job_descriptions": [],
+      "working_conditions": [],
+      "required_candidate_profile_fields": [
+        "technicalCertificates",
+        "transcriptCourses"
+      ],
+      "executable_rule_status": "MANUAL_REVIEW_REQUIRED",
+      "candidate_declaration_sufficient": false,
+      "independent_verification_required": true,
+      "upgrade_recommendation": "REMAIN_MANUAL_REVIEW",
+      "rationale_tr": "Teknik bilgi/belge yeterliliği transkript veya onaylı sertifika doğrulaması gerektirir."
+    },
+    {
+      "code": "7289",
+      "namespace": "GENEL",
+      "verbatim_description": "Hibernate ORM bildiğini veya Hibernate kullanarak çalışma yaptığını belgelemek.",
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "document_page": 4,
+      "section": null,
+      "period_code": "KPSS-2026/2",
+      "genel_bilgiler_hits": [],
+      "ozel_kosullar_hits": [
+        {
+          "page": 4,
+          "excerpt": "diğini veya Spring kullanarak çalışma yaptığını belgelemek. 7289 Hibernate ORM bildiğini veya Hibernate kullanarak çalışma yaptığını belgelemek. 7290 C# programlama dili bildiğini veya C# kullanarak çalışma yaptığını belgelemek. 7291 DevExpress, Ext.Net bildiğini veya DevExpress,Ext.Net kullanarak çalışma yaptığını belgelemek. 7292 Cisco Certified Network Professional (CCNP) Sertifikası sahibi olmak. 7293 Ağ güvenliği (Intrusion Prevention"
+        }
+      ],
+      "affected_positions": 1,
+      "affected_vacancies": 1,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "LISANS": 1
+      },
+      "semantic_classification": [
+        "MANDATORY_ELIGIBILITY_REQUIREMENT",
+        "TECHNICAL_SKILL_DOCUMENT"
+      ],
+      "mandatory_conditions": [
+        "Hibernate ORM bildiğini veya Hibernate kullanarak çalışma yaptığını belgelemek."
+      ],
+      "conditional_requirements": [
+        "Transkriptte ders alınması veya sertifika/iş yeri belgesi ile belgelendirme"
+      ],
+      "exemptions": [],
+      "job_descriptions": [],
+      "working_conditions": [],
+      "required_candidate_profile_fields": [
+        "technicalCertificates",
+        "transcriptCourses"
+      ],
+      "executable_rule_status": "MANUAL_REVIEW_REQUIRED",
+      "candidate_declaration_sufficient": false,
+      "independent_verification_required": true,
+      "upgrade_recommendation": "REMAIN_MANUAL_REVIEW",
+      "rationale_tr": "Teknik bilgi/belge yeterliliği transkript veya onaylı sertifika doğrulaması gerektirir."
+    },
+    {
+      "code": "7332",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - Dil ve Konuşma Terapisti",
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf",
+      "document_page": 9,
+      "section": "2.8",
+      "period_code": "KPSS-2026/2",
+      "genel_bilgiler_hits": [
+        {
+          "page": 9,
+          "excerpt": "ulundurmaları gerekmektedir. 2.8. DİL VE KONUŞMA TERAPİSTİ (7332) Dil ve Konuşma Terapisti kadrolarına; dil ve konuşma terapisi alanında lisans eğitimi veren fakülte ya da yüksek okullardan mezun veya diğer lisans eğitimleri üzerine dil ve konuşma terapisi alanında yüksek lisans veya doktora yapan veya lisanüstü eğitiminin (yüksek lisans veya doktora) Yükseköğretim Kurulu Başkanlığınca bu alanlara eşdeğer olduğunu gösterir belgeye sahip ada"
+        }
+      ],
+      "ozel_kosullar_hits": [
+        {
+          "page": 4,
+          "excerpt": "l Müdürlüğü 7331 Bakınız: Başvurma Özel Şartları - Öğretmen 7332 Bakınız: Başvurma Özel Şartları - Dil ve Konuşma Terapisti 7333 Bakınız: Başvurma Özel Şartları - Odyolog 4"
+        }
+      ],
+      "affected_positions": 1,
+      "affected_vacancies": 1,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "LISANS": 1
+      },
+      "semantic_classification": [
+        "CROSS_REFERENCE",
+        "INSTITUTIONAL_SPECIAL_CONDITIONS",
+        "MIXED_REQUIREMENT"
+      ],
+      "mandatory_conditions": [
+        "Bakınız: Başvurma Özel Şartları - Dil ve Konuşma Terapisti"
+      ],
+      "conditional_requirements": [
+        "Genel Bilgiler kılavuzunda yer alan ilgili kurumun ek şartlar/sağlık/yaş/güvenlik maddeleri"
+      ],
+      "exemptions": [],
+      "job_descriptions": [
+        "İlgili kurumun görev/pozisyon açıklamaları Genel Bilgiler kılavuzundadır"
+      ],
+      "working_conditions": [
+        "Kuruma özgü vardiya/nöbet/seyahat/sağlık şartları içerebilir"
+      ],
+      "required_candidate_profile_fields": [
+        "institutional_annex_verification"
+      ],
+      "executable_rule_status": "MANUAL_REVIEW_REQUIRED",
+      "candidate_declaration_sufficient": false,
+      "independent_verification_required": true,
+      "upgrade_recommendation": "REMAIN_MANUAL_REVIEW_EXPLICIT_CITATION",
+      "rationale_tr": "Kurumsal çapraz referans kodu birden fazla özel şart (sağlık, boy, sicil, deneyim, sınav vb.) içerdiğinden kesinlikle otomatik PASS verilmez; resmi PDF sayfası kaynak gösterilerek manuel inceleme istenir."
+    },
+    {
+      "code": "7333",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - Odyolog",
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/12/genel-bilgiler-60s0z5-16151004.pdf",
+      "document_page": 11,
+      "section": "2.15",
+      "period_code": "KPSS-2026/2",
+      "genel_bilgiler_hits": [
+        {
+          "page": 11,
+          "excerpt": "atörü olur.” ibaresinin bulunması gerekir .) 2.15. ODYOLOG (7333) Odyolog kadro veya pozisyonuna; odyoloji alanında lisans eğitimi veren fakülte ya da yüksekokullardan mezun olan veya diğer lisans eğitimleri üzerine odyoloji yüksek lisans ı veya doktora sı yapan veya hut lisansüstü eğitiminin (yüksek lisans vey a doktora) Yükseköğretim Kurulun ca bu alanlara eşdeğer olduğunu gösterir belgeye sahip olan adaylar başvurabilecektir. Odyolog kad"
+        }
+      ],
+      "ozel_kosullar_hits": [
+        {
+          "page": 4,
+          "excerpt": "Bakınız: Başvurma Özel Şartları - Dil ve Konuşma Terapisti 7333 Bakınız: Başvurma Özel Şartları - Odyolog 4"
+        }
+      ],
+      "affected_positions": 1,
+      "affected_vacancies": 1,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "LISANS": 1
+      },
+      "semantic_classification": [
+        "CROSS_REFERENCE",
+        "INSTITUTIONAL_SPECIAL_CONDITIONS",
+        "MIXED_REQUIREMENT"
+      ],
+      "mandatory_conditions": [
+        "Bakınız: Başvurma Özel Şartları - Odyolog"
+      ],
+      "conditional_requirements": [
+        "Genel Bilgiler kılavuzunda yer alan ilgili kurumun ek şartlar/sağlık/yaş/güvenlik maddeleri"
+      ],
+      "exemptions": [],
+      "job_descriptions": [
+        "İlgili kurumun görev/pozisyon açıklamaları Genel Bilgiler kılavuzundadır"
+      ],
+      "working_conditions": [
+        "Kuruma özgü vardiya/nöbet/seyahat/sağlık şartları içerebilir"
+      ],
+      "required_candidate_profile_fields": [
+        "institutional_annex_verification"
+      ],
+      "executable_rule_status": "MANUAL_REVIEW_REQUIRED",
+      "candidate_declaration_sufficient": false,
+      "independent_verification_required": true,
+      "upgrade_recommendation": "REMAIN_MANUAL_REVIEW_EXPLICIT_CITATION",
+      "rationale_tr": "Kurumsal çapraz referans kodu birden fazla özel şart (sağlık, boy, sicil, deneyim, sınav vb.) içerdiğinden kesinlikle otomatik PASS verilmez; resmi PDF sayfası kaynak gösterilerek manuel inceleme istenir."
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "backlog_version": "stage5.2-final-5year-complete-v1",
+  "target_horizon_years": 5,
+  "completed_verified_periods": [
+    {
+      "period_code": "KPSS-2026/1",
+      "result_date_iso": "2026-07-24",
+      "education_levels": [
+        "LISANS",
+        "ONLISANS",
+        "ORTAOGRETIM"
+      ],
+      "parsed_rows": 1106,
+      "vacancies_total": 2083,
+      "placed_total": 2082,
+      "unfilled_total": 1,
+      "source_url": "https://dokuman.osym.gov.tr/web/2026/7/kpss-20261-yerlestirme-sonuclarina-liskin-sayisal-bilgiler-24vo0pj5.pdf",
+      "reconciled": true
+    },
+    {
+      "period_code": "KPSS-2025/2",
+      "result_date_iso": "2026-01-07",
+      "education_levels": [
+        "LISANS",
+        "ONLISANS",
+        "ORTAOGRETIM"
+      ],
+      "parsed_rows": 1808,
+      "vacancies_total": 3732,
+      "placed_total": 3729,
+      "unfilled_total": 3,
+      "source_url": "https://dokuman.osym.gov.tr/pdfdokuman/2025/KPSS/TERCIH2/sayisalbil07012026.pdf",
+      "reconciled": true
+    },
+    {
+      "period_code": "KPSS-2025/1",
+      "result_date_iso": "2025-07-23",
+      "education_levels": [
+        "LISANS",
+        "ONLISANS",
+        "ORTAOGRETIM"
+      ],
+      "parsed_rows": 1391,
+      "vacancies_total": 2673,
+      "placed_total": 2655,
+      "unfilled_total": 18,
+      "source_url": "https://dokuman.osym.gov.tr/pdfdokuman/2025/KPSS/TERCIH1/sayisalbil23072025.pdf",
+      "reconciled": true
+    },
+    {
+      "period_code": "KPSS-2024/2",
+      "result_date_iso": "2025-01-03",
+      "education_levels": [
+        "LISANS",
+        "ONLISANS",
+        "ORTAOGRETIM"
+      ],
+      "parsed_rows": 864,
+      "vacancies_total": 1615,
+      "placed_total": 1615,
+      "unfilled_total": 0,
+      "source_url": "https://dokuman.osym.gov.tr/pdfdokuman/2024/KPSS/TERCIH2/sayisalbil03012025.pdf",
+      "reconciled": true
+    },
+    {
+      "period_code": "KPSS-2024/1",
+      "result_date_iso": "2024-07-29",
+      "education_levels": [
+        "LISANS",
+        "ONLISANS",
+        "ORTAOGRETIM"
+      ],
+      "parsed_rows": 919,
+      "vacancies_total": 1816,
+      "placed_total": 1816,
+      "unfilled_total": 0,
+      "source_url": "https://dokuman.osym.gov.tr/pdfdokuman/2024/KPSS/TERCIH1/sayisalbil29072024.pdf",
+      "reconciled": true
+    },
+    {
+      "period_code": "KPSS-2023/2",
+      "result_date_iso": "2024-01-08",
+      "education_levels": [
+        "LISANS",
+        "ONLISANS",
+        "ORTAOGRETIM"
+      ],
+      "parsed_rows": 1487,
+      "vacancies_total": 3742,
+      "placed_total": 3721,
+      "unfilled_total": 21,
+      "source_url": "https://dokuman.osym.gov.tr/pdfdokuman/2023/KPSS/TERCIH2/sayisalbilgiler08012024.pdf",
+      "reconciled": true
+    },
+    {
+      "period_code": "KPSS-2023/1",
+      "result_date_iso": "2023-07-26",
+      "education_levels": [
+        "LISANS",
+        "ONLISANS",
+        "ORTAOGRETIM"
+      ],
+      "parsed_rows": 1036,
+      "vacancies_total": 1818,
+      "placed_total": 1815,
+      "unfilled_total": 3,
+      "source_url": "https://dokuman.osym.gov.tr/pdfdokuman/2023/KPSS/TERCIH1/sayisalbilgiler26072023di.pdf",
+      "reconciled": true
+    },
+    {
+      "period_code": "KPSS-2022/2",
+      "result_date_iso": "2023-01-03",
+      "education_levels": [
+        "LISANS",
+        "ONLISANS",
+        "ORTAOGRETIM"
+      ],
+      "parsed_rows": 1432,
+      "vacancies_total": 2845,
+      "placed_total": 2834,
+      "unfilled_total": 11,
+      "source_url": "https://dokuman.osym.gov.tr/pdfdokuman/2022/KPSS/TERCIH2/sayisalbilgiler03012023.pdf",
+      "reconciled": true
+    },
+    {
+      "period_code": "KPSS-2022/1",
+      "result_date_iso": "2022-07-20",
+      "education_levels": [
+        "LISANS",
+        "ONLISANS",
+        "ORTAOGRETIM"
+      ],
+      "parsed_rows": 937,
+      "vacancies_total": 1878,
+      "placed_total": 1875,
+      "unfilled_total": 3,
+      "source_url": "https://dokuman.osym.gov.tr/pdfdokuman/2022/KPSS/TERCIH1/sayisalbilgiler20072022.pdf",
+      "reconciled": true
+    }
+  ],
+  "remaining_backlog": [],
+  "upcoming_watch": [
+    {
+      "period_code": "KPSS-2026/2",
+      "status": "NOT_YET_PUBLISHED_MONITORING",
+      "checked_at_utc": "2026-12-23T13:39:16.923547+00:00",
+      "note": "Checked official ÖSYM homepage and announcement endpoint; placement results not yet published. Zero fabricated records."
+    }
+  ],
+  "total_verified_rows": 10980,
+  "null_min_score_rows_preserved": 33,
+  "archive_sha256": "405f138da326c593435c0d73875c252617860f1f7261d4b5bf825de48795b803",
+  "archive_size_bytes": 235315
+}

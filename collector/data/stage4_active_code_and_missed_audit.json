@@ -1,0 +1,1032 @@
+{
+  "audit_version": "stage4-audit-v1",
+  "snapshot_positions_total": 1822,
+  "snapshot_vacancies_total": 3778,
+  "positions_by_education_level": {
+    "ORTAOGRETIM": 184,
+    "ONLISANS": 656,
+    "LISANS": 982
+  },
+  "vacancies_by_education_level": {
+    "ORTAOGRETIM": 568,
+    "ONLISANS": 1030,
+    "LISANS": 2180
+  },
+  "active_distinct_codes_total": 240,
+  "active_coverage_summary": {
+    "EXECUTABLE_VERIFIED": 195,
+    "PARTIALLY_EXECUTABLE": 4,
+    "MANUAL_REVIEW_REQUIRED": 41
+  },
+  "onlisans_active_distinct_codes_total": 89,
+  "onlisans_active_coverage_summary": {
+    "EXECUTABLE_VERIFIED": 70,
+    "PARTIALLY_EXECUTABLE": 4,
+    "MANUAL_REVIEW_REQUIRED": 15
+  },
+  "unsupported_active_codes_count": 41,
+  "unsupported_positions_union": 831,
+  "unsupported_vacancies_union": 1520,
+  "onlisans_unsupported_positions_union": 299,
+  "onlisans_unsupported_vacancies_union": 372,
+  "resolved_cross_ref_but_non_executable_codes": [
+    "6251",
+    "6262",
+    "6297",
+    "7107",
+    "7113",
+    "7115",
+    "7205",
+    "7207",
+    "7247",
+    "7248",
+    "7257",
+    "7263",
+    "7267",
+    "7271",
+    "7273",
+    "7277",
+    "7279",
+    "7288",
+    "7289",
+    "7302",
+    "7315",
+    "7321",
+    "7322",
+    "7323",
+    "7324",
+    "7325",
+    "7326",
+    "7327",
+    "7328",
+    "7332",
+    "7333",
+    "7334",
+    "7335",
+    "7337",
+    "7347",
+    "7361",
+    "7364",
+    "7368",
+    "7374",
+    "7376",
+    "7377"
+  ],
+  "unsupported_active_codes": [
+    {
+      "code": "7257",
+      "namespace": "GENEL",
+      "verbatim_description": "Seyahate ve/veya arazide çalışmaya uygun olmak.",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "source_page": 4,
+      "semantic_types": [
+        "WORKING_CONDITION",
+        "MANDATORY_ELIGIBILITY_REQUIREMENT"
+      ],
+      "cross_references": [
+        "7257"
+      ],
+      "cross_reference_resolved": true,
+      "executable_mandatory_rule": false,
+      "affected_positions": 431,
+      "affected_vacancies": 650,
+      "onlisans_positions": 196,
+      "education_breakdown": {
+        "ORTAOGRETIM": 13,
+        "ONLISANS": 196,
+        "LISANS": 222
+      },
+      "unsupported_reason": "Sağlık kurulu, seyahat veya saha/vardiya çalışma koşulu adayın beyanıyla kesin olarak doğrulanamaz; manuel resmi inceleme gerekir."
+    },
+    {
+      "code": "7327",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - T.C. Devlet Demiryolları İşletmesi Genel Müdürlüğü",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "source_page": 4,
+      "semantic_types": [
+        "CROSS_REFERENCE"
+      ],
+      "cross_references": [
+        "7327"
+      ],
+      "cross_reference_resolved": true,
+      "executable_mandatory_rule": false,
+      "affected_positions": 108,
+      "affected_vacancies": 169,
+      "onlisans_positions": 2,
+      "education_breakdown": {
+        "ONLISANS": 2,
+        "LISANS": 106
+      },
+      "unsupported_reason": "Kuruma özgü ek koşul veya özel açıklama metni otomatik yapılandırılmış kurala dönüştürülmemiştir; resmi kılavuzda manuel inceleme gerekir."
+    },
+    {
+      "code": "7368",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - T.C. Devlet Demiryolları Taşımacılık A.Ş. Genel Müdürlüğü",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "source_page": 5,
+      "semantic_types": [
+        "CROSS_REFERENCE"
+      ],
+      "cross_references": [
+        "7368"
+      ],
+      "cross_reference_resolved": true,
+      "executable_mandatory_rule": false,
+      "affected_positions": 93,
+      "affected_vacancies": 167,
+      "onlisans_positions": 42,
+      "education_breakdown": {
+        "ORTAOGRETIM": 35,
+        "ONLISANS": 42,
+        "LISANS": 16
+      },
+      "unsupported_reason": "Kuruma özgü ek koşul veya özel açıklama metni otomatik yapılandırılmış kurala dönüştürülmemiştir; resmi kılavuzda manuel inceleme gerekir."
+    },
+    {
+      "code": "7248",
+      "namespace": "GENEL",
+      "verbatim_description": "Vardiyalı çalışmasına engel bir durumu bulunmamak.",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "source_page": 4,
+      "semantic_types": [
+        "WORKING_CONDITION",
+        "MANDATORY_ELIGIBILITY_REQUIREMENT"
+      ],
+      "cross_references": [
+        "7248"
+      ],
+      "cross_reference_resolved": true,
+      "executable_mandatory_rule": false,
+      "affected_positions": 87,
+      "affected_vacancies": 320,
+      "onlisans_positions": 12,
+      "education_breakdown": {
+        "ORTAOGRETIM": 44,
+        "ONLISANS": 12,
+        "LISANS": 31
+      },
+      "unsupported_reason": "Sağlık kurulu, seyahat veya saha/vardiya çalışma koşulu adayın beyanıyla kesin olarak doğrulanamaz; manuel resmi inceleme gerekir."
+    },
+    {
+      "code": "7324",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - Toprak Mahsulleri Ofisi Genel Müdürlüğü",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "source_page": 4,
+      "semantic_types": [
+        "CROSS_REFERENCE"
+      ],
+      "cross_references": [
+        "7324"
+      ],
+      "cross_reference_resolved": true,
+      "executable_mandatory_rule": false,
+      "affected_positions": 65,
+      "affected_vacancies": 69,
+      "onlisans_positions": 12,
+      "education_breakdown": {
+        "ORTAOGRETIM": 25,
+        "ONLISANS": 12,
+        "LISANS": 28
+      },
+      "unsupported_reason": "Kuruma özgü ek koşul veya özel açıklama metni otomatik yapılandırılmış kurala dönüştürülmemiştir; resmi kılavuzda manuel inceleme gerekir."
+    },
+    {
+      "code": "7322",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - Devlet Hava Meydanları İşletmesi Genel Müdürlüğü",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "source_page": 4,
+      "semantic_types": [
+        "CROSS_REFERENCE"
+      ],
+      "cross_references": [
+        "7322"
+      ],
+      "cross_reference_resolved": true,
+      "executable_mandatory_rule": false,
+      "affected_positions": 59,
+      "affected_vacancies": 71,
+      "onlisans_positions": 30,
+      "education_breakdown": {
+        "ORTAOGRETIM": 1,
+        "ONLISANS": 30,
+        "LISANS": 28
+      },
+      "unsupported_reason": "Kuruma özgü ek koşul veya özel açıklama metni otomatik yapılandırılmış kurala dönüştürülmemiştir; resmi kılavuzda manuel inceleme gerekir."
+    },
+    {
+      "code": "7247",
+      "namespace": "GENEL",
+      "verbatim_description": "Tehlikeli ve çok tehlikeli işlerde çalışmasına engel bir durumu bulunmamak.",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "source_page": 4,
+      "semantic_types": [
+        "WORKING_CONDITION",
+        "MANDATORY_ELIGIBILITY_REQUIREMENT"
+      ],
+      "cross_references": [
+        "7247"
+      ],
+      "cross_reference_resolved": true,
+      "executable_mandatory_rule": false,
+      "affected_positions": 58,
+      "affected_vacancies": 199,
+      "onlisans_positions": 9,
+      "education_breakdown": {
+        "ONLISANS": 9,
+        "LISANS": 49
+      },
+      "unsupported_reason": "Resmi nitelik kodu açıklaması deterministik otomatik kural olarak henüz tanımlanmamıştır."
+    },
+    {
+      "code": "7205",
+      "namespace": "GENEL",
+      "verbatim_description": "Avukatlık Ruhsatı sahibi olmak.",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "source_page": 3,
+      "semantic_types": [
+        "MANDATORY_ELIGIBILITY_REQUIREMENT"
+      ],
+      "cross_references": [
+        "7205"
+      ],
+      "cross_reference_resolved": true,
+      "executable_mandatory_rule": false,
+      "affected_positions": 55,
+      "affected_vacancies": 83,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "LISANS": 55
+      },
+      "unsupported_reason": "Sağlık kurulu, seyahat veya saha/vardiya çalışma koşulu adayın beyanıyla kesin olarak doğrulanamaz; manuel resmi inceleme gerekir."
+    },
+    {
+      "code": "7377",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - Türkiye Elektrik İletim A.Ş. Genel Müdürlüğü (TEİAŞ)",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "source_page": 5,
+      "semantic_types": [
+        "CROSS_REFERENCE"
+      ],
+      "cross_references": [
+        "7377"
+      ],
+      "cross_reference_resolved": true,
+      "executable_mandatory_rule": false,
+      "affected_positions": 52,
+      "affected_vacancies": 174,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "LISANS": 52
+      },
+      "unsupported_reason": "Kuruma özgü ek koşul veya özel açıklama metni otomatik yapılandırılmış kurala dönüştürülmemiştir; resmi kılavuzda manuel inceleme gerekir."
+    },
+    {
+      "code": "7361",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - Avukat",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "source_page": 5,
+      "semantic_types": [
+        "CROSS_REFERENCE"
+      ],
+      "cross_references": [
+        "7361"
+      ],
+      "cross_reference_resolved": true,
+      "executable_mandatory_rule": false,
+      "affected_positions": 49,
+      "affected_vacancies": 76,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "LISANS": 49
+      },
+      "unsupported_reason": "Mesleki ruhsat/baro kaydı resmi belge kontrolü gerektirir."
+    },
+    {
+      "code": "7302",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - Şoför",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "source_page": 4,
+      "semantic_types": [
+        "CROSS_REFERENCE"
+      ],
+      "cross_references": [
+        "7302"
+      ],
+      "cross_reference_resolved": true,
+      "executable_mandatory_rule": false,
+      "affected_positions": 42,
+      "affected_vacancies": 64,
+      "onlisans_positions": 19,
+      "education_breakdown": {
+        "ORTAOGRETIM": 13,
+        "ONLISANS": 19,
+        "LISANS": 10
+      },
+      "unsupported_reason": "Kuruma özgü ek koşul veya özel açıklama metni otomatik yapılandırılmış kurala dönüştürülmemiştir; resmi kılavuzda manuel inceleme gerekir."
+    },
+    {
+      "code": "6262",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - Temizlik",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "source_page": 1,
+      "semantic_types": [
+        "CROSS_REFERENCE"
+      ],
+      "cross_references": [
+        "6262"
+      ],
+      "cross_reference_resolved": true,
+      "executable_mandatory_rule": false,
+      "affected_positions": 40,
+      "affected_vacancies": 269,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "ORTAOGRETIM": 40
+      },
+      "unsupported_reason": "Kuruma özgü ek koşul veya özel açıklama metni otomatik yapılandırılmış kurala dönüştürülmemiştir; resmi kılavuzda manuel inceleme gerekir."
+    },
+    {
+      "code": "7328",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - T.C. Devlet Demiryolları İşletmesi Genel Müdürlüğü-Hareket Memuru-Memur(Hat Bakım Onarım Memuru)- Sürveyan",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "source_page": 4,
+      "semantic_types": [
+        "CROSS_REFERENCE"
+      ],
+      "cross_references": [
+        "7328"
+      ],
+      "cross_reference_resolved": true,
+      "executable_mandatory_rule": false,
+      "affected_positions": 28,
+      "affected_vacancies": 40,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "LISANS": 28
+      },
+      "unsupported_reason": "Kuruma özgü ek koşul veya özel açıklama metni otomatik yapılandırılmış kurala dönüştürülmemiştir; resmi kılavuzda manuel inceleme gerekir."
+    },
+    {
+      "code": "7374",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - Türkiye Şeker Fabrikaları A.Ş. Genel Müdürlüğü",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "source_page": 5,
+      "semantic_types": [
+        "CROSS_REFERENCE"
+      ],
+      "cross_references": [
+        "7374"
+      ],
+      "cross_reference_resolved": true,
+      "executable_mandatory_rule": false,
+      "affected_positions": 16,
+      "affected_vacancies": 26,
+      "onlisans_positions": 2,
+      "education_breakdown": {
+        "ONLISANS": 2,
+        "LISANS": 14
+      },
+      "unsupported_reason": "Kuruma özgü ek koşul veya özel açıklama metni otomatik yapılandırılmış kurala dönüştürülmemiştir; resmi kılavuzda manuel inceleme gerekir."
+    },
+    {
+      "code": "7376",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - Türkiye Taşkömürü Kurumu Genel Müdürlüğü",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "source_page": 5,
+      "semantic_types": [
+        "CROSS_REFERENCE"
+      ],
+      "cross_references": [
+        "7376"
+      ],
+      "cross_reference_resolved": true,
+      "executable_mandatory_rule": false,
+      "affected_positions": 16,
+      "affected_vacancies": 51,
+      "onlisans_positions": 8,
+      "education_breakdown": {
+        "ONLISANS": 8,
+        "LISANS": 8
+      },
+      "unsupported_reason": "Kuruma özgü ek koşul veya özel açıklama metni otomatik yapılandırılmış kurala dönüştürülmemiştir; resmi kılavuzda manuel inceleme gerekir."
+    },
+    {
+      "code": "7315",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - İcra Memuru",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "source_page": 4,
+      "semantic_types": [
+        "CROSS_REFERENCE"
+      ],
+      "cross_references": [
+        "7315"
+      ],
+      "cross_reference_resolved": true,
+      "executable_mandatory_rule": false,
+      "affected_positions": 15,
+      "affected_vacancies": 23,
+      "onlisans_positions": 3,
+      "education_breakdown": {
+        "ONLISANS": 3,
+        "LISANS": 12
+      },
+      "unsupported_reason": "Kuruma özgü ek koşul veya özel açıklama metni otomatik yapılandırılmış kurala dönüştürülmemiştir; resmi kılavuzda manuel inceleme gerekir."
+    },
+    {
+      "code": "7115",
+      "namespace": "GENEL",
+      "verbatim_description": "Son 5 yıl içinde en az YDS E düzeyinde İngilizce yeterliği almış olmak.",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "source_page": 3,
+      "semantic_types": [
+        "MANDATORY_ELIGIBILITY_REQUIREMENT"
+      ],
+      "cross_references": [
+        "7115"
+      ],
+      "cross_reference_resolved": true,
+      "executable_mandatory_rule": false,
+      "affected_positions": 12,
+      "affected_vacancies": 17,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "LISANS": 12
+      },
+      "unsupported_reason": "Yabancı dil puan türü/geçerlilik tarihi ve ÖSYM denklik kontrolü henüz otomatik puan doğrulayıcıya bağlı değildir."
+    },
+    {
+      "code": "7325",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - Gelir İdaresi Başkanlığı",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "source_page": 4,
+      "semantic_types": [
+        "CROSS_REFERENCE"
+      ],
+      "cross_references": [
+        "7325"
+      ],
+      "cross_reference_resolved": true,
+      "executable_mandatory_rule": false,
+      "affected_positions": 12,
+      "affected_vacancies": 25,
+      "onlisans_positions": 6,
+      "education_breakdown": {
+        "ORTAOGRETIM": 3,
+        "ONLISANS": 6,
+        "LISANS": 3
+      },
+      "unsupported_reason": "Kuruma özgü ek koşul veya özel açıklama metni otomatik yapılandırılmış kurala dönüştürülmemiştir; resmi kılavuzda manuel inceleme gerekir."
+    },
+    {
+      "code": "7364",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - Devlet Malzeme Ofisi Genel Müdürlüğü",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "source_page": 5,
+      "semantic_types": [
+        "CROSS_REFERENCE"
+      ],
+      "cross_references": [
+        "7364"
+      ],
+      "cross_reference_resolved": true,
+      "executable_mandatory_rule": false,
+      "affected_positions": 12,
+      "affected_vacancies": 16,
+      "onlisans_positions": 3,
+      "education_breakdown": {
+        "ONLISANS": 3,
+        "LISANS": 9
+      },
+      "unsupported_reason": "Kuruma özgü ek koşul veya özel açıklama metni otomatik yapılandırılmış kurala dönüştürülmemiştir; resmi kılavuzda manuel inceleme gerekir."
+    },
+    {
+      "code": "7321",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - Apron Memuru",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "source_page": 4,
+      "semantic_types": [
+        "CROSS_REFERENCE"
+      ],
+      "cross_references": [
+        "7321"
+      ],
+      "cross_reference_resolved": true,
+      "executable_mandatory_rule": false,
+      "affected_positions": 10,
+      "affected_vacancies": 12,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "LISANS": 10
+      },
+      "unsupported_reason": "Kuruma özgü ek koşul veya özel açıklama metni otomatik yapılandırılmış kurala dönüştürülmemiştir; resmi kılavuzda manuel inceleme gerekir."
+    },
+    {
+      "code": "7337",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - Denizcilik Sörvey Mühendisi",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "source_page": 5,
+      "semantic_types": [
+        "CROSS_REFERENCE"
+      ],
+      "cross_references": [
+        "7337"
+      ],
+      "cross_reference_resolved": true,
+      "executable_mandatory_rule": false,
+      "affected_positions": 9,
+      "affected_vacancies": 11,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "LISANS": 9
+      },
+      "unsupported_reason": "Kuruma özgü ek koşul veya özel açıklama metni otomatik yapılandırılmış kurala dönüştürülmemiştir; resmi kılavuzda manuel inceleme gerekir."
+    },
+    {
+      "code": "7207",
+      "namespace": "GENEL",
+      "verbatim_description": "Avukatlık Ruhsatı aldıktan sonra en az 2 yıl mesleği ile ilgili çalışmış olmak.",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "source_page": 3,
+      "semantic_types": [
+        "MANDATORY_ELIGIBILITY_REQUIREMENT"
+      ],
+      "cross_references": [
+        "7207"
+      ],
+      "cross_reference_resolved": true,
+      "executable_mandatory_rule": false,
+      "affected_positions": 6,
+      "affected_vacancies": 7,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "LISANS": 6
+      },
+      "unsupported_reason": "Sağlık kurulu, seyahat veya saha/vardiya çalışma koşulu adayın beyanıyla kesin olarak doğrulanamaz; manuel resmi inceleme gerekir."
+    },
+    {
+      "code": "6251",
+      "namespace": "GENEL",
+      "verbatim_description": "MEB onaylı Doğalgaz Kalorifer Ateşçiliği Sertifikası sahibi olmak.",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "source_page": 1,
+      "semantic_types": [
+        "INFORMATIONAL_NOTICE"
+      ],
+      "cross_references": [
+        "6251"
+      ],
+      "cross_reference_resolved": true,
+      "executable_mandatory_rule": false,
+      "affected_positions": 4,
+      "affected_vacancies": 5,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "ORTAOGRETIM": 4
+      },
+      "unsupported_reason": "Belge/sertifika kapsamı ve resmi geçerlilik tarihi kılavuz metnine göre manuel kontrol gerektirir."
+    },
+    {
+      "code": "7326",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - Hazine ve Maliye Bakanlığı",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "source_page": 4,
+      "semantic_types": [
+        "CROSS_REFERENCE"
+      ],
+      "cross_references": [
+        "7326"
+      ],
+      "cross_reference_resolved": true,
+      "executable_mandatory_rule": false,
+      "affected_positions": 4,
+      "affected_vacancies": 8,
+      "onlisans_positions": 1,
+      "education_breakdown": {
+        "ONLISANS": 1,
+        "LISANS": 3
+      },
+      "unsupported_reason": "Kuruma özgü ek koşul veya özel açıklama metni otomatik yapılandırılmış kurala dönüştürülmemiştir; resmi kılavuzda manuel inceleme gerekir."
+    },
+    {
+      "code": "7347",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - Kaloriferci",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "source_page": 5,
+      "semantic_types": [
+        "CROSS_REFERENCE"
+      ],
+      "cross_references": [
+        "7347"
+      ],
+      "cross_reference_resolved": true,
+      "executable_mandatory_rule": false,
+      "affected_positions": 4,
+      "affected_vacancies": 5,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "ORTAOGRETIM": 4
+      },
+      "unsupported_reason": "Kuruma özgü ek koşul veya özel açıklama metni otomatik yapılandırılmış kurala dönüştürülmemiştir; resmi kılavuzda manuel inceleme gerekir."
+    },
+    {
+      "code": "6297",
+      "namespace": "GENEL",
+      "verbatim_description": "MEB onaylı Kalorifer Ateşçiliği Sertifikası sahibi olmak.",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "source_page": 1,
+      "semantic_types": [
+        "INFORMATIONAL_NOTICE"
+      ],
+      "cross_references": [
+        "6297"
+      ],
+      "cross_reference_resolved": true,
+      "executable_mandatory_rule": false,
+      "affected_positions": 3,
+      "affected_vacancies": 3,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "ORTAOGRETIM": 3
+      },
+      "unsupported_reason": "Belge/sertifika kapsamı ve resmi geçerlilik tarihi kılavuz metnine göre manuel kontrol gerektirir."
+    },
+    {
+      "code": "7107",
+      "namespace": "GENEL",
+      "verbatim_description": "Son 5 yıl içinde YDS A düzeyinde İngilizce yeterliği almış olmak.",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "source_page": 3,
+      "semantic_types": [
+        "MANDATORY_ELIGIBILITY_REQUIREMENT"
+      ],
+      "cross_references": [
+        "7107"
+      ],
+      "cross_reference_resolved": true,
+      "executable_mandatory_rule": false,
+      "affected_positions": 3,
+      "affected_vacancies": 3,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "LISANS": 3
+      },
+      "unsupported_reason": "Yabancı dil puan türü/geçerlilik tarihi ve ÖSYM denklik kontrolü henüz otomatik puan doğrulayıcıya bağlı değildir."
+    },
+    {
+      "code": "7113",
+      "namespace": "GENEL",
+      "verbatim_description": "Son 5 yıl içinde en az YDS D düzeyinde İngilizce yeterliği almış olmak.",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "source_page": 3,
+      "semantic_types": [
+        "MANDATORY_ELIGIBILITY_REQUIREMENT"
+      ],
+      "cross_references": [
+        "7113"
+      ],
+      "cross_reference_resolved": true,
+      "executable_mandatory_rule": false,
+      "affected_positions": 2,
+      "affected_vacancies": 2,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "LISANS": 2
+      },
+      "unsupported_reason": "Yabancı dil puan türü/geçerlilik tarihi ve ÖSYM denklik kontrolü henüz otomatik puan doğrulayıcıya bağlı değildir."
+    },
+    {
+      "code": "7263",
+      "namespace": "GENEL",
+      "verbatim_description": "En az iki yüksek düzeyli programlama dilini bildiğini belgelemek.",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "source_page": 4,
+      "semantic_types": [
+        "MANDATORY_ELIGIBILITY_REQUIREMENT"
+      ],
+      "cross_references": [
+        "7263"
+      ],
+      "cross_reference_resolved": true,
+      "executable_mandatory_rule": false,
+      "affected_positions": 2,
+      "affected_vacancies": 3,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "LISANS": 2
+      },
+      "unsupported_reason": "Belge/sertifika kapsamı ve resmi geçerlilik tarihi kılavuz metnine göre manuel kontrol gerektirir."
+    },
+    {
+      "code": "7267",
+      "namespace": "GENEL",
+      "verbatim_description": "Client-Server ya da büyük sistemlerin işletim sistemlerinden en az birini bildiğini belgelemek.",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "source_page": 4,
+      "semantic_types": [
+        "MANDATORY_ELIGIBILITY_REQUIREMENT"
+      ],
+      "cross_references": [
+        "7267"
+      ],
+      "cross_reference_resolved": true,
+      "executable_mandatory_rule": false,
+      "affected_positions": 2,
+      "affected_vacancies": 2,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "LISANS": 2
+      },
+      "unsupported_reason": "Belge/sertifika kapsamı ve resmi geçerlilik tarihi kılavuz metnine göre manuel kontrol gerektirir."
+    },
+    {
+      "code": "7323",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - Köprü Operatörü (DHMİ)",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "source_page": 4,
+      "semantic_types": [
+        "CROSS_REFERENCE"
+      ],
+      "cross_references": [
+        "7323"
+      ],
+      "cross_reference_resolved": true,
+      "executable_mandatory_rule": false,
+      "affected_positions": 2,
+      "affected_vacancies": 3,
+      "onlisans_positions": 2,
+      "education_breakdown": {
+        "ONLISANS": 2
+      },
+      "unsupported_reason": "Kuruma özgü ek koşul veya özel açıklama metni otomatik yapılandırılmış kurala dönüştürülmemiştir; resmi kılavuzda manuel inceleme gerekir."
+    },
+    {
+      "code": "7334",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - Perfüzyonist",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "source_page": 5,
+      "semantic_types": [
+        "CROSS_REFERENCE"
+      ],
+      "cross_references": [
+        "7334"
+      ],
+      "cross_reference_resolved": true,
+      "executable_mandatory_rule": false,
+      "affected_positions": 2,
+      "affected_vacancies": 4,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "LISANS": 2
+      },
+      "unsupported_reason": "Kuruma özgü ek koşul veya özel açıklama metni otomatik yapılandırılmış kurala dönüştürülmemiştir; resmi kılavuzda manuel inceleme gerekir."
+    },
+    {
+      "code": "7335",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - Sağlık Fizikçisi",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "source_page": 5,
+      "semantic_types": [
+        "CROSS_REFERENCE",
+        "WORKING_CONDITION",
+        "MIXED_REQUIREMENT"
+      ],
+      "cross_references": [
+        "7335"
+      ],
+      "cross_reference_resolved": true,
+      "executable_mandatory_rule": false,
+      "affected_positions": 2,
+      "affected_vacancies": 2,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "LISANS": 2
+      },
+      "unsupported_reason": "Sağlık kurulu, seyahat veya saha/vardiya çalışma koşulu adayın beyanıyla kesin olarak doğrulanamaz; manuel resmi inceleme gerekir."
+    },
+    {
+      "code": "7271",
+      "namespace": "GENEL",
+      "verbatim_description": "Java ve J2EE bildiğini belgelemek.",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "source_page": 4,
+      "semantic_types": [
+        "MANDATORY_ELIGIBILITY_REQUIREMENT"
+      ],
+      "cross_references": [
+        "7271"
+      ],
+      "cross_reference_resolved": true,
+      "executable_mandatory_rule": false,
+      "affected_positions": 1,
+      "affected_vacancies": 1,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "LISANS": 1
+      },
+      "unsupported_reason": "Belge/sertifika kapsamı ve resmi geçerlilik tarihi kılavuz metnine göre manuel kontrol gerektirir."
+    },
+    {
+      "code": "7273",
+      "namespace": "GENEL",
+      "verbatim_description": "SQL veya PL/SQL bildiğini belgelemek.",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "source_page": 4,
+      "semantic_types": [
+        "MANDATORY_ELIGIBILITY_REQUIREMENT"
+      ],
+      "cross_references": [
+        "7273"
+      ],
+      "cross_reference_resolved": true,
+      "executable_mandatory_rule": false,
+      "affected_positions": 1,
+      "affected_vacancies": 1,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "LISANS": 1
+      },
+      "unsupported_reason": "Belge/sertifika kapsamı ve resmi geçerlilik tarihi kılavuz metnine göre manuel kontrol gerektirir."
+    },
+    {
+      "code": "7277",
+      "namespace": "GENEL",
+      "verbatim_description": "Linux bildiğini belgelemek.",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "source_page": 4,
+      "semantic_types": [
+        "MANDATORY_ELIGIBILITY_REQUIREMENT"
+      ],
+      "cross_references": [
+        "7277"
+      ],
+      "cross_reference_resolved": true,
+      "executable_mandatory_rule": false,
+      "affected_positions": 1,
+      "affected_vacancies": 1,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "LISANS": 1
+      },
+      "unsupported_reason": "Belge/sertifika kapsamı ve resmi geçerlilik tarihi kılavuz metnine göre manuel kontrol gerektirir."
+    },
+    {
+      "code": "7279",
+      "namespace": "GENEL",
+      "verbatim_description": "Cisco ağ sistemlerini bildiğini belgelemek.",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "source_page": 4,
+      "semantic_types": [
+        "MANDATORY_ELIGIBILITY_REQUIREMENT"
+      ],
+      "cross_references": [
+        "7279"
+      ],
+      "cross_reference_resolved": true,
+      "executable_mandatory_rule": false,
+      "affected_positions": 1,
+      "affected_vacancies": 1,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "LISANS": 1
+      },
+      "unsupported_reason": "Belge/sertifika kapsamı ve resmi geçerlilik tarihi kılavuz metnine göre manuel kontrol gerektirir."
+    },
+    {
+      "code": "7288",
+      "namespace": "GENEL",
+      "verbatim_description": "Spring Framework bildiğini veya Spring kullanarak çalışma yaptığını belgelemek.",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "source_page": 4,
+      "semantic_types": [
+        "MANDATORY_ELIGIBILITY_REQUIREMENT"
+      ],
+      "cross_references": [
+        "7288"
+      ],
+      "cross_reference_resolved": true,
+      "executable_mandatory_rule": false,
+      "affected_positions": 1,
+      "affected_vacancies": 1,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "LISANS": 1
+      },
+      "unsupported_reason": "Belge/sertifika kapsamı ve resmi geçerlilik tarihi kılavuz metnine göre manuel kontrol gerektirir."
+    },
+    {
+      "code": "7289",
+      "namespace": "GENEL",
+      "verbatim_description": "Hibernate ORM bildiğini veya Hibernate kullanarak çalışma yaptığını belgelemek.",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "source_page": 4,
+      "semantic_types": [
+        "MANDATORY_ELIGIBILITY_REQUIREMENT"
+      ],
+      "cross_references": [
+        "7289"
+      ],
+      "cross_reference_resolved": true,
+      "executable_mandatory_rule": false,
+      "affected_positions": 1,
+      "affected_vacancies": 1,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "LISANS": 1
+      },
+      "unsupported_reason": "Belge/sertifika kapsamı ve resmi geçerlilik tarihi kılavuz metnine göre manuel kontrol gerektirir."
+    },
+    {
+      "code": "7332",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - Dil ve Konuşma Terapisti",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "source_page": 4,
+      "semantic_types": [
+        "CROSS_REFERENCE"
+      ],
+      "cross_references": [
+        "7332"
+      ],
+      "cross_reference_resolved": true,
+      "executable_mandatory_rule": false,
+      "affected_positions": 1,
+      "affected_vacancies": 1,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "LISANS": 1
+      },
+      "unsupported_reason": "Kuruma özgü ek koşul veya özel açıklama metni otomatik yapılandırılmış kurala dönüştürülmemiştir; resmi kılavuzda manuel inceleme gerekir."
+    },
+    {
+      "code": "7333",
+      "namespace": "GENEL",
+      "verbatim_description": "Bakınız: Başvurma Özel Şartları - Odyolog",
+      "source_document_url": "https://dokuman.osym.gov.tr/web/2026/12/ozel-kosullar-5mwc6p-16151653.pdf",
+      "source_page": 4,
+      "semantic_types": [
+        "CROSS_REFERENCE"
+      ],
+      "cross_references": [
+        "7333"
+      ],
+      "cross_reference_resolved": true,
+      "executable_mandatory_rule": false,
+      "affected_positions": 1,
+      "affected_vacancies": 1,
+      "onlisans_positions": 0,
+      "education_breakdown": {
+        "LISANS": 1
+      },
+      "unsupported_reason": "Kuruma özgü ek koşul veya özel açıklama metni otomatik yapılandırılmış kurala dönüştürülmemiştir; resmi kılavuzda manuel inceleme gerekir."
+    }
+  ],
+  "genel_bilgiler_verified_rules": {
+    "source_pdf": "genel-bilgiler-60s0z5-16151004.pdf",
+    "page_count": 18,
+    "preference_limit": null,
+    "preference_limit_evidence": null,
+    "preference_limit_page": null,
+    "info_update_deadline_evidence": "yükseköğretim kurumlarından mezun olan adaylar bilgi güncellemelerini (tercih süresinin son günü saat 16.00’ya kadar) ÖSYM Sınav Koordinatö rlükleri/yetkili başvuru merkezleri nde yapabileceklerdir.",
+    "info_update_deadline_page": 3,
+    "end_deadline_evidence": null,
+    "end_deadline_page": null,
+    "start_date_evidence": null,
+    "start_date_page": null,
+    "raw_tercih_hits": [
+      {
+        "page": 10,
+        "text": "16 Aralık 1996 tarihinde ve öncesinde doğanlar 30 yaşını doldurduğundan bu kadroyu tercih edemezler, tercih edip yerleşseler bile atamaları yapılamaz"
+      },
+      {
+        "page": 13,
+        "text": "16 Aralık 1 996 tarihinde ve öncesinde doğanlar 30 yaşını doldurduğundan bu pozisyonları tercih edemezler, tercih edip yerleşseler bile atamaları yapılamaz"
+      }
+    ]
+  },
+  "notes": [
+    "Cross-reference resolution means referenced qualification codes exist in the official catalog, NOT that the underlying institutional/health/travel rule can be automatically evaluated from candidate profile data.",
+    "Exact CBS Fixture B 8-bucket counts are emitted authoritatively by LiyakatStage4UnitTest directly from ProductionEligibilityEngine + CareerOpportunityClassifier."
+  ]
+}

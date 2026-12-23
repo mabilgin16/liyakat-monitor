@@ -1,0 +1,6 @@
+# Liyakat Monitor Dependency Lock (Stage 5.2)
+# Python standard library only — zero PyPI runtime packages required.
+python>=3.11
+sqlite3>=3.40  # bundled with Python stdlib
+# Optional external CLI (NOT bundled, AGPLv3 — see LICENSE_INVENTORY.md):
+# ghostscript>=10.0  # -dSAFER -sDEVICE=txtwrite
