@@ -227,6 +227,25 @@ def verify_manifest_file(
             if manifest.get("snapshotSizeBytes") != actual_size:
                 errors.append(f"Snapshot size mismatch: manifest={manifest.get('snapshotSizeBytes')} actual={actual_size}")
 
+    # Historical archive integrity check (when listed & present in dist_dir)
+    hist_url = manifest.get("historicalAssetUrl")
+    hist_sha = str(manifest.get("historicalSha256") or "").lower()
+    if hist_url:
+        if not is_allowed_release_url(str(hist_url), expected_repo=expected_repo):
+            errors.append(f"Disallowed or non-HTTPS historicalAssetUrl: {hist_url}")
+        if not HEX64_RE.match(hist_sha):
+            errors.append("Missing or invalid historicalSha256")
+        else:
+            hist_fname = urlparse(str(hist_url)).path.rsplit("/", 1)[-1]
+            hist_file = base_dir / hist_fname
+            if hist_file.exists():
+                actual_hist_sha = sha256_file(hist_file)
+                if actual_hist_sha != hist_sha:
+                    errors.append(f"Historical archive SHA-256 mismatch: manifest={hist_sha} actual={actual_hist_sha}")
+                actual_hist_size = hist_file.stat().st_size
+                if manifest.get("historicalSizeBytes") is not None and manifest.get("historicalSizeBytes") != actual_hist_size:
+                    errors.append(f"Historical archive size mismatch: manifest={manifest.get('historicalSizeBytes')} actual={actual_hist_size}")
+
     # Asymmetric authenticity check
     if public_key_pem:
         ok, sig_errs = verify_manifest_signature_ecdsa_p256(manifest, public_key_pem)

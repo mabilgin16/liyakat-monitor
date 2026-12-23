@@ -3,15 +3,87 @@
 from __future__ import annotations
 
 import hashlib
+import re
 from typing import Iterable
+from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
 from .models import ParsedPosition
 from .security import sanitize_text
+
+# İzleme parametreleri (UTM, reklam, oturum, vb.) kanonik URL kimliğinden çıkarılır
+_TRACKING_PARAM_PREFIXES = ("utm_", "fbclid", "gclid", "mc_", "_ga", "ref", "source")
+
+# Doğrulanmış kaynak takma adları (ör. osym_amendments ile osym aynı kurum akışıdır)
+SOURCE_ALIAS_MAP = {
+    "osym_amendments": "osym",
+    "osym_catalog": "osym",
+    "osym_historical_results": "osym",
+}
+
+
+def canonical_source_id(source_id: str | None) -> str:
+    sid = (source_id or "unknown").strip().lower()
+    return SOURCE_ALIAS_MAP.get(sid, sid)
+
+
+def normalize_canonical_url(raw_url: str | None) -> str:
+    """URL'yi küçük host, fragmentsiz, tracking parametresiz ve standart eğik çizgiyle normalleştirir."""
+    if not raw_url:
+        return ""
+    raw = raw_url.strip()
+    try:
+        parsed = urlparse(raw)
+    except Exception:
+        return raw
+    scheme = parsed.scheme.lower()
+    host = (parsed.hostname or "").lower()
+    if host.startswith("www."):
+        host = host[4:]
+    port = f":{parsed.port}" if parsed.port and not ((scheme == "https" and parsed.port == 443) or (scheme == "http" and parsed.port == 80)) else ""
+    path = re.sub(r"/{2,}", "/", parsed.path or "/").rstrip("/") or "/"
+    filtered_q = [
+        (k, v) for k, v in parse_qsl(parsed.query, keep_blank_values=False)
+        if not any(k.lower().startswith(p) for p in _TRACKING_PARAM_PREFIXES)
+    ]
+    filtered_q.sort()
+    query = urlencode(filtered_q)
+    return urlunparse((scheme, f"{host}{port}", path, "", query, ""))
 
 
 def content_fingerprint(*parts: str | None) -> str:
     joined = "|".join(sanitize_text(p).lower() for p in parts if p)
     return hashlib.sha256(joined.encode("utf-8")).hexdigest()[:24]
+
+
+def canonical_recruitment_key(ann: dict) -> str:
+    """
+    Kararlı kanonik alım kimliği (kurum + resmî ref/dönem + istihdam türü + URL veya başlık/tarih özeti).
+    Benzer başlıklı fakat farklı kampanyaları (farklı URL/dönem/başvuru dönemi/referans no) ASLA birleştirmez.
+    """
+    inst = sanitize_text(ann.get("official_institution") or ann.get("officialInstitution") or "").lower()
+    title = sanitize_text(ann.get("title") or "").lower()
+    ref_no = sanitize_text(ann.get("official_reference_number") or ann.get("officialReferenceNumber") or "").lower()
+    doc_id = sanitize_text(ann.get("official_document_id") or ann.get("officialDocumentId") or "").lower()
+    emp_type = sanitize_text(ann.get("employment_type") or ann.get("category") or "").lower()
+    url_norm = normalize_canonical_url(ann.get("official_announcement_url") or ann.get("officialAnnouncementUrl"))
+    pub_date = sanitize_text(ann.get("original_publication_date_iso") or ann.get("publication_date_iso") or ann.get("publicationDateIso") or "")
+    app_start = sanitize_text(ann.get("application_start_date_iso") or ann.get("applicationStartDateIso") or "")
+    app_end = sanitize_text(ann.get("application_deadline_iso") or ann.get("applicationDeadlineIso") or "")
+
+    period_m = re.search(r"kpss[- ]?(20\d{2}\s*/\s*[12])", f"{title} {url_norm}", re.I)
+    period = period_m.group(1).replace(" ", "") if period_m else ""
+
+    if ref_no or doc_id:
+        return content_fingerprint(inst, ref_no, doc_id, period, emp_type)
+    if period and "osym" in canonical_source_id(ann.get("source_id") or ann.get("sourceId")):
+        # ÖSYM aynı KPSS dönemi duyurularını tek kanonik kimlik altında toplar (farklı duyuru türünü korur!)
+        ann_type = sanitize_text(ann.get("announcement_type") or ann.get("announcementType") or "").lower()
+        return content_fingerprint("osym", period, ann_type, title)
+    if inst and title and pub_date and app_end:
+        return content_fingerprint(inst, title, pub_date, app_end, emp_type)
+    if url_norm:
+        return content_fingerprint(inst, url_norm, app_start, app_end)
+    return content_fingerprint(inst, title, pub_date, app_start, app_end, emp_type)
 
 
 def detect_duplicate_positions(positions: Iterable[ParsedPosition]) -> tuple[list[ParsedPosition], list[dict]]:
@@ -50,26 +122,48 @@ def detect_duplicate_positions(positions: Iterable[ParsedPosition]) -> tuple[lis
 
 
 def detect_duplicate_announcements(announcements: list[dict]) -> tuple[list[dict], list[dict]]:
-    """Birden fazla resmî kaynakta yayımlanan aynı ilanı tüm kaynak referanslarını koruyarak birleştirir."""
+    """
+    Birden fazla resmî kaynak/adaptörde yayımlanan aynı ilanı tüm doğrulanmış
+    kaynak referanslarını (source_references, source_ids) koruyarak tekilleştirir.
+    İdempotenttir: aynı girdi iki kez işlendiğinde sayı değişmez.
+    """
     by_fp: dict[str, dict] = {}
     merges: list[dict] = []
     for ann in announcements:
-        fp = content_fingerprint(
-            ann.get("official_institution"),
-            ann.get("title"),
-            ann.get("publication_date_iso"),
-            ann.get("application_deadline_iso"),
-        )
+        # ÖSYM dönem+tür veya kanonik URL bazlı birincil anahtar
+        fp = canonical_recruitment_key(ann)
+        url = ann.get("official_announcement_url") or ann.get("officialAnnouncementUrl")
+        sid = ann.get("source_id") or ann.get("sourceId") or "unknown"
+        existing_refs_in = list(ann.get("source_references") or ann.get("sourceReferences") or [])
+        if url and url not in existing_refs_in:
+            existing_refs_in.append(url)
         if fp not in by_fp:
             merged = dict(ann)
-            merged["source_references"] = list(dict.fromkeys([ann.get("official_announcement_url")] if ann.get("official_announcement_url") else []))
+            merged["canonical_dedup_key"] = fp
+            merged["canonical_source_id"] = canonical_source_id(sid)
+            merged["source_references"] = list(dict.fromkeys(existing_refs_in))
+            merged["source_ids"] = list(dict.fromkeys([*(ann.get("source_ids") or []), sid]))
             by_fp[fp] = merged
         else:
             existing = by_fp[fp]
-            url = ann.get("official_announcement_url")
-            if url and url not in existing["source_references"]:
-                existing["source_references"].append(url)
-            merges.append({"fingerprint": fp, "kept_id": existing["id"], "merged_id": ann["id"]})
+            for r in existing_refs_in:
+                if r and r not in existing["source_references"]:
+                    existing["source_references"].append(r)
+            if sid and sid not in existing["source_ids"]:
+                existing["source_ids"].append(sid)
+            # Daha erken bir özgün ilk keşif veya yayın tarihi varsa koru
+            if not existing.get("original_publication_date_iso") and ann.get("original_publication_date_iso"):
+                existing["original_publication_date_iso"] = ann.get("original_publication_date_iso")
+            if not existing.get("application_deadline_iso") and ann.get("application_deadline_iso"):
+                existing["application_deadline_iso"] = ann.get("application_deadline_iso")
+                existing["deadline_time_verified"] = bool(ann.get("deadline_time_verified", False))
+            merges.append({
+                "fingerprint": fp,
+                "kept_id": existing["id"],
+                "merged_id": ann["id"],
+                "kept_source": existing.get("source_id") or existing.get("sourceId"),
+                "merged_source": sid,
+            })
     return list(by_fp.values()), merges
 
 

@@ -1,6 +1,6 @@
-# Liyakat Monitor Dependency Lock (Stage 5.2)
+# Liyakat Collector Dependency Lock (Stage 2)
 # Python standard library only — zero PyPI runtime packages required.
-python>=3.11
-sqlite3>=3.40  # bundled with Python stdlib
-# Optional external CLI (NOT bundled, AGPLv3 — see LICENSE_INVENTORY.md):
-# ghostscript>=10.0  # -dSAFER -sDEVICE=txtwrite
+python==3.11.2
+# System CLI dependency (server-side / local collector only, NOT bundled into Android APK):
+ghostscript>=10.0  # -dSAFER -sDEVICE=txtwrite
+sqlite3>=3.40     # bundled with Python 3.11 stdlib

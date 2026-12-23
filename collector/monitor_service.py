@@ -38,6 +38,19 @@ ROOT = Path(__file__).resolve().parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from collector.classification import (
+    OPPORTUNITY_NOTIFICATION_TYPES,
+    POSITION_CREATING_TYPES,
+    SUBSEQUENT_NOTICE_TYPES,
+    UPDATE_NOTIFICATION_TYPES,
+    classify_announcement,
+    link_notice_to_original,
+)
+from collector.dedup_and_validation import (
+    canonical_recruitment_key,
+    canonical_source_id,
+    normalize_canonical_url,
+)
 from collector.live_adapters import _SafeOfficialRedirectHandler, run_source_adapter
 from collector.models import ISTANBUL_TZ, now_istanbul_iso
 from publish_snapshot import canonical_content_sha256
@@ -296,14 +309,23 @@ def detect_snapshot_changes(
         pa = prev_anns.get(aid)
         ev_url = na.get("officialAnnouncementUrl") or na.get("originalDocumentUrl") or ""
         if pa is None:
+            ann_type = na.get("announcementType") or na.get("announcement_type") or "NEW_RECRUITMENT"
+            if ann_type in ("UNRELATED_NEWS", "GENERAL_INFORMATION"):
+                continue
+            if ann_type in SUBSEQUENT_NOTICE_TYPES:
+                ctype = ann_type if ann_type in UPDATE_NOTIFICATION_TYPES else "NOTICE_RECORDED"
+                if ctype == "NOTICE_RECORDED":
+                    continue
+            else:
+                ctype = "NEW_ANNOUNCEMENT"
             events.append(ChangeEvent(
-                event_id=eid("NEW_ANNOUNCEMENT", aid, None, str(na.get("title", ""))),
+                event_id=eid(ctype, aid, None, str(na.get("title", ""))),
                 source_id=na.get("sourceId", "unknown"),
                 announcement_id=aid,
                 position_id=None,
-                change_type="NEW_ANNOUNCEMENT",
+                change_type=ctype,
                 previous_value=None,
-                new_value={"title": na.get("title"), "deadline": na.get("applicationDeadlineIso")},
+                new_value={"title": na.get("title"), "deadline": na.get("applicationDeadlineIso"), "announcementType": ann_type},
                 official_evidence=ev_url,
                 detected_at_utc=ts,
             ))
@@ -521,29 +543,51 @@ def _is_source_due(source_cfg: dict[str, Any], source_state: dict[str, Any], now
 
 
 def _normalize_announcement_for_snapshot(raw: dict[str, Any]) -> dict[str, Any]:
-    return {
+    raw_sid = raw.get("source_id") or raw.get("sourceId") or "unknown"
+    canon_sid = canonical_source_id(raw_sid)
+    url = raw.get("official_announcement_url") if "official_announcement_url" in raw else raw.get("officialAnnouncementUrl")
+    title = raw.get("title") or ""
+    lifecycle = raw.get("lifecycle_state") or raw.get("lifecycleState") or "DATE_UNKNOWN"
+    cls = classify_announcement(title, lifecycle_state=lifecycle)
+    ann_type = raw.get("announcement_type") or raw.get("announcementType") or cls["announcement_type"]
+    refs = list(raw.get("source_references") or raw.get("sourceReferences") or [])
+    if url and url not in refs:
+        refs.append(url)
+    src_ids = list(dict.fromkeys([*(raw.get("source_ids") or raw.get("sourceIds") or []), raw_sid]))
+    orig_pub = raw.get("original_publication_date_iso") or raw.get("publication_date_iso") or raw.get("publicationDateIso")
+    out = {
         "id": raw["id"],
-        "sourceId": raw.get("source_id") or raw.get("sourceId") or "unknown",
+        "sourceId": canon_sid,
+        "sourceIds": src_ids,
         "officialInstitution": raw.get("official_institution") or raw.get("officialInstitution") or "",
-        "title": raw.get("title") or "",
+        "title": title,
         "category": raw.get("category") or "AKADEMIK_DIGER",
-        "listingKind": raw.get("listing_kind") or raw.get("listingKind") or "RECRUITMENT_ANNOUNCEMENT",
-        "publicationDateIso": raw.get("publication_date_iso") if "publication_date_iso" in raw else raw.get("publicationDateIso"),
+        "listingKind": raw.get("listing_kind") or raw.get("listingKind") or cls["legacy_listing_kind"],
+        "announcementType": ann_type,
+        "notifyPolicy": raw.get("notify_policy") or raw.get("notifyPolicy") or cls["notify_policy"],
+        "publicationDateIso": orig_pub,
+        "originalPublicationDateIso": orig_pub,
+        "lastModificationDateIso": raw.get("last_modification_date_iso") or raw.get("lastModificationDateIso"),
+        "firstDiscoveryDateIso": raw.get("first_discovery_date_iso") or raw.get("firstDiscoveryDateIso"),
         "applicationStartDateIso": raw.get("application_start_date_iso") if "application_start_date_iso" in raw else raw.get("applicationStartDateIso"),
         "applicationDeadlineIso": raw.get("application_deadline_iso") if "application_deadline_iso" in raw else raw.get("applicationDeadlineIso"),
         "deadlineTimeVerified": bool(raw.get("deadline_time_verified", raw.get("deadlineTimeVerified", False))),
         "selectionDateIso": raw.get("selection_date_iso") if "selection_date_iso" in raw else raw.get("selectionDateIso"),
         "resultDateIso": raw.get("result_date_iso") if "result_date_iso" in raw else raw.get("resultDateIso"),
-        "lifecycleState": raw.get("lifecycle_state") or raw.get("lifecycleState") or "DATE_UNKNOWN",
-        "officialAnnouncementUrl": raw.get("official_announcement_url") if "official_announcement_url" in raw else raw.get("officialAnnouncementUrl"),
+        "lifecycleState": "CANCELLED" if bool(raw.get("is_cancelled", raw.get("isCancelled", False))) else lifecycle,
+        "officialAnnouncementUrl": url,
         "officialApplicationUrl": raw.get("official_application_url") if "official_application_url" in raw else raw.get("officialApplicationUrl"),
         "originalDocumentUrl": raw.get("original_document_url") if "original_document_url" in raw else raw.get("originalDocumentUrl"),
+        "sourceReferences": list(dict.fromkeys(refs)),
+        "linkedRecruitmentId": raw.get("linked_recruitment_id") or raw.get("linkedRecruitmentId"),
         "verificationStatus": raw.get("verification_status") or raw.get("verificationStatus") or "VERIFIED",
         "lastVerifiedIso": raw.get("last_verified_iso") or raw.get("lastVerifiedIso"),
         "revisionNumber": int(raw.get("revision_number", raw.get("revisionNumber", 1))),
         "isCancelled": bool(raw.get("is_cancelled", raw.get("isCancelled", False))),
         "isTestData": bool(raw.get("is_test_data", raw.get("isTestData", False))),
     }
+    out["canonicalDedupKey"] = raw.get("canonical_dedup_key") or raw.get("canonicalDedupKey") or canonical_recruitment_key(out)
+    return out
 
 
 def _load_snapshot_gz(path: Path) -> dict[str, Any]:
@@ -759,35 +803,77 @@ def run_collection_cycle(
                 })
                 continue
 
+            # Kanonik tekilleştirme dizini (idempotent çapraz kaynak birleştirme)
+            dedup_index: dict[str, str] = state.setdefault("canonical_dedup_index", {})
+            for existing_id, existing_ann in merged_anns.items():
+                ek = existing_ann.get("canonicalDedupKey") or canonical_recruitment_key(existing_ann)
+                dedup_index.setdefault(ek, existing_id)
+
+            allowed_new_pos_ann_ids: set[str] = set()
+            remapped_ann_ids: dict[str, str] = {}
             for raw_ann in discovered_anns:
                 norm_ann = _normalize_announcement_for_snapshot(raw_ann)
                 if norm_ann["isTestData"]:
                     quarantined_records.append({"source_id": sid, "reason": "TEST_DATA_REJECTED", "id": norm_ann["id"]})
                     continue
-                if not norm_ann.get("officialAnnouncementUrl", "").startswith("https://"):
+                if norm_ann["announcementType"] in ("UNRELATED_NEWS", "GENERAL_INFORMATION"):
+                    quarantined_records.append({"source_id": sid, "reason": f"EXCLUDED_{norm_ann['announcementType']}", "id": norm_ann["id"]})
+                    continue
+                if not (norm_ann.get("officialAnnouncementUrl") or "").startswith("https://"):
                     quarantined_records.append({"source_id": sid, "reason": "NON_HTTPS_URL", "id": norm_ann["id"]})
                     continue
-                # Önceki kayıt varsa revizyon numarasını yalnızca gerçek değişiklikte artır
-                old_ann = merged_anns.get(norm_ann["id"])
+
+                canon_key = norm_ann["canonicalDedupKey"]
+                existing_id = norm_ann["id"] if norm_ann["id"] in merged_anns else dedup_index.get(canon_key)
+                old_ann = merged_anns.get(existing_id) if existing_id else None
+
                 if old_ann:
+                    remapped_ann_ids[norm_ann["id"]] = old_ann["id"]
+                    merged_refs = list(dict.fromkeys([*(old_ann.get("sourceReferences") or []), *(norm_ann.get("sourceReferences") or [])]))
+                    merged_sids = list(dict.fromkeys([*(old_ann.get("sourceIds") or []), *(norm_ann.get("sourceIds") or [])]))
                     material_changed = (
                         old_ann.get("title") != norm_ann.get("title")
                         or old_ann.get("applicationDeadlineIso") != norm_ann.get("applicationDeadlineIso")
                         or bool(old_ann.get("isCancelled")) != bool(norm_ann.get("isCancelled"))
                     )
+                    norm_ann["id"] = old_ann["id"]
+                    norm_ann["sourceReferences"] = merged_refs
+                    norm_ann["sourceIds"] = merged_sids
+                    # Özgün ilk keşif tarihi ve yayın tarihi korunur (keşif zamanı yayın tarihi OLMAZ!)
+                    norm_ann["firstDiscoveryDateIso"] = old_ann.get("firstDiscoveryDateIso") or norm_ann.get("firstDiscoveryDateIso") or now_tr_iso
+                    norm_ann["originalPublicationDateIso"] = old_ann.get("originalPublicationDateIso") or norm_ann.get("originalPublicationDateIso")
+                    norm_ann["publicationDateIso"] = norm_ann["originalPublicationDateIso"]
                     if material_changed:
                         norm_ann["revisionNumber"] = int(old_ann.get("revisionNumber", 1)) + 1
+                        norm_ann["lastModificationDateIso"] = now_tr_iso
                         norm_ann["lastVerifiedIso"] = now_tr_iso
                     else:
-                        # Değişmediyse özgün doğrulama zamanını koru!
                         norm_ann["revisionNumber"] = int(old_ann.get("revisionNumber", 1))
+                        norm_ann["lastModificationDateIso"] = old_ann.get("lastModificationDateIso")
                         norm_ann["lastVerifiedIso"] = old_ann.get("lastVerifiedIso") or norm_ann.get("lastVerifiedIso")
                 else:
+                    norm_ann["firstDiscoveryDateIso"] = norm_ann.get("firstDiscoveryDateIso") or now_tr_iso
                     norm_ann["lastVerifiedIso"] = norm_ann.get("lastVerifiedIso") or now_tr_iso
+                    if norm_ann["announcementType"] in SUBSEQUENT_NOTICE_TYPES and not norm_ann.get("linkedRecruitmentId"):
+                        norm_ann["linkedRecruitmentId"] = link_notice_to_original(norm_ann, list(merged_anns.values()))
+                    dedup_index[canon_key] = norm_ann["id"]
+
                 merged_anns[norm_ann["id"]] = norm_ann
+                if norm_ann["announcementType"] in POSITION_CREATING_TYPES and norm_ann["lifecycleState"] != "CLOSED":
+                    allowed_new_pos_ann_ids.add(norm_ann["id"])
                 accepted_anns += 1
 
             for raw_pos in discovered_pos:
+                target_ann_id = remapped_ann_ids.get(raw_pos.get("announcementId", ""), raw_pos.get("announcementId", ""))
+                parent_ann = merged_anns.get(target_ann_id)
+                is_existing_pos = raw_pos.get("id") in merged_pos
+                if not is_existing_pos and parent_ann and parent_ann.get("announcementType") not in POSITION_CREATING_TYPES:
+                    quarantined_records.append({
+                        "source_id": sid,
+                        "reason": f"NON_POSITION_CREATING_NOTICE_{parent_ann.get('announcementType')}",
+                        "id": raw_pos.get("id"),
+                    })
+                    continue
                 ok_spec, spec_reasons = validate_specialized_record({
                     "id": raw_pos.get("id"),
                     "source_id": sid,
@@ -803,6 +889,7 @@ def run_collection_cycle(
                     continue
                 old_pos = merged_pos.get(raw_pos["id"])
                 pos_copy = copy.deepcopy(raw_pos)
+                pos_copy["announcementId"] = target_ann_id
                 if old_pos:
                     pos_changed = (
                         old_pos.get("vacancyCount") != pos_copy.get("vacancyCount")

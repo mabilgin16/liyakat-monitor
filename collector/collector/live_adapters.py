@@ -20,9 +20,28 @@ from datetime import date, datetime
 from typing import Any, Callable
 from urllib.parse import urljoin
 
-from .dedup_and_validation import content_fingerprint, detect_duplicate_announcements
+from .classification import (
+    POSITION_CREATING_TYPES,
+    SUBSEQUENT_NOTICE_TYPES,
+    classify_announcement,
+    link_notice_to_original,
+    tr_lower as _tr_lower_cls,
+)
+from .dedup_and_validation import (
+    canonical_recruitment_key,
+    canonical_source_id,
+    content_fingerprint,
+    detect_duplicate_announcements,
+    normalize_canonical_url,
+)
 from .models import ISTANBUL_TZ, compute_lifecycle_state, now_istanbul_iso
 from .security import sanitize_text, validate_official_url
+from .turkish_numbers import (
+    VACANCY_TOKEN_SOURCE,
+    normalize_numeric_whitespace,
+    parse_score_decimal,
+    parse_turkish_integer_vacancy,
+)
 
 DEFAULT_UA = "LiyakatPublicRecruitmentMonitor/2.0 (+https://github.com/mabilgin16/liyakat-monitor; public-benefit-info)"
 MAX_HTML_BYTES = 2_000_000  # ÖSYM (~793 KB) ve İŞKUR Kurum Dışı (~576 KB) kesilmeden okunur
@@ -96,7 +115,7 @@ _NAV_NOISE_TITLES = {
 SOURCE_ADAPTER_CONFIGS: dict[str, dict[str, Any]] = {
     "osym": {
         "institution": "ÖSYM (Ölçme, Seçme ve Yerleştirme Merkezi)",
-        "listing_url": "https://www.osym.gov.tr/tum-duyurular",
+        "listing_url": "https://www.osym.gov.tr/",
         "category": "MERKEZI_YERLESTIRME",
         "href_filter": r"(kpss-|yerlestirme|duyuru|kilavuz)",
         "adapter_kind": "osym_html",
@@ -332,21 +351,58 @@ def _tr_lower(raw: str) -> str:
 
 
 def classify_listing_kind(title: str) -> str:
-    """İlan başlığını deterministik olarak sınıflandırır (alım vs sonuç vs terfi vs haber vs ihale)."""
-    low = _tr_lower((title or "").strip())
-    if not low or low.rstrip(" .…") in _NAV_NOISE_TITLES:
-        return "NAVIGATION_NOISE"
-    if _PROCUREMENT_RE.search(low):
-        return "PROCUREMENT_TENDER"
-    if _GENERAL_NEWS_RE.search(low):
-        return "GENERAL_NEWS"
-    if _INTERNAL_PROMOTION_RE.search(low):
-        return "INTERNAL_PROMOTION"
-    if _EXAM_RESULT_RE.search(low):
-        return "EXAM_OR_RESULT"
-    if _RECRUITMENT_KW.search(low):
-        return "RECRUITMENT_ANNOUNCEMENT"
-    return "OTHER"
+    """Geriye dönük uyumlu yardımcı: Aşama 5.3 deterministik sınıflandırıcısından legacy_listing_kind döndürür."""
+    return classify_announcement(title)["legacy_listing_kind"]
+
+
+def classify_iskur_public_subcategory(title: str, body_text: str = "") -> dict[str, Any]:
+    """
+    İŞKUR Kurum Dışı Kamu İşçi Alımı alt kategorilerini deterministik olarak ayırır.
+    - TYP ve İUP kalıcı kamu istihdamından KESİNlikle ayrılır.
+    - KPSS şartı metinde geçmiyorsa ASLA 'KPSS-siz' varsayılmaz (`kpss_status='UNKNOWN'`).
+    """
+    low = _tr_lower_cls(f"{title} {body_text[:2000]}")
+    tags: list[str] = []
+    if re.search(r"\btyp\b|toplum\s+yararına\s+program", low):
+        tags.append("TYP_PROGRAM")
+    if re.search(r"\biup\b|\biüp\b|işgücü\s+uyum\s+program", low):
+        tags.append("IUP_PROGRAM")
+    if "belediye şirketi" in low or re.search(r"a\.?ş\.?|ltd\.?\s*şti", low):
+        tags.append("MUNICIPAL_COMPANY_WORKER")
+    if "üniversite" in low:
+        tags.append("UNIVERSITY_WORKER")
+    if "hastane" in low or "sağlık" in low:
+        tags.append("HOSPITAL_WORKER")
+    if "kit" in low or "kamu iktisadi" in low or "çaykur" in low or "tmo" in low or "eüaş" in low:
+        tags.append("PUBLIC_ENTERPRISE_WORKER")
+    if "engelli" in low:
+        tags.append("DISABLED_WORKER")
+    if "eski hükümlü" in low or "terörle mücadele" in low:
+        tags.append("FORMER_CONVICT_OR_TMY")
+    if "sürekli işçi" in low or "daimi işçi" in low:
+        tags.append("PERMANENT_WORKER")
+    if "geçici işçi" in low or "mevsimlik işçi" in low:
+        tags.append("TEMPORARY_WORKER")
+    if "kura" in low:
+        tags.append("LOTTERY_BASED")
+
+    is_typ_or_iup = ("TYP_PROGRAM" in tags or "IUP_PROGRAM" in tags)
+    kpss_free_verified = bool(re.search(r"kpss\s*(?:şartı\s+aranma|puanı\s+aranma|şartsız|siz)", low))
+    kpss_required = bool(re.search(r"\bkpss\s*(?:p\d{1,3}|puan[ıi]\s*(?:ile|şart))", low))
+    if kpss_free_verified:
+        kpss_status = "KPSS_FREE_VERIFIED"
+    elif kpss_required:
+        kpss_status = "KPSS_REQUIRED"
+    else:
+        kpss_status = "UNKNOWN"
+
+    return {
+        "subcategories": sorted(set(tags)),
+        "is_typ_or_iup": is_typ_or_iup,
+        "is_permanent_public_employment": ("PERMANENT_WORKER" in tags) and not is_typ_or_iup,
+        "kpss_status": kpss_status,
+        "kpss_free_officially_verified": kpss_free_verified,
+    }
 
 
 def _fetch_html(
@@ -513,56 +569,76 @@ def extract_positions_from_announcement_text(
     body_text: str,
     source_url: str,
     default_category: str,
+    announcement_type: str | None = None,
 ) -> list[dict[str, Any]]:
     """
-    İlan detay metninden pozisyon/kontenjan satırlarını deterministik olarak çıkarır.
-    Belirsiz / eksik zorunlu şartları ASLA 'uygun' veya 'KPSS'siz' olarak işaretlemez.
+    Aşama 5.3: İlan detay metninden pozisyon/kontenjan satırlarını bağlama duyarlı
+    Türkçe sayı ayrıştırıcıyla (`8.939` -> `8939`, ASLA `939` değil!) çıkarır.
+    - Kura, sınav/mülakat sonucu, süre uzatma, düzeltme, evrak teslim ve haberlerden
+      ASLA yeni açık kadro üretmez.
+    - Duyuru düzeyindeki toplam kontenjan (`ANNOUNCEMENT_TOTAL`) ile tekil kadro
+      kontenjanını (`POSITION_COUNT`) açıkça ayırır.
     """
+    eff_type = announcement_type or classify_announcement(title, body_text[:400])["announcement_type"]
+    if eff_type not in POSITION_CREATING_TYPES and eff_type != "APPLICATION_CLOSED":
+        return []
+
     positions: list[dict[str, Any]] = []
-    # 1) "<adet> <Unvan>" (ör. "12 Bilişim Personeli", "50 Mühendis", "334 Sözleşmeli Personel")
-    # Yıl sayılarını (ör. "2026 Yılı Mühendis") ve kelime içi eşleşmeleri (ör. "ebediyete" -> "ebe") reddeder.
+    # Türkçe/İngilizce binlik ayırıcılı tam sayı kontenjan deseni (ör. "8.939 Sürekli İşçi", "8 939 sürekli işçi")
     pattern = re.compile(
-        r"\b(\d{1,4})\s+(?:(adet|kişi|kadro|pozisyon|kontenjan)\s+)?([A-ZÇĞİÖŞÜa-zçğıöşü\(\) ]{0,35}?"
-        r"(?:Mühendis[i]?|Teknisyen[i]?|Tekniker[i]?|Bilişim Personeli|Sözleşmeli Personel|"
-        r"Büro Personeli|Destek Personeli|Koruma ve Güvenlik Görevlisi|Hemşire|Ebe|Tabip|"
-        r"Diş Tabibi|Muhasebeci|VHKİ|İnfaz ve Koruma Memuru|Zabıt Katibi|Şoför|Temizlik Görevlisi|"
-        r"Öğretim Üyesi|Araştırma Görevlisi|Öğretim Görevlisi|Uzman Yardımcısı|Memur|İşçi))"
+        rf"({VACANCY_TOKEN_SOURCE})\s+(?:(adet|kişi|kisi|kadro|pozisyon|kontenjan)\s+)?"
+        r"([A-ZÇĞİÖŞÜa-zçğıöşü\(\) ]{0,40}?"
+        r"(?:Sürekli\s+İşçi|Daimi\s+İşçi|Geçici\s+İşçi|Mühendis[i]?|Teknisyen[i]?|Tekniker[i]?|"
+        r"Bilişim\s+Personeli|Sözleşmeli\s+Personel|Büro\s+Personeli|Destek\s+Personeli|"
+        r"Koruma\s+ve\s+Güvenlik\s+Görevlisi|Hemşire|Ebe|Tabip|Diş\s+Tabibi|Muhasebeci|VHKİ|"
+        r"İnfaz\s+ve\s+Koruma\s+Memuru|Zabıt\s+Katibi|Şoför|Temizlik\s+Görevlisi|"
+        r"Öğretim\s+Üyesi|Araştırma\s+Görevlisi|Öğretim\s+Görevlisi|Uzman\s+Yardımcısı|Memur|İşçi))"
         r"(?![A-Za-zÇĞİÖŞÜçğıöşü])",
+        re.I,
     )
     bad_title_prefix = re.compile(
         r"^(yılı|yili|tarihli|sayılı|sayili|dönem|donem|şehit|sehit|dualarla|vefat|cenaze)\b",
         re.I,
     )
-    bad_ctx_kw = ("şehid", "şehit", "ebediyet", "vefat", "taziye", "dualarla", "uğurland", "cenaze")
+    bad_ctx_kw = ("şehid", "şehit", "ebediyet", "vefat", "taziye", "dualarla", "uğurland", "cenaze", "başsağlığı")
     seen_keys: set[str] = set()
-    body_slice = body_text[:16000]
-    generic_umbrella = {"sözleşmeli personel", "personel", "memur", "işçi"}
-    title_positions: list[dict[str, Any]] = []
-    body_positions: list[dict[str, Any]] = []
+    norm_title = normalize_numeric_whitespace(title or "")
+    body_slice = normalize_numeric_whitespace((body_text or "")[:16000])
+    generic_umbrella = {
+        "sözleşmeli personel", "personel", "memur", "işçi",
+        "sürekli işçi", "daimi işçi", "geçici işçi",
+    }
 
     def _collect_from(source_text: str, is_body: bool) -> list[dict[str, Any]]:
         out: list[dict[str, Any]] = []
-        if any(k in source_text[:200].lower() for k in bad_ctx_kw):
+        if any(k in _tr_lower(source_text[:250]) for k in bad_ctx_kw):
             return out
         for m in pattern.finditer(source_text):
-            count = int(m.group(1))
+            raw_num = m.group(1)
             unit_word = m.group(2)
             pos_title = sanitize_text(m.group(3)).strip()
-            if count <= 0 or count > 50000:
+            before_ctx = source_text[max(0, m.start() - 24):m.start()]
+            after_ctx = f"{unit_word or ''} {pos_title}".strip()
+            parsed_num = parse_turkish_integer_vacancy(
+                raw_num,
+                context_before=before_ctx,
+                context_after=after_ctx,
+                min_value=1,
+                max_value=200_000,
+            )
+            if parsed_num.kind != "INTEGER" or not isinstance(parsed_num.value, int):
                 continue
-            # Açık birim kelimesi olmadan 1990-2100 aralığı yüksek olasılıkla yıldır ("2026 Yılı ...")
-            if unit_word is None and 1990 <= count <= 2100:
-                continue
+            count = parsed_num.value
             if not pos_title or bad_title_prefix.search(pos_title):
                 continue
+            # Örn. "8.939 sürekli işçi" başlığında "işçi" yerine "sürekli işçi" anahtarı korunsun
             norm_key = _tr_lower(pos_title)
             if norm_key in seen_keys:
                 continue
             seen_keys.add(norm_key)
 
-            # Açık eğitim düzeyi ve KPSS puan türü tespiti (kanıt yoksa boş bırak!)
             ctx = source_text[max(0, m.start() - 120):min(len(source_text), m.end() + 260)]
-            req_ctx = ctx if is_body else f"{ctx} {body_text[:1200]}"
+            req_ctx = ctx if is_body else f"{ctx} {body_slice[:1200]}"
             ctx_l = _tr_lower(req_ctx)
             edu_levels: list[str] = []
             if "lisansüstü" in ctx_l or "yüksek lisans" in ctx_l or "doktora" in ctx_l:
@@ -576,16 +652,18 @@ def extract_positions_from_announcement_text(
 
             kpss_types = sorted(set(re.findall(r"\bKPSS\s*[- ]?(P(?:1|3|9[34]|48|121|122|123|124))\b", req_ctx, re.I)))
             kpss_types = [k.upper() for k in kpss_types]
-            min_score_match = re.search(r"(?:en\s+az|taban|asgari)[^\d]{0,20}(\d{2,3}(?:[.,]\d{1,2})?)\s*puan", req_ctx, re.I)
-            min_score = float(min_score_match.group(1).replace(",", ".")) if min_score_match else None
-            if min_score is not None and not (40.0 <= min_score <= 100.0):
-                min_score = None
+            min_score_match = re.search(r"(?:en\s+az|taban|asgari)[^\d]{0,20}(\d{2,3}(?:[.,]\d{1,5})?)\s*puan", req_ctx, re.I)
+            min_score: float | None = None
+            if min_score_match:
+                ps = parse_score_decimal(min_score_match.group(1), min_score=40.0, max_score=100.0)
+                if ps.kind == "DECIMAL" and isinstance(ps.value, float):
+                    min_score = ps.value
 
             kpss_free_verified = bool(
                 re.search(r"kpss\s*(?:şartı\s+aranma|puanı\s+aranma|şartsız|siz)", ctx_l)
             )
-            # Genel şemsiye unvan (örn. "334 Sözleşmeli Personel") tek başına tam anlaşılmış sayılmaz
             is_umbrella = norm_key in generic_umbrella
+            vacancy_scope = "ANNOUNCEMENT_TOTAL" if (not is_body or is_umbrella) else "POSITION_COUNT"
             extraction_status = (
                 "REQUIREMENTS_VERIFIED"
                 if (not is_umbrella and edu_levels and (kpss_types or kpss_free_verified))
@@ -602,6 +680,8 @@ def extract_positions_from_announcement_text(
                 "province": None,
                 "district": None,
                 "vacancyCount": count,
+                "vacancyCountRaw": raw_num.strip(),
+                "vacancyCountScope": vacancy_scope,
                 "contractType": "SOZLESMELI_PERSONEL" if "sözleşmeli" in norm_key else ("ISCI" if "işçi" in norm_key else None),
                 "educationCategory": edu_levels[0] if len(edu_levels) == 1 else "",
                 "requiredEducationLevels": edu_levels,
@@ -623,19 +703,17 @@ def extract_positions_from_announcement_text(
                 break
         return out
 
-    # Önce gövdedeki çoklu kadro gruplarını çıkar; yoksa başlıktaki toplamı REVIEW_REQUIRED olarak koru
+    # Önce gövdedeki çoklu kadro gruplarını çıkar (>=2 grup varsa duyuru toplamını tekil pozisyon sayma!)
     body_positions = _collect_from(body_slice, is_body=True)
     if len(body_positions) >= 2:
         positions = body_positions
     else:
         seen_keys.clear()
-        title_positions = _collect_from(title, is_body=False)
-        if title_positions and not body_positions:
+        title_positions = _collect_from(norm_title, is_body=False)
+        if title_positions:
             positions = title_positions
-        elif body_positions:
-            positions = body_positions
         else:
-            positions = title_positions
+            positions = body_positions
     return positions
 
 
@@ -703,10 +781,17 @@ def collect_html_listing_adapter(
         if len(clean_text) < 16 or len(clean_text) > 260:
             continue
 
-        kind = classify_listing_kind(clean_text)
-        if not include_non_recruitment and kind != "RECRUITMENT_ANNOUNCEMENT":
-            if kind != "OTHER":
-                filtered_out[kind] = filtered_out.get(kind, 0) + 1
+        cls_title = classify_announcement(clean_text)
+        ann_type = cls_title["announcement_type"]
+        kind = cls_title["legacy_listing_kind"]
+        if not include_non_recruitment and ann_type in ("UNRELATED_NEWS", "GENERAL_INFORMATION"):
+            filtered_out[ann_type] = filtered_out.get(ann_type, 0) + 1
+            continue
+        if not include_non_recruitment and ann_type not in POSITION_CREATING_TYPES and ann_type not in SUBSEQUENT_NOTICE_TYPES:
+            if ann_type != "UNKNOWN_REVIEW_REQUIRED":
+                filtered_out[ann_type] = filtered_out.get(ann_type, 0) + 1
+            continue
+        if not include_non_recruitment and ann_type == "UNKNOWN_REVIEW_REQUIRED":
             continue
 
         abs_url = urljoin(final_url, href.strip())
@@ -716,9 +801,10 @@ def collect_html_listing_adapter(
             abs_url = validate_official_url(abs_url)
         except ValueError:
             continue
-        if abs_url in seen_urls or abs_url.rstrip("/") == final_url.rstrip("/"):
+        norm_url = normalize_canonical_url(abs_url)
+        if norm_url in seen_urls or norm_url == normalize_canonical_url(final_url):
             continue
-        seen_urls.add(abs_url)
+        seen_urls.add(norm_url)
 
         dates = _extract_tr_dates_detailed(clean_text, reference_date=reference_date)
         det_plain = ""
@@ -736,7 +822,7 @@ def collect_html_listing_adapter(
             except Exception:
                 pass
 
-        is_cancelled = _CANCELLATION_RE.search(clean_text) is not None
+        is_cancelled = (ann_type == "APPLICATION_CANCELLED") or (_CANCELLATION_RE.search(clean_text) is not None)
         lifecycle = compute_lifecycle_state(
             dates["application_start_date_iso"],
             dates["application_deadline_iso"],
@@ -746,15 +832,29 @@ def collect_html_listing_adapter(
                 if reference_date else None
             ),
         )
-        ann_id = f"{source_id}_{content_fingerprint(abs_url)}"
-        records.append({
-            "id": ann_id,
-            "source_id": source_id,
+        # Gövde metniyle sınıflandırmayı teyit et (örn. kısa başlıklı cenaze haberi)
+        cls_final = classify_announcement(clean_text, body_snippet=det_plain[:600], lifecycle_state=lifecycle)
+        ann_type = cls_final["announcement_type"]
+        lifecycle = cls_final["lifecycle_state"]
+        if not include_non_recruitment and ann_type in ("UNRELATED_NEWS", "GENERAL_INFORMATION"):
+            filtered_out[ann_type] = filtered_out.get(ann_type, 0) + 1
+            continue
+
+        canon_sid = canonical_source_id(source_id)
+        ann_record = {
+            "id": f"{canon_sid}_{content_fingerprint(norm_url)}",
+            "source_id": canon_sid,
+            "raw_source_id": source_id,
             "official_institution": institution_name,
             "title": clean_text,
             "category": category,
-            "listing_kind": kind,
+            "listing_kind": cls_final["legacy_listing_kind"],
+            "announcement_type": ann_type,
+            "notify_policy": cls_final["notify_policy"],
             "publication_date_iso": dates["publication_date_iso"],
+            "original_publication_date_iso": dates["publication_date_iso"],
+            "last_modification_date_iso": None,
+            "first_discovery_date_iso": retrieved_at,
             "application_start_date_iso": dates["application_start_date_iso"],
             "application_deadline_iso": dates["application_deadline_iso"],
             "deadline_time_verified": dates["deadline_time_verified"],
@@ -764,30 +864,47 @@ def collect_html_listing_adapter(
             "official_announcement_url": abs_url,
             "official_application_url": None,
             "original_document_url": abs_url,
+            "source_references": [abs_url],
+            "source_ids": [source_id],
+            "linked_recruitment_id": None,
             "verification_status": "VERIFIED" if abs_url.startswith("https://") else "REVIEW_REQUIRED",
             "last_verified_iso": retrieved_at,
             "revision_number": 1,
             "is_cancelled": is_cancelled,
             "is_test_data": False,
-        })
-        extracted_pos = extract_positions_from_announcement_text(
-            announcement_id=ann_id,
-            source_id=source_id,
-            institution_name=institution_name,
-            title=clean_text,
-            body_text=det_plain,
-            source_url=abs_url,
-            default_category=category,
-        )
-        positions.extend(extracted_pos)
+        }
+        if source_id in ("iskur", "iskur_kurum_disi"):
+            ann_record["iskur_meta"] = classify_iskur_public_subcategory(clean_text, det_plain)
+        ann_record["canonical_dedup_key"] = canonical_recruitment_key(ann_record)
+        ann_id = ann_record["id"]
+        if ann_type in SUBSEQUENT_NOTICE_TYPES:
+            ann_record["linked_recruitment_id"] = link_notice_to_original(ann_record, records)
+        records.append(ann_record)
 
-    # HTTP 200 alınsa bile gerçek alım kaydı ayrıştırılmadan LIVE_IMPORT_VERIFIED OLMAZ!
-    if positions:
+        # YALNIZCA yeni/açık/yaklaşan alım ilanlarından pozisyon üret (kura/sonuç/uzatma/haber ASLA pozisyon üretmez!)
+        if cls_final["creates_new_position"]:
+            extracted_pos = extract_positions_from_announcement_text(
+                announcement_id=ann_id,
+                source_id=canon_sid,
+                institution_name=institution_name,
+                title=clean_text,
+                body_text=det_plain,
+                source_url=abs_url,
+                default_category=category,
+                announcement_type=ann_type,
+            )
+            positions.extend(extracted_pos)
+
+    verified_pos_count = sum(1 for p in positions if p.get("extractionStatus") == "REQUIREMENTS_VERIFIED")
+    if verified_pos_count > 0:
         pos_cap = "LIVE_POSITION_EXTRACTION"
         src_status = "LIVE_IMPORT_VERIFIED"
+    elif positions:
+        pos_cap = "PARTIAL_POSITION_EXTRACTION"
+        src_status = "VERIFIED_PUBLIC_SOURCE"
     elif records:
         pos_cap = "LISTING_DISCOVERY_ONLY"
-        src_status = "LIVE_IMPORT_VERIFIED"
+        src_status = "VERIFIED_PUBLIC_SOURCE"
     else:
         pos_cap = "LISTING_SHELL_OR_NO_ACTIVE_RECRUITMENT"
         src_status = "VERIFIED_PUBLIC_SOURCE"
