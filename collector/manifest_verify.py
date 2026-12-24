@@ -19,6 +19,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -68,14 +69,52 @@ def is_allowed_release_url(url: str, expected_repo: str | None = APPROVED_REPOSI
     return True
 
 
-def _run_openssl(args: list[str], input_bytes: bytes | None = None) -> subprocess.CompletedProcess[bytes]:
-    return subprocess.run(
-        ["openssl", *args],
-        input=input_bytes,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False,
+_WINDOWS_OPENSSL_CANDIDATES = (
+    r"C:\Program Files\Git\usr\bin\openssl.exe",
+    r"C:\Program Files\Git\mingw64\bin\openssl.exe",
+    r"C:\Program Files (x86)\Git\usr\bin\openssl.exe",
+    r"C:\Program Files\OpenSSL-Win64\bin\openssl.exe",
+)
+
+
+class OpenSSLNotFoundError(RuntimeError):
+    """OpenSSL CLI binary could not be located on PATH or standard Windows install paths."""
+
+
+def find_openssl_executable() -> str | None:
+    """Locate `openssl` on PATH or common Git for Windows / OpenSSL installation directories."""
+    found = shutil.which("openssl")
+    if found:
+        return found
+    for candidate in _WINDOWS_OPENSSL_CANDIDATES:
+        if Path(candidate).is_file():
+            return candidate
+    return None
+
+
+def _missing_openssl_message() -> str:
+    return (
+        "OpenSSL executable not found. ECDSA P-256 signature verification requires OpenSSL. "
+        "On Windows, install Git for Windows (includes openssl.exe) and add it to PATH in PowerShell: "
+        '$env:PATH = "C:\\Program Files\\Git\\usr\\bin;$env:PATH" '
+        "or install OpenSSL via winget (e.g. winget install ShiningLight.OpenSSL.Light)."
     )
+
+
+def _run_openssl(args: list[str], input_bytes: bytes | None = None) -> subprocess.CompletedProcess[bytes]:
+    openssl_bin = find_openssl_executable()
+    if not openssl_bin:
+        raise OpenSSLNotFoundError(_missing_openssl_message())
+    try:
+        return subprocess.run(
+            [openssl_bin, *args],
+            input=input_bytes,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            check=False,
+        )
+    except FileNotFoundError as exc:
+        raise OpenSSLNotFoundError(_missing_openssl_message()) from exc
 
 
 def sign_manifest_ecdsa_p256(
@@ -148,10 +187,14 @@ def verify_manifest_signature_ecdsa_p256(
             pf.write(public_key_pem)
         with os.fdopen(sig_fd, "wb") as sf:
             sf.write(sig_bytes)
-        proc = _run_openssl(
-            ["dgst", "-sha256", "-verify", pub_path, "-signature", sig_path],
-            input_bytes=payload_bytes,
-        )
+        try:
+            proc = _run_openssl(
+                ["dgst", "-sha256", "-verify", pub_path, "-signature", sig_path],
+                input_bytes=payload_bytes,
+            )
+        except OpenSSLNotFoundError as exc:
+            errors.append(str(exc))
+            return False, errors
         if proc.returncode != 0:
             errors.append(f"ECDSA signature verification failed: {proc.stderr.decode('utf-8', 'replace')[:160]}")
             return False, errors
@@ -171,6 +214,7 @@ def verify_manifest_file(
     require_signature: bool = False,
     expected_repo: str = APPROVED_REPOSITORY,
     min_version: int = 1,
+    require_files: bool = False,
 ) -> tuple[bool, list[str]]:
     errors: list[str] = []
     if not manifest_path.exists():
@@ -215,7 +259,7 @@ def verify_manifest_file(
         if recorded != actual:
             errors.append(f"Manifest sidecar SHA-256 mismatch: expected {recorded}, got {actual}")
 
-    # Local artifact hash check
+    # Local artifact hash check (require_files=True rejects missing required files!)
     base_dir = dist_dir or manifest_path.parent
     if isinstance(ver, int) and ver >= 1:
         snap_file = base_dir / f"liyakat_snapshot_v{ver}.json.gz"
@@ -226,8 +270,10 @@ def verify_manifest_file(
             actual_size = snap_file.stat().st_size
             if manifest.get("snapshotSizeBytes") != actual_size:
                 errors.append(f"Snapshot size mismatch: manifest={manifest.get('snapshotSizeBytes')} actual={actual_size}")
+        elif require_files:
+            errors.append(f"Required snapshot file missing: {snap_file.name}")
 
-    # Historical archive integrity check (when listed & present in dist_dir)
+    # Historical archive integrity check (when listed & present or required in dist_dir)
     hist_url = manifest.get("historicalAssetUrl")
     hist_sha = str(manifest.get("historicalSha256") or "").lower()
     if hist_url:
@@ -245,6 +291,8 @@ def verify_manifest_file(
                 actual_hist_size = hist_file.stat().st_size
                 if manifest.get("historicalSizeBytes") is not None and manifest.get("historicalSizeBytes") != actual_hist_size:
                     errors.append(f"Historical archive size mismatch: manifest={manifest.get('historicalSizeBytes')} actual={actual_hist_size}")
+            elif require_files:
+                errors.append(f"Required historical archive file missing: {hist_fname}")
 
     # Asymmetric authenticity check
     if public_key_pem:
@@ -266,6 +314,7 @@ def main() -> None:
     parser.add_argument("--public-key-file", default=None)
     parser.add_argument("--public-key-env", default="LIYAKAT_MANIFEST_PUBLIC_KEY_PEM")
     parser.add_argument("--require-signature", action="store_true")
+    parser.add_argument("--allow-missing-files", action="store_true", help="Only validate manifest metadata without requiring artifact files on disk.")
     parser.add_argument("--expected-repo", default=APPROVED_REPOSITORY)
     parser.add_argument("--min-version", type=int, default=1)
     args = parser.parse_args()
@@ -285,6 +334,7 @@ def main() -> None:
         require_signature=args.require_signature,
         expected_repo=args.expected_repo,
         min_version=args.min_version,
+        require_files=not args.allow_missing_files,
     )
     if not ok:
         print(json.dumps({"ok": False, "errors": errs}, ensure_ascii=False, indent=2), file=sys.stderr)

@@ -42,6 +42,7 @@ from .turkish_numbers import (
     parse_score_decimal,
     parse_turkish_integer_vacancy,
 )
+from .universal_classifier import classify_record as _classify_universal
 
 DEFAULT_UA = "LiyakatPublicRecruitmentMonitor/2.0 (+https://github.com/mabilgin16/liyakat-monitor; public-benefit-info)"
 MAX_HTML_BYTES = 2_000_000  # ÖSYM (~793 KB) ve İŞKUR Kurum Dışı (~576 KB) kesilmeden okunur
@@ -841,16 +842,33 @@ def collect_html_listing_adapter(
             continue
 
         canon_sid = canonical_source_id(source_id)
+        u_cls = _classify_universal(
+            title=clean_text,
+            institution=institution_name,
+            source_id=canon_sid,
+            body_snippet=det_plain[:600],
+            app_start=dates["application_start_date_iso"],
+            app_end=dates["application_deadline_iso"],
+            now_iso=retrieved_at,
+            explicit_campaign_state="CANCELLED" if is_cancelled else None,
+        )
         ann_record = {
             "id": f"{canon_sid}_{content_fingerprint(norm_url)}",
             "source_id": canon_sid,
             "raw_source_id": source_id,
-            "official_institution": institution_name,
+            "institutionId": u_cls["institutionId"],
+            "official_institution": u_cls["officialInstitution"],
             "title": clean_text,
             "category": category,
             "listing_kind": cls_final["legacy_listing_kind"],
             "announcement_type": ann_type,
-            "notify_policy": cls_final["notify_policy"],
+            "employmentType": u_cls["employmentType"],
+            "recruitmentMethod": u_cls["recruitmentMethod"],
+            "announcementEvent": u_cls["announcementEvent"],
+            "campaignState": u_cls["campaignState"],
+            "campaignId": f"{canon_sid}_{content_fingerprint(norm_url)}",
+            "parentAnnouncementId": None,
+            "notify_policy": "OPPORTUNITY" if u_cls["canNotifyNewOpportunity"] else cls_final["notify_policy"],
             "publication_date_iso": dates["publication_date_iso"],
             "original_publication_date_iso": dates["publication_date_iso"],
             "last_modification_date_iso": None,
@@ -878,7 +896,11 @@ def collect_html_listing_adapter(
         ann_record["canonical_dedup_key"] = canonical_recruitment_key(ann_record)
         ann_id = ann_record["id"]
         if ann_type in SUBSEQUENT_NOTICE_TYPES:
-            ann_record["linked_recruitment_id"] = link_notice_to_original(ann_record, records)
+            linked_id = link_notice_to_original(ann_record, records)
+            ann_record["linked_recruitment_id"] = linked_id
+            if linked_id:
+                ann_record["parentAnnouncementId"] = linked_id
+                ann_record["campaignId"] = linked_id
         records.append(ann_record)
 
         # YALNIZCA yeni/açık/yaklaşan alım ilanlarından pozisyon üret (kura/sonuç/uzatma/haber ASLA pozisyon üretmez!)

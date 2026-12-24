@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+from datetime import datetime
 from typing import Iterable
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
@@ -234,3 +235,411 @@ def evaluate_position_verification_stages(
 
     return counts
 
+
+_HASH_SUFFIX_RE = re.compile(r"^[a-z0-9_]+_([0-9a-f]{24})$")
+_KPSS_CENTRAL_PERIOD_RE = re.compile(r"kpss[- ]?(20\d{2})\s*/\s*([12])", re.IGNORECASE)
+_ROOT_PORTAL_PATHS = {"", "/", "/tr", "/tr-tr", "/en", "/duyurular", "/ilanlar"}
+
+
+def _tr_norm_text(raw: str | None) -> str:
+    s = sanitize_text(raw or "").replace("İ", "i").replace("I", "ı").lower()
+    s = re.sub(r"[^a-z0-9çğıöşü]+", " ", s).strip()
+    return s
+
+
+def _get_ann_url(ann: dict) -> str:
+    return str(
+        ann.get("officialAnnouncementUrl")
+        or ann.get("official_announcement_url")
+        or ann.get("officialUrl")
+        or ann.get("originalDocumentUrl")
+        or ann.get("original_document_url")
+        or ""
+    ).strip()
+
+
+def _get_ann_start(ann: dict) -> str | None:
+    for k in ("applicationStartDateIso", "application_start_date_iso", "applicationStart"):
+        v = ann.get(k)
+        if v and str(v).strip() and str(v).strip().upper() not in ("UNKNOWN", "DATE_UNKNOWN", "NONE", "NULL"):
+            return str(v).strip()
+    return None
+
+
+def _get_ann_end(ann: dict) -> str | None:
+    for k in ("applicationDeadlineIso", "application_deadline_iso", "applicationEnd"):
+        v = ann.get(k)
+        if v and str(v).strip() and str(v).strip().upper() not in ("UNKNOWN", "DATE_UNKNOWN", "NONE", "NULL"):
+            return str(v).strip()
+    return None
+
+
+def _get_ann_event(ann: dict) -> str:
+    ev = str(ann.get("announcementEvent") or "").strip()
+    if ev:
+        return ev
+    atype = str(ann.get("announcementType") or ann.get("announcement_type") or "").strip()
+    if atype in ("DEADLINE_EXTENSION", "CORRECTION_NOTICE", "DOCUMENT_SUBMISSION_NOTICE", "LOTTERY_ANNOUNCEMENT", "LOTTERY_RESULTS", "EXAM_ANNOUNCEMENT", "EXAM_RESULTS", "FINAL_PLACEMENT_RESULTS"):
+        return atype
+    return "ORIGINAL_RECRUITMENT"
+
+
+def _is_non_root_url(norm_url: str) -> bool:
+    if not norm_url:
+        return False
+    p = urlparse(norm_url)
+    path = (p.path or "/").rstrip("/").lower()
+    return bool(p.netloc) and (path not in _ROOT_PORTAL_PATHS or bool(p.query))
+
+
+def _canonical_group_key_for_announcement(ann: dict) -> tuple[str, str | None]:
+    """
+    Evrensel, kaynak isim alanından bağımsız (cross-namespace) kampanya tekilleştirme anahtarı üretir.
+    Dönüş: (group_key, preferred_canonical_id_or_none)
+    """
+    aid = str(ann.get("id") or "").strip()
+    raw_sid = str(ann.get("sourceId") or ann.get("source_id") or "").strip().lower()
+    canon_sid = canonical_source_id(raw_sid)
+    inst_id = str(ann.get("institutionId") or "").strip().lower() or canon_sid
+    title = str(ann.get("title") or "")
+    title_norm = _tr_norm_text(title)
+    ev = _get_ann_event(ann)
+    norm_url = normalize_canonical_url(_get_ann_url(ann))
+    ref_no = sanitize_text(ann.get("officialReferenceNumber") or ann.get("official_reference_number") or "").lower()
+    doc_id = sanitize_text(ann.get("officialDocumentId") or ann.get("official_document_id") or "").lower()
+    app_start = _get_ann_start(ann)
+    app_end = _get_ann_end(ann)
+
+    # 1) ÖSYM KPSS merkezi yerleştirme dönemi (tüm osym_* takma adlarını tek kanonik kampanyada birleştirir!)
+    m_period = _KPSS_CENTRAL_PERIOD_RE.search(f"{title} {norm_url} {aid.replace('_', '/')}")
+    if m_period and (canon_sid == "osym" or inst_id == "osym" or aid.startswith("osym_")):
+        yr, term = m_period.group(1), m_period.group(2)
+        if ev == "ORIGINAL_RECRUITMENT":
+            return f"osym_kpss_central:{yr}/{term}:ORIGINAL_RECRUITMENT", f"osym_kpss_{yr}_{term}"
+        return f"osym_kpss_central:{yr}/{term}:{ev}:{title_norm[:80]}", None
+
+    # 2) Aynı resmî referans / belge numarası
+    if ref_no or doc_id:
+        return f"ref:{inst_id}:{ref_no}:{doc_id}:{ev}", None
+
+    # 3) Aynı kanonik HTTPS URL (root portal URL hariç)
+    if _is_non_root_url(norm_url):
+        return f"url:{inst_id}:{norm_url}:{ev}", None
+
+    # 4) Aynı kurum + aynı 24 haneli URL hash soneki (örn. osym_9314... ve osym_amendments_9314...)
+    m_hash = _HASH_SUFFIX_RE.match(aid)
+    if m_hash:
+        return f"hash:{canon_sid}:{m_hash.group(1)}:{ev}", None
+
+    # 5) Aynı kurum + normalize başlık + olay + tarih sınırı (çelişmeyen tarihleri aynı grupta toplar)
+    date_sig = f"{(app_start or '')[:10]}|{(app_end or '')[:10]}" if (app_start or app_end) else "NO_DATE"
+    if inst_id and title_norm:
+        return f"title:{inst_id}:{title_norm}:{ev}:{date_sig}", None
+
+    return f"id:{aid or 'missing'}", None
+
+
+_EXPLICIT_TIME_RE = re.compile(r"T\d{2}:\d{2}")
+
+
+def has_explicit_time(value: str | None) -> bool:
+    """Return True only when an ISO date/datetime string includes an explicit HH:MM time component."""
+    if not value or not isinstance(value, str):
+        return False
+    return bool(_EXPLICIT_TIME_RE.search(value.strip()))
+
+
+def parse_iso_timestamp(value: str | None) -> datetime | None:
+    """Parse a strict ISO-8601 timestamp (must include date and explicit time); returns None if invalid."""
+    if not value or not isinstance(value, str):
+        return None
+    raw = value.strip()
+    if not raw or not _EXPLICIT_TIME_RE.search(raw):
+        return None
+    if raw.endswith("Z"):
+        raw = raw[:-1] + "+00:00"
+    try:
+        dt = datetime.fromisoformat(raw)
+    except ValueError:
+        return None
+    return dt
+
+
+def is_valid_iso_timestamp(value: str | None) -> bool:
+    return parse_iso_timestamp(value) is not None
+
+
+def extract_genuine_verified_timestamp(ann: dict) -> str | None:
+    """Extract an existing, valid ISO-8601 verification timestamp from an announcement without fabricating one."""
+    ev = ann.get("officialEvidence") if isinstance(ann.get("officialEvidence"), dict) else {}
+    date_ev = ann.get("officialDateEvidence") if isinstance(ann.get("officialDateEvidence"), dict) else {}
+    for candidate in (
+        ann.get("lastVerifiedIso"),
+        ann.get("last_verified_iso"),
+        ev.get("verificationTimestampIso"),
+        date_ev.get("verifiedAtIso"),
+    ):
+        if is_valid_iso_timestamp(candidate):
+            return str(candidate).strip()
+    return None
+
+
+def _announcement_priority_score(
+    ann: dict,
+    preferred_id: str | None,
+    position_counts_by_ann: dict[str, int],
+) -> tuple[int, int, int, int, int, int, int, str]:
+    aid = str(ann.get("id") or "")
+    raw_sid = str(ann.get("sourceId") or ann.get("source_id") or "").lower()
+    is_preferred_id = 1 if (preferred_id and aid == preferred_id) else 0
+    is_canonical_source = 1 if (raw_sid == canonical_source_id(raw_sid)) else 0
+    is_non_alias_id = 0 if any(aid.startswith(prefix + "_") for prefix in SOURCE_ALIAS_MAP) else 1
+    has_evidence = 1 if (isinstance(ann.get("officialEvidence"), dict) and bool(ann.get("officialEvidence")) and extract_genuine_verified_timestamp(ann)) else 0
+    has_dates = 1 if (_get_ann_start(ann) and _get_ann_end(ann)) else 0
+    pos_count = position_counts_by_ann.get(aid, 0)
+    quota = int(ann.get("totalQuota") or 0)
+    # Tie-breaker: stable shortest/lexicographically smaller ID
+    return (is_preferred_id, is_canonical_source, is_non_alias_id, has_evidence, has_dates, pos_count, quota, f"~{aid}")
+
+
+def deduplicate_campaigns_globally(
+    announcements: list[dict],
+    positions: list[dict],
+) -> tuple[list[dict], list[dict], dict[str, str], list[dict], dict]:
+    """
+    Tüm kurumlar ve kaynak isim alanları (source namespaces) genelinde kanonik kampanya tekilleştirmesi.
+    - `osym_9314...`, `osym_amendments_9314...`, `osym_catalog_9314...`, `osym_historical_results_9314...`
+      ve `osym_kpss_2026_2` gibi kopyaları tek bir kanonik kayıtta (`osym_kpss_2026_2`) birleştirir.
+    - Aynı kurum + aynı kanonik URL (tracking/www/slash farkı olmadan) veya aynı başlık+tarih çiftlerini birleştirir.
+    - `sourceIds`, `sourceReferences`, doğrulanmış tarihler ve TÜM pozisyonları korur.
+    - Eksik/boş ID durumunda kararlı bir ID atar.
+    Dönüş: (deduped_announcements, deduped_positions, alias_map, merge_events, position_audit)
+    """
+    pos_counts: dict[str, int] = {}
+    for p in positions:
+        paid = str(p.get("announcementId") or "")
+        if paid:
+            pos_counts[paid] = pos_counts.get(paid, 0) + 1
+
+    # 1. Geçiş: ana grup anahtarlarına göre topla
+    groups: dict[str, list[tuple[dict, str | None]]] = {}
+    url_to_group: dict[str, str] = {}
+    title_date_to_group: dict[str, str] = {}
+    for raw_ann in announcements:
+        ann = dict(raw_ann)
+        # Eksik/boş id/campaignId durumunu güvenli şekilde onar
+        if not str(ann.get("id") or "").strip():
+            norm_u = normalize_canonical_url(_get_ann_url(ann))
+            inst_fallback = canonical_source_id(ann.get("sourceId") or ann.get("source_id") or "unknown")
+            ann["id"] = f"{inst_fallback}_{content_fingerprint(inst_fallback, norm_u, ann.get('title'))}"
+        gkey, pref_id = _canonical_group_key_for_announcement(ann)
+        ev = _get_ann_event(ann)
+        norm_u = normalize_canonical_url(_get_ann_url(ann))
+        inst_id = str(ann.get("institutionId") or canonical_source_id(ann.get("sourceId") or ann.get("source_id") or "")).lower()
+        tnorm = _tr_norm_text(ann.get("title"))
+
+        # Aynı kanonik URL zaten başka bir gruptaysa (örn. KPSS grubu + URL kopyası) ona bağla
+        if _is_non_root_url(norm_u):
+            uk = f"{norm_u}:{ev}"
+            if uk in url_to_group:
+                gkey = url_to_group[uk]
+            else:
+                url_to_group[uk] = gkey
+
+        # Aynı kurum + aynı başlık + aynı olay zaten tarihli bir gruptaysa ve mevcut kayıtta tarih yoksa birleştir
+        if inst_id and tnorm and ev == "ORIGINAL_RECRUITMENT":
+            tk = f"{inst_id}:{tnorm}:{ev}"
+            has_dates = bool(_get_ann_start(ann) or _get_ann_end(ann))
+            if tk in title_date_to_group and not has_dates:
+                gkey = title_date_to_group[tk]
+            elif tk not in title_date_to_group and has_dates:
+                title_date_to_group[tk] = gkey
+            elif tk not in title_date_to_group and gkey.startswith("osym_kpss_central:"):
+                title_date_to_group[tk] = gkey
+
+        groups.setdefault(gkey, []).append((ann, pref_id))
+
+    deduped_anns: list[dict] = []
+    alias_map: dict[str, str] = {}
+    merge_events: list[dict] = []
+
+    for gkey, members in groups.items():
+        # Preferred canonical ID varsa tüm grup için kullan
+        group_pref_id = next((pid for _, pid in members if pid), None)
+        members_sorted = sorted(
+            members,
+            key=lambda item: _announcement_priority_score(item[0], group_pref_id, pos_counts),
+            reverse=True,
+        )
+        winner = dict(members_sorted[0][0])
+        canon_id = str(winner["id"])
+        # Yalnızca yinelenen grup varsa veya kazanan ID bir 24-hex hash takma adıysa osym_kpss_YYYY_T'ye yükselt
+        is_hash_alias = bool(re.search(r"_[0-9a-f]{24}$", canon_id))
+        if (
+            group_pref_id
+            and canon_id != group_pref_id
+            and gkey.startswith("osym_kpss_central:")
+            and (len(members) >= 2 or is_hash_alias)
+        ):
+            alias_map[canon_id] = group_pref_id
+            canon_id = group_pref_id
+            winner["id"] = canon_id
+
+        canon_sid = canonical_source_id(winner.get("sourceId") or winner.get("source_id"))
+        winner["sourceId"] = canon_sid
+        # Eksik campaignId onarımı
+        if not winner.get("campaignId") or winner.get("campaignId") in alias_map:
+            winner["campaignId"] = canon_id if winner.get("parentAnnouncementId") is None else (winner.get("parentAnnouncementId") or canon_id)
+
+        merged_sids: list[str] = list(winner.get("sourceIds") or winner.get("source_ids") or [])
+        if winner.get("sourceId"):
+            merged_sids.append(str(winner["sourceId"]))
+        merged_refs: list[str] = list(winner.get("sourceReferences") or winner.get("source_references") or [])
+        w_url = _get_ann_url(winner)
+        if w_url:
+            merged_refs.append(w_url)
+        merged_dup_ids: list[str] = list(winner.get("mergedDuplicateIds") or [])
+
+        for loser, _ in members_sorted[1:]:
+            lid = str(loser["id"])
+            if lid != canon_id:
+                alias_map[lid] = canon_id
+                if lid not in merged_dup_ids:
+                    merged_dup_ids.append(lid)
+            l_sid = str(loser.get("sourceId") or loser.get("source_id") or "")
+            if l_sid:
+                merged_sids.append(l_sid)
+            for s in (loser.get("sourceIds") or loser.get("source_ids") or []):
+                if s:
+                    merged_sids.append(str(s))
+            l_url = _get_ann_url(loser)
+            if l_url:
+                merged_refs.append(l_url)
+            for r in (loser.get("sourceReferences") or loser.get("source_references") or []):
+                if r:
+                    merged_refs.append(str(r))
+
+            # Eksik metadata alanlarını kazanan kayıtta güvenle tamamla
+            if not _get_ann_start(winner) and _get_ann_start(loser):
+                winner["applicationStartDateIso"] = _get_ann_start(loser)
+                winner["applicationStart"] = _get_ann_start(loser)
+            if not _get_ann_end(winner) and _get_ann_end(loser):
+                loser_end = _get_ann_end(loser)
+                winner["applicationDeadlineIso"] = loser_end
+                winner["applicationEnd"] = loser_end
+                winner["deadlineTimeVerified"] = bool(loser.get("deadlineTimeVerified")) and has_explicit_time(loser_end)
+            if not winner.get("officialAnnouncementUrl") and loser.get("officialAnnouncementUrl"):
+                winner["officialAnnouncementUrl"] = loser["officialAnnouncementUrl"]
+            if not winner.get("officialUrl") and loser.get("officialUrl"):
+                winner["officialUrl"] = loser["officialUrl"]
+            if not winner.get("originalDocumentUrl") and loser.get("originalDocumentUrl"):
+                winner["originalDocumentUrl"] = loser["originalDocumentUrl"]
+            if int(winner.get("totalQuota") or 0) == 0 and int(loser.get("totalQuota") or 0) > 0:
+                winner["totalQuota"] = int(loser["totalQuota"])
+            if not winner.get("officialDateEvidence") and loser.get("officialDateEvidence"):
+                winner["officialDateEvidence"] = dict(loser["officialDateEvidence"])
+            if not winner.get("officialEvidence") and isinstance(loser.get("officialEvidence"), dict) and loser["officialEvidence"]:
+                winner["officialEvidence"] = dict(loser["officialEvidence"])
+            elif isinstance(winner.get("officialEvidence"), dict) and isinstance(loser.get("officialEvidence"), dict):
+                w_ev = dict(winner["officialEvidence"])
+                l_ev = loser["officialEvidence"]
+                if not is_valid_iso_timestamp(w_ev.get("verificationTimestampIso")) and is_valid_iso_timestamp(l_ev.get("verificationTimestampIso")):
+                    w_ev["verificationTimestampIso"] = str(l_ev["verificationTimestampIso"]).strip()
+                for ek, ev_val in l_ev.items():
+                    if ek not in w_ev or w_ev[ek] in (None, "", {}):
+                        w_ev[ek] = ev_val
+                winner["officialEvidence"] = w_ev
+            if not is_valid_iso_timestamp(winner.get("lastVerifiedIso")):
+                loser_genuine_ts = extract_genuine_verified_timestamp(loser)
+                if loser_genuine_ts:
+                    winner["lastVerifiedIso"] = loser_genuine_ts
+
+        # Kazanan kayıtta yalnızca mevcut gerçek zaman damgasını top-level ve officialEvidence arasında eşitle (asla uydurma!)
+        genuine_ts = extract_genuine_verified_timestamp(winner)
+        if genuine_ts:
+            if not is_valid_iso_timestamp(winner.get("lastVerifiedIso")):
+                winner["lastVerifiedIso"] = genuine_ts
+            if isinstance(winner.get("officialEvidence"), dict) and winner["officialEvidence"]:
+                w_ev = dict(winner["officialEvidence"])
+                if not is_valid_iso_timestamp(w_ev.get("verificationTimestampIso")):
+                    w_ev["verificationTimestampIso"] = genuine_ts
+                winner["officialEvidence"] = w_ev
+
+        # Bilinmeyen bitiş saati ASLA doğrulanmış kesin saat gibi işaretlenmez
+        eff_end = _get_ann_end(winner)
+        if winner.get("deadlineTimeVerified") and not has_explicit_time(eff_end):
+            winner["deadlineTimeVerified"] = False
+        if isinstance(winner.get("officialEvidence"), dict) and isinstance(winner["officialEvidence"].get("applicationDates"), dict):
+            app_dates = dict(winner["officialEvidence"]["applicationDates"])
+            app_end_ev = app_dates.get("end") or eff_end
+            if app_dates.get("deadlineTimeVerified") and not has_explicit_time(str(app_end_ev or "")):
+                app_dates["deadlineTimeVerified"] = False
+                w_ev = dict(winner["officialEvidence"])
+                w_ev["applicationDates"] = app_dates
+                winner["officialEvidence"] = w_ev
+
+        winner["sourceIds"] = list(dict.fromkeys(merged_sids))
+        winner["sourceReferences"] = list(dict.fromkeys(merged_refs))
+        winner["canonicalCampaignKey"] = gkey
+        if merged_dup_ids:
+            winner["mergedDuplicateIds"] = sorted(set(merged_dup_ids))
+            merge_events.append({
+                "canonicalId": canon_id,
+                "canonicalCampaignKey": gkey,
+                "mergedDuplicateIds": sorted(set(merged_dup_ids)),
+                "sourceIdsPreserved": winner["sourceIds"],
+                "sourceReferencesCount": len(winner["sourceReferences"]),
+            })
+
+        deduped_anns.append(winner)
+
+    # parentAnnouncementId ve linkedRecruitmentId alanlarını alias_map ile güncelle
+    ann_map = {str(a["id"]): a for a in deduped_anns}
+    for a in deduped_anns:
+        parent = a.get("parentAnnouncementId")
+        if parent and str(parent) in alias_map:
+            a["parentAnnouncementId"] = alias_map[str(parent)]
+        linked = a.get("linkedRecruitmentId")
+        if linked and str(linked) in alias_map:
+            a["linkedRecruitmentId"] = alias_map[str(linked)]
+        cid = a.get("campaignId")
+        if cid and str(cid) in alias_map:
+            a["campaignId"] = alias_map[str(cid)]
+
+    # Pozisyonları kanonik announcementId'ye taşı ve gerçek çift pozisyonları tekilleştir
+    seen_pos_keys: dict[str, dict] = {}
+    remapped_pos_count = 0
+    deduped_pos_count = 0
+    dropped_orphan_pos: list[str] = []
+
+    for raw_p in positions:
+        p = dict(raw_p)
+        orig_aid = str(p.get("announcementId") or "")
+        canon_aid = alias_map.get(orig_aid, orig_aid)
+        if canon_aid != orig_aid:
+            p["announcementId"] = canon_aid
+            remapped_pos_count += 1
+        parent = ann_map.get(canon_aid)
+        if parent is not None:
+            p["campaignId"] = parent.get("campaignId") or canon_aid
+        else:
+            dropped_orphan_pos.append(str(p.get("id") or ""))
+            continue
+
+        pid = str(p.get("id") or "").strip()
+        pref_code = str(p.get("positionCode") or p.get("preferenceCode") or "").strip()
+        dedup_key = f"{canon_aid}::code:{pref_code}" if pref_code else f"{canon_aid}::id:{pid}"
+        if dedup_key not in seen_pos_keys:
+            seen_pos_keys[dedup_key] = p
+        else:
+            deduped_pos_count += 1
+
+    deduped_positions = list(seen_pos_keys.values())
+    position_audit = {
+        "inputPositions": len(positions),
+        "outputPositions": len(deduped_positions),
+        "remappedAnnouncementIdCount": remapped_pos_count,
+        "deduplicatedDuplicatePositionsCount": deduped_pos_count,
+        "droppedOrphanPositionsCount": len(dropped_orphan_pos),
+    }
+    return deduped_anns, deduped_positions, alias_map, merge_events, position_audit

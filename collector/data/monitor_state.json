@@ -1,7 +1,15 @@
 {
-  "sources": {},
-  "last_run_utc": null,
-  "last_good_snapshot_version": 3,
-  "last_content_sha256": null,
-  "canonical_dedup_index": {}
+    "sources":  {
+
+                },
+    "last_run_utc":  null,
+    "last_good_snapshot_version":  3,
+    "last_content_sha256":  null,
+    "canonical_dedup_index":  {
+
+                              },
+    "excluded_invalid_ids":  [
+                                 "saglik_431a5e79fc47fb2b00f46938",
+                                 "saglik_a874396d9328d15ee0a316bd"
+                             ]
 }
