@@ -331,7 +331,16 @@ def _canonical_group_key_for_announcement(ann: dict) -> tuple[str, str | None]:
     if m_hash:
         return f"hash:{canon_sid}:{m_hash.group(1)}:{ev}", None
 
-    # 5) Aynı kurum + normalize başlık + olay + tarih sınırı (çelişmeyen tarihleri aynı grupta toplar)
+    # 5) Aynı kurum + sınav/mülakat/kura takip duyuruları: küçük noktalama / kaynak alt-alanı (iskur vs iskur_kurum_disi) farklarını birleştir
+    if ev in ("EXAMINATION_ANNOUNCEMENT", "INTERVIEW_ANNOUNCEMENT", "LOTTERY_ANNOUNCEMENT", "LOTTERY_RESULT", "EXAMINATION_RESULT", "FINAL_PLACEMENT_RESULT"):
+        norm_inst = "iskur" if inst_id.startswith("iskur") else inst_id
+        # Çift boşluk, yıl/süreç ekleri korunur; sadece noktalama/büyük-küçük harf ve tracking farkları elenir
+        exam_sig = re.sub(r"\s+", " ", title_norm).strip()
+        if norm_inst and exam_sig:
+            date_token = (app_start or app_end or ann.get("publicationDate") or ann.get("publicationDateIso") or "")[:10]
+            return f"followup:{norm_inst}:{ev}:{exam_sig}:{date_token or 'NO_DATE'}", None
+
+    # 6) Aynı kurum + normalize başlık + olay + tarih sınırı (çelişmeyen tarihleri aynı grupta toplar)
     date_sig = f"{(app_start or '')[:10]}|{(app_end or '')[:10]}" if (app_start or app_end) else "NO_DATE"
     if inst_id and title_norm:
         return f"title:{inst_id}:{title_norm}:{ev}:{date_sig}", None
@@ -456,6 +465,14 @@ def deduplicate_campaigns_globally(
                 title_date_to_group[tk] = gkey
             elif tk not in title_date_to_group and gkey.startswith("osym_kpss_central:"):
                 title_date_to_group[tk] = gkey
+        elif inst_id and tnorm and ev in ("EXAMINATION_ANNOUNCEMENT", "INTERVIEW_ANNOUNCEMENT", "LOTTERY_ANNOUNCEMENT"):
+            norm_inst = "iskur" if inst_id.startswith("iskur") else inst_id
+            tk = f"{norm_inst}:{tnorm}:{ev}"
+            has_dates = bool(_get_ann_start(ann) or _get_ann_end(ann) or ann.get("publicationDate") or ann.get("publicationDateIso"))
+            if tk in title_date_to_group and not has_dates:
+                gkey = title_date_to_group[tk]
+            elif tk not in title_date_to_group and has_dates:
+                title_date_to_group[tk] = gkey
 
         groups.setdefault(gkey, []).append((ann, pref_id))
 
@@ -553,6 +570,9 @@ def deduplicate_campaigns_globally(
                 loser_genuine_ts = extract_genuine_verified_timestamp(loser)
                 if loser_genuine_ts:
                     winner["lastVerifiedIso"] = loser_genuine_ts
+            for _cls_k in ("universalCategory", "triageDisposition", "classificationEvidence", "quarantineReason", "classificationRulesVersion", "applicationInstructions"):
+                if not winner.get(_cls_k) and loser.get(_cls_k):
+                    winner[_cls_k] = loser[_cls_k]
 
         # Kazanan kayıtta yalnızca mevcut gerçek zaman damgasını top-level ve officialEvidence arasında eşitle (asla uydurma!)
         genuine_ts = extract_genuine_verified_timestamp(winner)
@@ -643,3 +663,104 @@ def deduplicate_campaigns_globally(
         "droppedOrphanPositionsCount": len(dropped_orphan_pos),
     }
     return deduped_anns, deduped_positions, alias_map, merge_events, position_audit
+
+
+_LINK_STOPWORDS = frozenset({
+    "ve", "ile", "icin", "için", "olan", "iliskin", "ilişkin", "hakkinda", "hakkında",
+    "duyuru", "duyurusu", "ilan", "ilani", "ilanı", "tarih", "tarihi", "tarihleri",
+    "yeri", "takvimi", "sonucu", "sonuçları", "sonuclari", "alımı", "alimi", "alım",
+    "alim", "sürecine", "surecine", "dair", "genel", "müdürlüğü", "mudurlugu",
+    "bakanlığı", "bakanligi", "başkanlığı", "baskanligi", "kurumu", "merkez", "taşra",
+    "tasra", "yılı", "yili", "sözlü", "sozlu", "yazılı", "yazili", "uygulamalı",
+    "uygulamali", "sınav", "sinav", "sınava", "sinava", "girmeye", "hak", "kazanan",
+    "adaylar", "adayların", "mülakat", "mulakat", "kura", "noter", "son", "başvuru",
+    "basvuru", "süresinin", "suresinin", "uzatılmasına", "uzatilmasina", "uzatıldı",
+})
+
+_FOLLOW_UP_LINK_EVENTS = frozenset({
+    "AMENDMENT",
+    "DEADLINE_EXTENSION",
+    "DOCUMENT_SUBMISSION",
+    "LOTTERY_ANNOUNCEMENT",
+    "LOTTERY_RESULT",
+    "EXAMINATION_ANNOUNCEMENT",
+    "EXAMINATION_RESULT",
+    "FINAL_PLACEMENT_RESULT",
+})
+
+
+def _meaningful_tokens(text: str | None) -> set[str]:
+    norm = _tr_norm_text(text)
+    return {t for t in norm.split() if len(t) >= 3 and t not in _LINK_STOPWORDS}
+
+
+def link_follow_up_events(announcements: list[dict]) -> dict[str, int]:
+    """
+    Aşama 5.4.3: Bağlanmamış takip duyurularını YALNIZCA deterministik kanıt varsa
+    (aynı kurum + ref/dönem veya güçlü sayısal kota/başlık token eşleşmesi)
+    doğrulanmış bir ana `ORIGINAL_RECRUITMENT` kampanyasına bağlar.
+    Yeterli kanıt yoksa `unlinkedFollowUp = True` olarak işaretler; asla tahminle bağlamaz.
+    """
+    parents_by_id = {
+        str(a["id"]): a
+        for a in announcements
+        if _get_ann_event(a) == "ORIGINAL_RECRUITMENT"
+    }
+    stats = {"alreadyLinked": 0, "linkedDeterministically": 0, "unlinkedFollowUp": 0}
+    for ann in announcements:
+        ev = _get_ann_event(ann)
+        if ev not in _FOLLOW_UP_LINK_EVENTS:
+            continue
+        existing_parent = str(ann.get("parentAnnouncementId") or ann.get("linkedRecruitmentId") or "").strip()
+        if existing_parent and existing_parent in parents_by_id:
+            ann["parentAnnouncementId"] = existing_parent
+            ann["campaignId"] = parents_by_id[existing_parent].get("campaignId") or existing_parent
+            ann["unlinkedFollowUp"] = False
+            stats["alreadyLinked"] += 1
+            continue
+
+        a_inst = str(ann.get("institutionId") or canonical_source_id(ann.get("sourceId") or "")).lower()
+        a_title = str(ann.get("title") or "")
+        a_tokens = _meaningful_tokens(a_title)
+        a_ref = sanitize_text(ann.get("officialReferenceNumber") or "").lower()
+        a_period_m = _KPSS_CENTRAL_PERIOD_RE.search(a_title)
+        a_period = f"{a_period_m.group(1)}/{a_period_m.group(2)}" if a_period_m else ""
+        a_nums = set(re.findall(r"\b\d{1,5}\b", a_title)) - {"2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027", "2028"}
+
+        best_id: str | None = None
+        best_score = 0
+        for pid, parent in parents_by_id.items():
+            p_inst = str(parent.get("institutionId") or canonical_source_id(parent.get("sourceId") or "")).lower()
+            if not a_inst or a_inst != p_inst:
+                continue
+            p_title = str(parent.get("title") or "")
+            p_ref = sanitize_text(parent.get("officialReferenceNumber") or "").lower()
+            score = 0
+            if a_ref and p_ref and a_ref == p_ref:
+                score += 100
+            if a_period:
+                p_period_m = _KPSS_CENTRAL_PERIOD_RE.search(f"{p_title} {pid.replace('_', '/')}")
+                if p_period_m and f"{p_period_m.group(1)}/{p_period_m.group(2)}" == a_period:
+                    score += 80
+            p_tokens = _meaningful_tokens(p_title)
+            overlap = a_tokens & p_tokens
+            p_quota = str(int(parent.get("totalQuota") or 0))
+            if p_quota != "0" and p_quota in a_nums and overlap:
+                score += 40
+            if len(overlap) >= 3:
+                score += len(overlap) * 10
+            if score > best_score:
+                best_score = score
+                best_id = pid
+
+        if best_id and best_score >= 30:
+            ann["parentAnnouncementId"] = best_id
+            ann["linkedRecruitmentId"] = best_id
+            ann["campaignId"] = parents_by_id[best_id].get("campaignId") or best_id
+            ann["unlinkedFollowUp"] = False
+            stats["linkedDeterministically"] += 1
+        else:
+            ann["parentAnnouncementId"] = None
+            ann["unlinkedFollowUp"] = True
+            stats["unlinkedFollowUp"] += 1
+    return stats

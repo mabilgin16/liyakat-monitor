@@ -41,13 +41,17 @@ from collector.dedup_and_validation import (
     extract_genuine_verified_timestamp,
     has_explicit_time,
     is_valid_iso_timestamp,
+    link_follow_up_events,
 )
 from collector.universal_classifier import (
+    CLASSIFICATION_RULES_VERSION,
     EXCLUDED_NON_RECRUITMENT_EVENTS,
     FOLLOW_UP_EVENTS,
     classify_record,
+    classify_triage_disposition,
     classify_unresolved_bucket,
     compute_campaign_state,
+    evaluate_active_opportunity_gate,
     tr_lower,
 )
 
@@ -135,6 +139,7 @@ def _verified_stage541_campaigns(now_iso: str = VERIFIED_AT_ISO) -> tuple[list[d
             "totalQuota": 8939,
             "lotteryDate": "2027-02-02",
             "applicationChannel": "esube.iskur.gov.tr",
+            "applicationInstructions": "Başvurular 22.12.2026 - 28.12.2026 tarihleri arasında İŞKUR e-Şube (esube.iskur.gov.tr) üzerinden çevrim içi yapılır.",
             "verificationStatus": "OFFICIAL_PDF_VERIFIED",
             "lastVerifiedIso": VERIFIED_AT_ISO,
             "officialEvidence": {
@@ -142,6 +147,7 @@ def _verified_stage541_campaigns(now_iso: str = VERIFIED_AT_ISO) -> tuple[list[d
                 "guidePdfUrl": "https://dosyamerkez.saglik.gov.tr/Eklenti/57088/0/ilan-metnipdf.pdf",
                 "quotaPdfUrl": "https://dosyamerkez.saglik.gov.tr/Eklenti/57089/0/surekli-isci-kadro-ve-meslekler-listesipdf.pdf",
                 "applicationDates": {"start": "2026-12-22", "end": "2026-12-28", "deadlineTimeVerified": False, "timezone": "Europe/Istanbul"},
+                "applicationInstructions": "Başvurular 22.12.2026 - 28.12.2026 tarihleri arasında İŞKUR e-Şube (esube.iskur.gov.tr) üzerinden çevrim içi yapılır.",
                 "quotaEvidence": {"totalQuota": 8939, "breakdown": {"TEMİZLİK GÖREVLİSİ": 7209, "GÜVENLİK GÖREVLİSİ (SİLAHSIZ)": 874, "KLİNİK DESTEK ELEMANI (HASTANE)": 856}},
                 "kpssRuleType": "KPSS_FREE_VERIFIED",
                 "mandatoryMinimumScore": None,
@@ -344,12 +350,14 @@ def _verified_stage541_campaigns(now_iso: str = VERIFIED_AT_ISO) -> tuple[list[d
             **_dyn_fields("2026-12-15", "2026-12-29T23:59:59+03:00"),
             "totalQuota": 18,
             "applicationChannel": "Kariyer Kapısı (isealimkariyerkapisi.cbiko.gov.tr)",
+            "applicationInstructions": "Başvurular 15.12.2026 - 29.12.2026 saat 23:59:59'a kadar Kariyer Kapısı (isealimkariyerkapisi.cbiko.gov.tr) üzerinden e-Devlet ile yapılır.",
             "verificationStatus": "OFFICIAL_PDF_VERIFIED",
             "lastVerifiedIso": VERIFIED_AT_ISO,
             "officialEvidence": {
                 "officialAnnouncementUrl": "https://pgm.adalet.gov.tr/Home/SayfaDetay/2026-yili-sozlesmeli-muhendis-alimi-ilani14122026041148",
                 "guidePdfUrl": "https://pgm.adalet.gov.tr/Resimler/SayfaDokuman/141220261612072026sozlesmelimuhendiseklistesi.pdf",
                 "applicationDates": {"start": "2026-12-15", "end": "2026-12-29T23:59:59+03:00", "deadlineTimeVerified": True, "timezone": "Europe/Istanbul"},
+                "applicationInstructions": "Başvurular 15.12.2026 - 29.12.2026 saat 23:59:59'a kadar Kariyer Kapısı (isealimkariyerkapisi.cbiko.gov.tr) üzerinden e-Devlet ile yapılır.",
                 "quotaEvidence": {"totalQuota": 18, "breakdown": {"A": 2, "B": 4, "C": 1, "D": 7, "E": 4}},
                 "kpssRuleType": "MANDATORY_MINIMUM_SCORE",
                 "kpssType": "KPSSP3",
@@ -384,12 +392,14 @@ def _verified_stage541_campaigns(now_iso: str = VERIFIED_AT_ISO) -> tuple[list[d
             **_dyn_fields("2026-12-15", "2026-12-29T23:59:59+03:00"),
             "totalQuota": 22,
             "applicationChannel": "Kariyer Kapısı (isealimkariyerkapisi.cbiko.gov.tr)",
+            "applicationInstructions": "Başvurular 15.12.2026 - 29.12.2026 saat 23:59:59'a kadar Kariyer Kapısı (isealimkariyerkapisi.cbiko.gov.tr) üzerinden e-Devlet ile yapılır.",
             "verificationStatus": "OFFICIAL_PDF_VERIFIED",
             "lastVerifiedIso": VERIFIED_AT_ISO,
             "officialEvidence": {
                 "officialAnnouncementUrl": "https://pgm.adalet.gov.tr/Home/SayfaDetay/sozlesmeli-bilisim-personeli-alimi-ilani14122026022516",
                 "guidePdfUrl": "https://pgm.adalet.gov.tr/Resimler/SayfaDokuman/141220261425512026sozlemeslibilisimilanekliste.pdf",
                 "applicationDates": {"start": "2026-12-15", "end": "2026-12-29T23:59:59+03:00", "deadlineTimeVerified": True, "timezone": "Europe/Istanbul"},
+                "applicationInstructions": "Başvurular 15.12.2026 - 29.12.2026 saat 23:59:59'a kadar Kariyer Kapısı (isealimkariyerkapisi.cbiko.gov.tr) üzerinden e-Devlet ile yapılır.",
                 "quotaEvidence": {"totalQuota": 22, "breakdown": {"B-1": 2, "B-2": 2, "C-1": 5, "C-2": 6, "D-1": 3, "D-2": 4}},
                 "kpssRuleType": "RANKING_FORMULA_DEFAULT_70",
                 "kpssType": "KPSSP3",
@@ -678,9 +688,25 @@ def reconcile_snapshot_data(
             app_end=raw_end,
             now_iso=now_iso,
             explicit_campaign_state=explicit_state,
+            url=str(raw_ann.get("officialAnnouncementUrl") or raw_ann.get("officialUrl") or ""),
+            official_documents=[
+                str(u) for u in (
+                    raw_ann.get("guidePdfUrl"),
+                    raw_ann.get("quotaPdfUrl"),
+                    raw_ann.get("originalDocumentUrl"),
+                ) if u
+            ],
+            application_instructions=str(
+                raw_ann.get("applicationInstructions")
+                or raw_ann.get("applicationChannel")
+                or ""
+            ),
+            eligibility_requirements=str(raw_ann.get("eligibilityRequirements") or ""),
+            quota=int(raw_ann["totalQuota"]) if raw_ann.get("totalQuota") is not None else None,
+            parent_announcement_id=raw_ann.get("parentAnnouncementId") or raw_ann.get("linkedRecruitmentId"),
         )
 
-        # İlgisiz haber / taziye / ihale / kurum içi unvan değişikliği / genel portal bilgi sayfası: aktif listeden çıkar!
+        # İlgisiz haber / taziye / ihale / kurum içi yer değiştirme / mevcut personel tebligatı / mevzuat / genel portal sayfası
         if cls["isExcludedNonRecruitment"]:
             removed_ann_ids.add(aid)
             removed_invalid.append({
@@ -688,6 +714,10 @@ def reconcile_snapshot_data(
                 "title": raw_ann.get("title"),
                 "institution": raw_ann.get("officialInstitution"),
                 "reason": cls["announcementEvent"],
+                "universalCategory": cls["universalCategory"],
+                "triageDisposition": cls["triageDisposition"],
+                "quarantineReason": cls["quarantineReason"],
+                "officialUrl": str(raw_ann.get("officialAnnouncementUrl") or raw_ann.get("officialUrl") or ""),
             })
             continue
 
@@ -697,8 +727,13 @@ def reconcile_snapshot_data(
         updated["employmentType"] = cls["employmentType"]
         updated["recruitmentMethod"] = cls["recruitmentMethod"]
         updated["announcementEvent"] = cls["announcementEvent"]
+        updated["universalCategory"] = cls["universalCategory"]
         updated["campaignState"] = cls["campaignState"]
         updated["announcementType"] = cls["announcementType"]
+        updated["triageDisposition"] = cls["triageDisposition"]
+        updated["quarantineReason"] = cls["quarantineReason"]
+        updated["classificationEvidence"] = cls["classificationEvidence"]
+        updated["classificationRulesVersion"] = CLASSIFICATION_RULES_VERSION
         updated.setdefault("parentAnnouncementId", None)
 
         if _is_kpss_2026_2_announcement(updated) and cls["announcementEvent"] == "ORIGINAL_RECRUITMENT":
@@ -714,6 +749,11 @@ def reconcile_snapshot_data(
             updated["applicationDeadlineIso"] = raw_end
             updated["deadlineTimeVerified"] = has_explicit_time(raw_end)
             updated["candidateInfoUpdateDeadlineIso"] = KPSS_2026_2_DATE_EVIDENCE["candidateInfoUpdateDeadlineIso"]
+            updated["applicationChannel"] = updated.get("applicationChannel") or "ÖSYM AİS (ais.osym.gov.tr)"
+            updated["applicationInstructions"] = (
+                updated.get("applicationInstructions")
+                or "Tercihler 17-24 Aralık 2026 tarihleri arasında (24 Aralık 2026 saat 23.59'a kadar) ÖSYM AİS (ais.osym.gov.tr) üzerinden gönderilir."
+            )
             updated["lastVerifiedIso"] = verified_pdf_ts
             updated["officialDateEvidence"] = dict(KPSS_2026_2_DATE_EVIDENCE)
             updated["officialEvidence"] = {
@@ -727,6 +767,7 @@ def reconcile_snapshot_data(
                     "candidateInfoUpdateDeadline": KPSS_2026_2_DATE_EVIDENCE["candidateInfoUpdateDeadlineIso"],
                     "timezone": "Europe/Istanbul",
                 },
+                "applicationInstructions": updated["applicationInstructions"],
                 "kpssRuleType": "CENTRAL_PLACEMENT_KPSS_REQUIRED",
                 "verificationTimestampIso": verified_pdf_ts,
             }
@@ -835,8 +876,32 @@ def reconcile_snapshot_data(
         kept_anns,
         kept_pos,
     )
+    follow_up_link_stats = link_follow_up_events(deduped_anns)
     combined_aliases = dict(existing_aliases)
     combined_aliases.update(new_alias_map)
+
+    # Her duyuru için nihai Stage 5.4.3 evrensel kategori ve triyaj kovasını yeniden hesapla
+    for ann in deduped_anns:
+        cls_final = classify_record(
+            title=str(ann.get("title", "")),
+            institution=str(ann.get("officialInstitution", "")),
+            source_id=str(ann.get("sourceId", "")),
+            body_snippet=str(ann.get("summary", "")),
+            app_start=ann.get("applicationStartDateIso") or ann.get("applicationStart"),
+            app_end=ann.get("applicationDeadlineIso") or ann.get("applicationEnd"),
+            now_iso=now_iso,
+            explicit_campaign_state=ann.get("campaignState"),
+            url=str(ann.get("officialAnnouncementUrl") or ann.get("officialUrl") or ""),
+            application_instructions=str(ann.get("applicationInstructions") or ann.get("applicationChannel") or ""),
+            quota=int(ann["totalQuota"]) if ann.get("totalQuota") is not None else None,
+            parent_announcement_id=ann.get("parentAnnouncementId") or ann.get("linkedRecruitmentId"),
+        )
+        ann["universalCategory"] = cls_final["universalCategory"]
+        ann["classificationEvidence"] = cls_final["classificationEvidence"]
+        ann["classificationRulesVersion"] = CLASSIFICATION_RULES_VERSION
+        triage_disp, triage_reason = classify_triage_disposition(ann, now_iso=now_iso)
+        ann["triageDisposition"] = triage_disp
+        ann["quarantineReason"] = triage_reason if triage_disp.startswith(("QUARANTINE_", "REVIEW_")) else None
 
     # Deterministik sıralama (idempotent SHA-256 için)
     deduped_anns.sort(key=lambda a: str(a.get("id", "")))
@@ -862,32 +927,76 @@ def reconcile_snapshot_data(
     reconciled = dict(snap_data)
     reconciled["snapshotVersion"] = max(int(snap_data.get("snapshotVersion", 1)) + 1, 4)
     reconciled["generatedAtIso"] = now_iso
-    reconciled["reconciliationStage"] = "5.4.1-final"
+    reconciled["reconciliationStage"] = "5.4.3"
+    reconciled["classificationRulesVersion"] = CLASSIFICATION_RULES_VERSION
     reconciled["announcements"] = deduped_anns
     reconciled["positions"] = deduped_pos
     reconciled["campaignIdAliases"] = dict(sorted(combined_aliases.items()))
     reconciled["reconciliationAudit"] = {
         "removedInvalidIds": sorted(removed_ann_ids),
         "mergedDuplicateCampaigns": merge_events,
+        "followUpLinkStats": follow_up_link_stats,
         "positionAudit": position_audit,
     }
 
     state_counts: dict[str, int] = {}
     emp_counts: dict[str, int] = {}
     event_counts: dict[str, int] = {}
+    category_counts: dict[str, int] = {}
+    triage_counts: dict[str, int] = {}
     unresolved_items: list[dict[str, Any]] = []
     unresolved_bucket_counts: dict[str, int] = {}
     active_opportunity_evidence: list[dict[str, Any]] = []
+    active_gate_failures: list[dict[str, Any]] = []
+    review_queue: dict[str, list[dict[str, Any]]] = {
+        "potentialGenuineRecruitment": [],
+        "unlinkedFollowUp": [],
+    }
+    quarantine_buckets: dict[str, list[dict[str, Any]]] = {
+        "generalInfoPages": [],
+        "confirmedIrrelevant": [],
+    }
+
+    for r_inv in removed_invalid:
+        if r_inv.get("reason") == "GENERAL_INFORMATION" or r_inv.get("triageDisposition") == "QUARANTINE_GENERAL_INFO":
+            quarantine_buckets["generalInfoPages"].append(r_inv)
+        else:
+            quarantine_buckets["confirmedIrrelevant"].append(r_inv)
 
     for a in deduped_anns:
         cs = str(a.get("campaignState", "REVIEW_REQUIRED"))
         et = str(a.get("employmentType", "UNKNOWN"))
         ev = str(a.get("announcementEvent", "UNKNOWN"))
+        uc = str(a.get("universalCategory", "UNRESOLVED_ANNOUNCEMENT"))
+        td = str(a.get("triageDisposition", "REVIEW_POTENTIAL_RECRUITMENT"))
         state_counts[cs] = state_counts.get(cs, 0) + 1
         emp_counts[et] = emp_counts.get(et, 0) + 1
         event_counts[ev] = event_counts.get(ev, 0) + 1
+        category_counts[uc] = category_counts.get(uc, 0) + 1
+        triage_counts[td] = triage_counts.get(td, 0) + 1
+        url_val = str(a.get("officialAnnouncementUrl") or a.get("officialUrl") or "")
+
+        if td == "REVIEW_POTENTIAL_RECRUITMENT":
+            review_queue["potentialGenuineRecruitment"].append({
+                "id": a.get("id"),
+                "institution": a.get("officialInstitution"),
+                "title": a.get("title"),
+                "universalCategory": uc,
+                "reason": a.get("quarantineReason"),
+                "officialUrl": url_val,
+            })
+        elif td == "REVIEW_UNLINKED_FOLLOW_UP":
+            review_queue["unlinkedFollowUp"].append({
+                "id": a.get("id"),
+                "institution": a.get("officialInstitution"),
+                "title": a.get("title"),
+                "announcementEvent": ev,
+                "universalCategory": uc,
+                "reason": a.get("quarantineReason"),
+                "officialUrl": url_val,
+            })
+
         if cs == "REVIEW_REQUIRED":
-            url_val = str(a.get("officialAnnouncementUrl") or a.get("officialUrl") or "")
             bucket, reason = classify_unresolved_bucket(str(a.get("title") or ""), url_val, ev, et)
             unresolved_bucket_counts[bucket] = unresolved_bucket_counts.get(bucket, 0) + 1
             unresolved_items.append({
@@ -895,6 +1004,8 @@ def reconcile_snapshot_data(
                 "institution": a.get("officialInstitution"),
                 "title": a.get("title"),
                 "announcementEvent": ev,
+                "universalCategory": uc,
+                "triageDisposition": td,
                 "employmentType": et,
                 "categoryBucket": bucket,
                 "reason": reason,
@@ -905,6 +1016,12 @@ def reconcile_snapshot_data(
             and cs == "APPLICATION_OPEN"
             and str(a.get("verificationStatus") or "").upper() != "REVIEW_REQUIRED"
         ):
+            gate_res = evaluate_active_opportunity_gate(a, now_iso=now_iso)
+            if not gate_res["passed"]:
+                active_gate_failures.append({
+                    "id": a.get("id"),
+                    "failedChecks": gate_res["failedChecks"],
+                })
             active_opportunity_evidence.append({
                 "id": a.get("id"),
                 "institution": a.get("officialInstitution"),
@@ -912,9 +1029,11 @@ def reconcile_snapshot_data(
                 "applicationStart": a.get("applicationStartDateIso") or a.get("applicationStart"),
                 "applicationEnd": a.get("applicationDeadlineIso") or a.get("applicationEnd"),
                 "deadlineTimeVerified": bool(a.get("deadlineTimeVerified")),
+                "applicationInstructions": a.get("applicationInstructions") or a.get("applicationChannel"),
                 "totalQuota": a.get("totalQuota"),
                 "verificationStatus": a.get("verificationStatus"),
                 "lastVerifiedIso": a.get("lastVerifiedIso"),
+                "qualityGatePassed": gate_res["passed"],
                 "officialEvidence": a.get("officialEvidence"),
             })
 
@@ -928,7 +1047,8 @@ def reconcile_snapshot_data(
                 campaign_quotas[cid] = q
 
     report = {
-        "stage": "5.4.1-final",
+        "stage": "5.4.3",
+        "classificationRulesVersion": CLASSIFICATION_RULES_VERSION,
         "reconciledAtIso": now_iso,
         "inputAnnouncementCount": len(orig_anns),
         "inputPositionCount": len(orig_pos),
@@ -940,10 +1060,12 @@ def reconcile_snapshot_data(
         "replacedByLiveVerified": sorted(set(replaced_by_verified)),
         "mergedDuplicateCampaignsCount": len(merge_events),
         "mergedDuplicateCampaigns": merge_events,
+        "followUpLinkStats": follow_up_link_stats,
         "campaignIdAliases": dict(sorted(combined_aliases.items())),
         "positionAudit": position_audit,
         "kpss20262DateEvidence": KPSS_2026_2_DATE_EVIDENCE,
         "activeOpportunityCount": len(active_opportunity_evidence),
+        "activeOpportunityGateFailures": active_gate_failures,
         "activeOpportunityEvidence": active_opportunity_evidence,
         "upcomingCount": sum(
             1 for a in deduped_anns
@@ -959,6 +1081,10 @@ def reconcile_snapshot_data(
         "reviewRequiredCount": state_counts.get("REVIEW_REQUIRED", 0),
         "reviewRequiredBucketBreakdown": dict(sorted(unresolved_bucket_counts.items())),
         "reviewRequiredAudit": unresolved_items,
+        "reviewQueue": review_queue,
+        "quarantineBuckets": quarantine_buckets,
+        "universalCategoryBreakdown": dict(sorted(category_counts.items())),
+        "triageDispositionBreakdown": dict(sorted(triage_counts.items())),
         "campaignStateBreakdown": dict(sorted(state_counts.items())),
         "employmentTypeBreakdown": dict(sorted(emp_counts.items())),
         "announcementEventBreakdown": dict(sorted(event_counts.items())),
@@ -970,8 +1096,9 @@ def reconcile_snapshot_data(
             "adalet_2026_22_bilisim": 22,
         },
         "totalUniqueCampaignQuota": sum(campaign_quotas.values()),
+        "actualRun3V6ArtifactTested": False,
         "run2V5ArtifactTested": False,
-        "run2V5ArtifactNote": "GitHub workflow run #2 artifact (liyakat_snapshot_v5.json.gz) is not present in this workspace; reconciliation executed against local baseline liyakat_snapshot_v3.json.gz plus archived KPSS-2026/2 official guide PDF and live-verified official .gov.tr sources.",
+        "run3V6ArtifactNote": "GitHub Actions Run #3 V6 artifact is not present in this workspace; reconciliation executed against local baseline liyakat_snapshot_v3.json.gz plus archived KPSS-2026/2 official guide PDF and live-verified official .gov.tr sources.",
     }
     return reconciled, report
 

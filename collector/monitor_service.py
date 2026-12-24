@@ -55,7 +55,11 @@ from collector.dedup_and_validation import (
 )
 from collector.live_adapters import _SafeOfficialRedirectHandler, run_source_adapter
 from collector.models import ISTANBUL_TZ, now_istanbul_iso
-from collector.universal_classifier import classify_record as _classify_universal
+from collector.universal_classifier import (
+    CLASSIFICATION_RULES_VERSION,
+    EXCLUDED_NON_RECRUITMENT_EVENTS,
+    classify_record as _classify_universal,
+)
 from publish_snapshot import canonical_content_sha256
 
 SCHEDULE_PATH = ROOT / "monitoring_schedule.json"
@@ -562,10 +566,22 @@ def _normalize_announcement_for_snapshot(raw: dict[str, Any]) -> dict[str, Any]:
         title=title,
         institution=raw.get("official_institution") or raw.get("officialInstitution") or "",
         source_id=canon_sid,
-        body_snippet=str(raw.get("summary") or "")[:600],
+        body_snippet=str(raw.get("summary") or "")[:1200],
         app_start=raw.get("application_start_date_iso") if "application_start_date_iso" in raw else raw.get("applicationStartDateIso"),
         app_end=raw.get("application_deadline_iso") if "application_deadline_iso" in raw else raw.get("applicationDeadlineIso"),
         explicit_campaign_state="CANCELLED" if bool(raw.get("is_cancelled", raw.get("isCancelled", False))) else raw.get("campaignState"),
+        url=str(url or ""),
+        official_documents=[
+            str(u) for u in (
+                raw.get("original_document_url") or raw.get("originalDocumentUrl"),
+                raw.get("guidePdfUrl"),
+                raw.get("quotaPdfUrl"),
+            ) if u
+        ],
+        application_instructions=str(raw.get("applicationInstructions") or raw.get("applicationChannel") or ""),
+        eligibility_requirements=str(raw.get("eligibilityRequirements") or ""),
+        quota=int(raw["totalQuota"]) if raw.get("totalQuota") is not None else None,
+        parent_announcement_id=raw.get("parentAnnouncementId") or raw.get("linked_recruitment_id") or raw.get("linkedRecruitmentId"),
     )
     linked_id = raw.get("linked_recruitment_id") or raw.get("linkedRecruitmentId")
     out = {
@@ -577,11 +593,16 @@ def _normalize_announcement_for_snapshot(raw: dict[str, Any]) -> dict[str, Any]:
         "title": title,
         "category": raw.get("category") or "AKADEMIK_DIGER",
         "listingKind": raw.get("listing_kind") or raw.get("listingKind") or cls["legacy_listing_kind"],
-        "announcementType": ann_type,
+        "announcementType": u_cls["announcementType"] if u_cls["isExcludedNonRecruitment"] else ann_type,
         "employmentType": raw.get("employmentType") or u_cls["employmentType"],
         "recruitmentMethod": raw.get("recruitmentMethod") or u_cls["recruitmentMethod"],
-        "announcementEvent": raw.get("announcementEvent") or u_cls["announcementEvent"],
-        "campaignState": raw.get("campaignState") or u_cls["campaignState"],
+        "announcementEvent": u_cls["announcementEvent"] if u_cls["isExcludedNonRecruitment"] else (raw.get("announcementEvent") or u_cls["announcementEvent"]),
+        "universalCategory": raw.get("universalCategory") or u_cls["universalCategory"],
+        "triageDisposition": raw.get("triageDisposition") or u_cls["triageDisposition"],
+        "quarantineReason": raw.get("quarantineReason") if "quarantineReason" in raw else u_cls["quarantineReason"],
+        "classificationEvidence": raw.get("classificationEvidence") or u_cls["classificationEvidence"],
+        "classificationRulesVersion": CLASSIFICATION_RULES_VERSION,
+        "campaignState": u_cls["campaignState"] if u_cls["isExcludedNonRecruitment"] else (raw.get("campaignState") or u_cls["campaignState"]),
         "campaignId": raw.get("campaignId") or linked_id or raw["id"],
         "parentAnnouncementId": raw.get("parentAnnouncementId") if "parentAnnouncementId" in raw else linked_id,
         "notifyPolicy": raw.get("notify_policy") or raw.get("notifyPolicy") or ("OPPORTUNITY" if u_cls["canNotifyNewOpportunity"] else cls["notify_policy"]),
@@ -592,6 +613,7 @@ def _normalize_announcement_for_snapshot(raw: dict[str, Any]) -> dict[str, Any]:
         "applicationStartDateIso": raw.get("application_start_date_iso") if "application_start_date_iso" in raw else raw.get("applicationStartDateIso"),
         "applicationDeadlineIso": raw.get("application_deadline_iso") if "application_deadline_iso" in raw else raw.get("applicationDeadlineIso"),
         "deadlineTimeVerified": bool(raw.get("deadline_time_verified", raw.get("deadlineTimeVerified", False))),
+        "applicationInstructions": raw.get("applicationInstructions"),
         "selectionDateIso": raw.get("selection_date_iso") if "selection_date_iso" in raw else raw.get("selectionDateIso"),
         "resultDateIso": raw.get("result_date_iso") if "result_date_iso" in raw else raw.get("resultDateIso"),
         "lifecycleState": "CANCELLED" if bool(raw.get("is_cancelled", raw.get("isCancelled", False))) else lifecycle,
@@ -860,8 +882,16 @@ def run_collection_cycle(
                 if norm_ann["isTestData"]:
                     quarantined_records.append({"source_id": sid, "reason": "TEST_DATA_REJECTED", "id": norm_ann["id"]})
                     continue
-                if norm_ann["announcementType"] in ("UNRELATED_NEWS", "GENERAL_INFORMATION"):
-                    quarantined_records.append({"source_id": sid, "reason": f"EXCLUDED_{norm_ann['announcementType']}", "id": norm_ann["id"]})
+                if norm_ann["announcementEvent"] in EXCLUDED_NON_RECRUITMENT_EVENTS or norm_ann["announcementType"] in ("UNRELATED_NEWS", "GENERAL_INFORMATION"):
+                    excl_reason = norm_ann["announcementEvent"] if norm_ann["announcementEvent"] in EXCLUDED_NON_RECRUITMENT_EVENTS else norm_ann["announcementType"]
+                    quarantined_records.append({
+                        "source_id": sid,
+                        "reason": f"EXCLUDED_{excl_reason}",
+                        "triageDisposition": norm_ann.get("triageDisposition"),
+                        "quarantineReason": norm_ann.get("quarantineReason"),
+                        "id": norm_ann["id"],
+                    })
+                    tombstones.add(norm_ann["id"])
                     continue
                 if not (norm_ann.get("officialAnnouncementUrl") or "").startswith("https://"):
                     quarantined_records.append({"source_id": sid, "reason": "NON_HTTPS_URL", "id": norm_ann["id"]})
@@ -1004,16 +1034,25 @@ def run_collection_cycle(
             reconciled_aliases = dict(rec_report.get("campaignIdAliases") or {})
             reconciliation_summary = {
                 "applied": True,
+                "stage": rec_report.get("stage", "5.4.3"),
+                "classificationRulesVersion": rec_report.get("classificationRulesVersion", CLASSIFICATION_RULES_VERSION),
                 "includeVerifiedCampaigns": use_verified,
                 "removedInvalidCount": rec_report.get("removedInvalidCount", 0),
                 "mergedDuplicateCampaignsCount": rec_report.get("mergedDuplicateCampaignsCount", 0),
                 "reviewRequiredCount": rec_report.get("reviewRequiredCount", 0),
+                "activeOpportunityGateFailuresCount": len(rec_report.get("activeOpportunityGateFailures", [])),
+                "triageDispositionBreakdown": rec_report.get("triageDispositionBreakdown", {}),
                 "positionAudit": rec_report.get("positionAudit", {}),
             }
 
         valid, quarantine_reasons = validate_snapshot_for_publication(candidate_snapshot, previous_snapshot)
         if not valid:
-            # Karantina: önceki doğrulanmış snapshot ve sürüm ASLA ezilmez
+            # Karantina: önceki doğrulanmış snapshot ve sürüm ASLA ezilmez; ancak dışlanan gürültü ID'leri tombstone olarak saklanır
+            quar_ids = {str(q["id"]) for q in quarantined_records if q.get("id")} | reconciled_removed_ids
+            if quar_ids:
+                state["excluded_invalid_ids"] = sorted(tombstones | quar_ids)
+            if quarantined_records:
+                state["last_quarantined_records"] = quarantined_records[-100:]
             state["last_run_utc"] = now_utc_iso
             state["last_run_mode"] = "collect"
             state["last_quarantine_reasons"] = quarantine_reasons
@@ -1059,8 +1098,11 @@ def run_collection_cycle(
             state["last_good_snapshot_version"] = prev_version
             state["last_content_sha256"] = prev_content_sha
 
-        if reconciled_removed_ids:
-            state["excluded_invalid_ids"] = sorted(tombstones | reconciled_removed_ids)
+        all_quarantined_ids = {str(q["id"]) for q in quarantined_records if q.get("id")} | reconciled_removed_ids
+        if all_quarantined_ids:
+            state["excluded_invalid_ids"] = sorted(tombstones | all_quarantined_ids)
+        if quarantined_records:
+            state["last_quarantined_records"] = quarantined_records[-100:]
         if reconciled_aliases:
             existing_aliases = dict(state.get("campaign_id_aliases") or {})
             existing_aliases.update(reconciled_aliases)

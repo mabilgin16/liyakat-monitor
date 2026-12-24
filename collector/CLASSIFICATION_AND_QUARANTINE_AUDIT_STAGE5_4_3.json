@@ -1,0 +1,141 @@
+{
+  "stage": "5.4.3",
+  "classificationRulesVersion": "5.4.3-v1",
+  "actualRun3V6ArtifactTested": false,
+  "baselineSource": "collector/data/liyakat_snapshot_v3.json.gz + archived KPSS-2026/2 official PDF + verified campaigns",
+  "inputAnnouncements": 13,
+  "outputAnnouncements": 19,
+  "inputPositions": 1822,
+  "outputPositions": 1838,
+  "osymKpss20262PositionsPreserved": 1822,
+  "activeOpportunityCount": 4,
+  "activeOpportunityGateFailures": [],
+  "universalCategoryBreakdown": {
+    "APPLICATION_DEADLINE_EXTENSION": 1,
+    "CLOSED_APPLICATION": 3,
+    "INTERVIEW_ANNOUNCEMENT": 2,
+    "LOTTERY_ANNOUNCEMENT": 1,
+    "NEW_PUBLIC_RECRUITMENT": 5,
+    "OPEN_APPLICATION": 4,
+    "RECRUITMENT_RESULT": 3
+  },
+  "triageDispositionBreakdown": {
+    "LINKED_FOLLOW_UP": 6,
+    "REVIEW_POTENTIAL_RECRUITMENT": 5,
+    "REVIEW_UNLINKED_FOLLOW_UP": 2,
+    "VERIFIED_ACTIVE_OPPORTUNITY": 4,
+    "VERIFIED_CLOSED_ARCHIVE": 2
+  },
+  "followUpLinkStats": {
+    "alreadyLinked": 5,
+    "linkedDeterministically": 1,
+    "unlinkedFollowUp": 2
+  },
+  "reviewQueueCounts": {
+    "potentialGenuineRecruitment": 5,
+    "unlinkedFollowUp": 2
+  },
+  "quarantineBucketCounts": {
+    "generalInfoPages": 0,
+    "confirmedIrrelevant": 2
+  },
+  "reviewQueue": {
+    "potentialGenuineRecruitment": [
+      {
+        "id": "diyanet_7d03820dfca7c3289e7bacae",
+        "institution": "Diyanet İşleri Başkanlığı",
+        "title": "2026 Yılı Din İşleri Yüksek Kurulu Uzman Yardımcılığı Yarışma Sınavı Duyurusu",
+        "universalCategory": "NEW_PUBLIC_RECRUITMENT",
+        "reason": "Olası gerçek dış alım duyurusu ancak resmi başvuru tarihleri, talimatlar veya kanıt doğrulaması eksik.",
+        "officialUrl": "https://insankaynaklari.diyanet.gov.tr/Detay/1210"
+      },
+      {
+        "id": "diyanet_8aec0985118f53ae1295a29e",
+        "institution": "Diyanet İşleri Başkanlığı",
+        "title": "2026 Yılı Muhasebeci Alım Sınavı Duyurusu",
+        "universalCategory": "NEW_PUBLIC_RECRUITMENT",
+        "reason": "Olası gerçek dış alım duyurusu ancak resmi başvuru tarihleri, talimatlar veya kanıt doğrulaması eksik.",
+        "officialUrl": "https://insankaynaklari.diyanet.gov.tr/Detay/1211"
+      },
+      {
+        "id": "diyanet_9e9132d2b278aa1fce4399d2",
+        "institution": "Diyanet İşleri Başkanlığı",
+        "title": "2026 Yılı Diyanet İşleri Uzman Yardımcılığı Yarışma Sınavı Duyurusu",
+        "universalCategory": "NEW_PUBLIC_RECRUITMENT",
+        "reason": "Olası gerçek dış alım duyurusu ancak resmi başvuru tarihleri, talimatlar veya kanıt doğrulaması eksik.",
+        "officialUrl": "https://insankaynaklari.diyanet.gov.tr/Detay/1209"
+      },
+      {
+        "id": "iskur_843e99037970ed4499e26df5",
+        "institution": "İŞKUR",
+        "title": "Türkiye İş Kurumu Genel Müdürlüğü Sözleşmeli Bilişim Personeli Alımı İlanı",
+        "universalCategory": "NEW_PUBLIC_RECRUITMENT",
+        "reason": "Olası gerçek dış alım duyurusu ancak resmi başvuru tarihleri, talimatlar veya kanıt doğrulaması eksik.",
+        "officialUrl": "https://www.iskur.gov.tr/duyurular/turkiye-is-kurumu-genel-mudurlugu-sozlesmeli-bilisim-personeli-alimi-ilani-1/"
+      },
+      {
+        "id": "yok_29cc5cee9a247bbd3b8a94e7",
+        "institution": "Yükseköğretim Kurulu (YÖK)",
+        "title": "Türk Akademisi Münhal Kadro Duyurusu",
+        "universalCategory": "NEW_PUBLIC_RECRUITMENT",
+        "reason": "Olası gerçek dış alım duyurusu ancak resmi başvuru tarihleri, talimatlar veya kanıt doğrulaması eksik.",
+        "officialUrl": "https://www.yok.gov.tr/tr/announcements/turk-akademisi-munhal-kadro-duyurusu-EHC3Z"
+      }
+    ],
+    "unlinkedFollowUp": [
+      {
+        "id": "yok_0229ffd34f584df93e0ca771",
+        "institution": "Yükseköğretim Kurulu (YÖK)",
+        "title": "10.12.2026-11.12.2026 tarihlerinde yapılan Sözleşmeli Bilişim Personeli pozisyonu sözlü sınav sonuçl...",
+        "announcementEvent": "EXAMINATION_RESULT",
+        "universalCategory": "RECRUITMENT_RESULT",
+        "reason": "Sınav/başvuru değerlendirme sonucu; yeni kontenjan oluşturmaz.",
+        "officialUrl": "https://www.yok.gov.tr/tr/announcements/10122026-11122026-tarihlerinde-yapilan-sozlesmeli-bilisim-personeli-pozisyonu-sozlu-sinav-sonuclari-4wKU7"
+      },
+      {
+        "id": "yok_253c51053d7c32111de3ab60",
+        "institution": "Yükseköğretim Kurulu (YÖK)",
+        "title": "2 Kasım 2026 tarihli Sözleşmeli Bilişim Personeli İlanı Sözlü Sınav Tarihleri",
+        "announcementEvent": "EXAMINATION_ANNOUNCEMENT",
+        "universalCategory": "INTERVIEW_ANNOUNCEMENT",
+        "reason": "Sınav/sözlü sınav/mülakat çağrısı veya takvimi; yeni alım kampanyası değildir, başvuru tarihleri ayrıca doğrulanmadı.",
+        "officialUrl": "https://www.yok.gov.tr/tr/announcements/02-kasim-2026-tarihli-sozlesmeli-bilisim-personeli-ilani-sozlu-sinav-tarihleri-V3gFS"
+      }
+    ]
+  },
+  "quarantineBuckets": {
+    "generalInfoPages": [],
+    "confirmedIrrelevant": [
+      {
+        "id": "saglik_431a5e79fc47fb2b00f46938",
+        "title": "Sözleşmeli Personel Kuraları",
+        "institution": "Sağlık Bakanlığı (YHGM)",
+        "reason": "TOMBSTONED_STALE_RECORD"
+      },
+      {
+        "id": "saglik_a874396d9328d15ee0a316bd",
+        "title": "2026 Yılı 2.Dönem Ataması Kurayla Yapılanlara İlişkin Unvan Değişikliği Kurası (Uzman Tabip, Uzman (TUTG), Uzman Diş Tabibi, Tabip, Diş Tabibi ve Eczacı Olarak Atanacaklar İçin)",
+        "institution": "Sağlık Bakanlığı (YHGM)",
+        "reason": "TOMBSTONED_STALE_RECORD"
+      }
+    ]
+  },
+  "sourceCoverageSummary": {
+    "totalConfigured": 31,
+    "accessible": 19,
+    "restricted": 6,
+    "temporarilyUnavailable": 6,
+    "announcementDiscoveryWorking": 11,
+    "fullRecruitmentExtractionVerified": 1,
+    "verifiedPositionExtraction": 1,
+    "referenceOrConsolidated": 4,
+    "spaShellOrNoActiveListings": 4
+  },
+  "ownerReportedRun3SourceSummary": {
+    "totalMonitoredSources": 31,
+    "accessible": 20,
+    "restricted": 5,
+    "unavailable": 6,
+    "note": "Owner-reported from GitHub Actions Run #3; schedule-level historical audit counts are reported separately below in scheduleBaselineCounts."
+  }
+}
