@@ -212,11 +212,11 @@ jobs:
           DATA_CHANGED: ${{ needs.collect-and-validate.outputs.data_changed }}
         run: |
           TAG="snapshot-v${SNAP_VER}"
-          SNAP_FILE="dist_upload/liyakat_snapshot_v${SNAP_VER}.json.gz"
-          MANIFEST_FILE="dist_upload/manifest.json"
-          SHA_FILE="dist_upload/manifest.json.sha256"
-          HEALTH_FILE="dist_upload/health.json"
-          STATE_FILE="dist_upload/monitor_state.json"
+          SNAP_FILE="dist_upload/dist/liyakat_snapshot_v${SNAP_VER}.json.gz"
+          MANIFEST_FILE="dist_upload/dist/manifest.json"
+          SHA_FILE="dist_upload/dist/manifest.json.sha256"
+          HEALTH_FILE="dist_upload/dist/health.json"
+          STATE_FILE="dist_upload/dist/monitor_state.json"
 
           if [ ! -f "$SNAP_FILE" ] || [ ! -f "$MANIFEST_FILE" ]; then
             echo "Required release assets missing!" >&2
@@ -226,10 +226,10 @@ jobs:
           # Degistirilemez (immutable) surum release'i yoksa olustur
           if ! gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
             ASSETS=("$SNAP_FILE" "$MANIFEST_FILE" "$SHA_FILE" "$HEALTH_FILE" "$STATE_FILE")
-            if [ -f "dist_upload/liyakat_historical_v5.json.gzbin" ]; then
-              ASSETS+=("dist_upload/liyakat_historical_v5.json.gzbin")
-            elif [ -f "dist_upload/liyakat_historical_v4.json.gzbin" ]; then
-              ASSETS+=("dist_upload/liyakat_historical_v4.json.gzbin")
+            if [ -f "dist_upload/dist/liyakat_historical_v5.json.gzbin" ]; then
+              ASSETS+=("dist_upload/dist/liyakat_historical_v5.json.gzbin")
+            elif [ -f "dist_upload/dist/liyakat_historical_v4.json.gzbin" ]; then
+              ASSETS+=("dist_upload/dist/liyakat_historical_v4.json.gzbin")
             fi
             gh release create "$TAG" "${ASSETS[@]}" \
               --repo "$REPO" \
