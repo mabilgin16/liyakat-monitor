@@ -17,8 +17,8 @@ name: Liyakat Official Recruitment Monitor
 
 on:
   # Sahip onayindan sonra asagidaki schedule blogunu acarak zamanlanmis calismayi etkinlestirin:
-  # schedule:
-  #   - cron: '*/30 * * * *'
+  schedule:
+    - cron: '*/30 * * * *'
   workflow_dispatch:
     inputs:
       mode:
@@ -138,7 +138,7 @@ jobs:
           LIYAKAT_MANIFEST_PUBLIC_KEY_PEM: ${{ secrets.LIYAKAT_MANIFEST_PUBLIC_KEY_PEM }}
         run: |
           REQ_FLAG=""
-          if [ -n "$LIYAKAT_MANIFEST_PUBLIC_KEY_PEM" ]; then
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.mode }}" = "publish_approved" ] || [ -n "$LIYAKAT_MANIFEST_PUBLIC_KEY_PEM" ]; then
             REQ_FLAG="--require-signature"
           fi
           python3 collector/manifest_verify.py \
