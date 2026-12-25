@@ -442,12 +442,16 @@ class Stage53SecurityHistoricalAndWorkflowTests(unittest.TestCase):
                 self.assertFalse(ok)
                 self.assertTrue(any("Historical archive SHA-256 mismatch" in e for e in errs))
 
-    def test_workflow_uses_node24_sha_pinned_actions_and_keeps_schedule_disabled(self) -> None:
+    def test_workflow_uses_node24_sha_pinned_actions_and_approved_schedule(self) -> None:
         wf_path = ROOT.parent / ".github" / "workflows" / "liyakat-monitor.yml"
         if not wf_path.exists():
             self.skipTest("Workflow file not present")
         wf = wf_path.read_text(encoding="utf-8")
-        self.assertIn("# schedule:", wf)
+        self.assertIn("\n  schedule:\n", wf)
+        self.assertIn("cron: '*/30 * * * *'", wf)
+        self.assertIn("vars.LIYAKAT_AUTO_PUBLISH_ENABLED == 'true'", wf)
+        self.assertIn("--require-signature", wf)
+        self.assertIn("--require-signing-key", wf)
         self.assertIn("validate_only", wf)
         self.assertIn("publish_release", wf)
         self.assertIn("force_refresh", wf)

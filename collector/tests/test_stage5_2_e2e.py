@@ -364,13 +364,16 @@ class Stage52EndToEndTests(unittest.TestCase):
             self.assertEqual(manifest["snapshotVersion"], manifest2["snapshotVersion"])
             self.assertEqual(manifest["generatedAtIso"], manifest2["generatedAtIso"])
 
-    def test_workflow_disables_unapproved_schedule_and_uses_minimal_permissions(self) -> None:
+    def test_workflow_requires_approval_and_uses_minimal_permissions(self) -> None:
         wf_path = ROOT.parent / ".github" / "workflows" / "liyakat-monitor.yml"
         if not wf_path.exists():
             self.skipTest("Workflow file not present in this layout")
         wf = wf_path.read_text(encoding="utf-8")
-        # Zamanlanmış cron varsayılan olarak yorum satırında olmalı
-        self.assertIn("# schedule:", wf)
+        self.assertIn("\n  schedule:\n", wf)
+        self.assertIn("cron: '*/30 * * * *'", wf)
+        self.assertIn("vars.LIYAKAT_AUTO_PUBLISH_ENABLED == 'true'", wf)
+        self.assertIn("--require-signature", wf)
+        self.assertIn("--require-signing-key", wf)
         self.assertIn("LIYAKAT_AUTO_PUBLISH_ENABLED", wf)
         self.assertIn("contents: write", wf)
         self.assertIn("--mode collect", wf)

@@ -85,11 +85,15 @@ class DeploymentPackageTests(unittest.TestCase):
             )
             self.assertFalse(ok_bad)
 
-    def test_workflow_uses_least_privilege_and_disabled_schedule(self) -> None:
+    def test_workflow_uses_least_privilege_and_approved_schedule(self) -> None:
         wf = (REPO_ROOT / ".github/workflows/liyakat-monitor.yml").read_text(encoding="utf-8")
         self.assertIn("contents: read", wf)
         self.assertIn("contents: write", wf)
-        self.assertIn("# schedule:", wf)
+        self.assertIn("\n  schedule:\n", wf)
+        self.assertIn("cron: '*/30 * * * *'", wf)
+        self.assertIn("vars.LIYAKAT_AUTO_PUBLISH_ENABLED == 'true'", wf)
+        self.assertIn("--require-signature", wf)
+        self.assertIn("--require-signing-key", wf)
         self.assertIn("LIYAKAT_AUTO_PUBLISH_ENABLED", wf)
         self.assertIn("--mode collect", wf)
         self.assertNotIn("monitor_dry_run_ok", wf)
