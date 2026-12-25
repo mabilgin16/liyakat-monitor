@@ -34,11 +34,17 @@ ROOT = Path(__file__).resolve().parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from collector.dedup_and_validation import _tr_norm_text, canonical_source_id
+from collector.dedup_and_validation import (
+    _EXAM_IDENTITY_EVENTS,
+    _tr_norm_text,
+    canonical_source_id,
+    extract_event_identity,
+)
 from collector.universal_classifier import (
     CLASSIFICATION_RULES_VERSION,
     EXCLUDED_NON_RECRUITMENT_EVENTS,
     FOLLOW_UP_EVENTS,
+    _DHY_BASE_RE,
     classify_record,
     evaluate_active_opportunity_gate,
     tr_lower,
@@ -149,27 +155,113 @@ def _run_stage543_checks(
         "Every follow-up announcement references a verified parent campaign or is explicitly placed in REVIEW_UNLINKED_FOLLOW_UP",
     )
 
-    # 4. No duplicate examination / interview / lottery announcements
-    seen_exam: dict[str, str] = {}
-    dup_exams: list[dict[str, Any]] = []
-    for a in anns:
-        ev = str(a.get("announcementEvent") or "")
-        if ev in ("EXAMINATION_ANNOUNCEMENT", "INTERVIEW_ANNOUNCEMENT"):
-            inst_raw = str(a.get("institutionId") or canonical_source_id(a.get("sourceId") or "")).lower()
-            inst_norm = "iskur" if inst_raw.startswith("iskur") else inst_raw
-            title_norm = re.sub(r"\s+", " ", _tr_norm_text(a.get("title"))).strip()
-            date_tok = str(a.get("applicationStart") or a.get("applicationStartDateIso") or a.get("publicationDate") or a.get("publicationDateIso") or "")[:10]
-            sig = f"{inst_norm}:{ev}:{title_norm}:{date_tok}"
-            if sig in seen_exam:
-                dup_exams.append({"keptId": seen_exam[sig], "duplicateId": a.get("id"), "title": a.get("title")})
+    # 4. Event-identity-aware examination / interview / lottery deduplication check
+    #    - FAIL if any verified duplicate remains unmerged (same canonical non-root URL, same doc ref,
+    #      or same norm_inst+event_type+title_norm+parent_campaign_id+exam_date).
+    #    - PASS (distinctEventsPreserved) if distinguishing official evidence differs (exam_date,
+    #      parent_campaign_id, doc_ref, or publication_date when exam_date is not equal).
+    #    - For ambiguous same-title different-URL records lacking distinguishing evidence:
+    #      FAIL if silently unflagged; if explicitly marked IDENTITY_CONFLICT_REVIEW_REQUIRED
+    #      AND queued in reviewQueue["identityConflicts"], report honestly as QUEUED_FOR_REVIEW_NOT_MERGED.
+    rq = rep_first.get("reviewQueue") or {}
+    queued_conflict_ids = {str(item.get("id")) for item in (rq.get("identityConflicts") or []) if item.get("id")}
+    exam_records = [
+        (a, extract_event_identity(a))
+        for a in anns
+        if str(a.get("announcementEvent") or "") in _EXAM_IDENTITY_EVENTS
+    ]
+    verified_dups: list[dict[str, Any]] = []
+    unflagged_conflicts: list[dict[str, Any]] = []
+    distinct_events_preserved: list[dict[str, Any]] = []
+    identity_conflicts_queued: list[dict[str, Any]] = []
+
+    for i in range(len(exam_records)):
+        ann_i, id_i = exam_records[i]
+        for j in range(i + 1, len(exam_records)):
+            ann_j, id_j = exam_records[j]
+            if id_i["norm_inst"] != id_j["norm_inst"] or id_i["event_type"] != id_j["event_type"]:
+                continue
+            same_url = bool(id_i["norm_url"] and id_j["norm_url"] and id_i["norm_url"] == id_j["norm_url"])
+            same_doc = bool(id_i["doc_ref"] and id_j["doc_ref"] and id_i["doc_ref"] == id_j["doc_ref"])
+            same_title = bool(id_i["title_norm"] and id_j["title_norm"] and id_i["title_norm"] == id_j["title_norm"])
+            diff_doc = bool(id_i["doc_ref"] and id_j["doc_ref"] and id_i["doc_ref"] != id_j["doc_ref"])
+            same_parent = bool(
+                id_i["parent_campaign_id"]
+                and id_j["parent_campaign_id"]
+                and id_i["parent_campaign_id"] == id_j["parent_campaign_id"]
+            )
+            same_exam_date = bool(id_i["exam_date"] and id_j["exam_date"] and id_i["exam_date"] == id_j["exam_date"])
+
+            if (same_url and not diff_doc) or same_doc or (same_title and same_parent and same_exam_date and not diff_doc):
+                reason = "SAME_CANONICAL_URL" if (same_url and not diff_doc) else ("SAME_DOC_REF" if same_doc else "SAME_VERIFIED_EVENT")
+                verified_dups.append({
+                    "keptId": id_i["id"],
+                    "duplicateId": id_j["id"],
+                    "reason": reason,
+                    "title": ann_i.get("title"),
+                })
+                continue
+
+            if not same_title:
+                continue
+
+            diff_reasons: list[str] = []
+            if id_i["exam_date"] and id_j["exam_date"] and id_i["exam_date"] != id_j["exam_date"]:
+                diff_reasons.append("DIFFERENT_EXAM_DATE")
+            if id_i["parent_campaign_id"] and id_j["parent_campaign_id"] and id_i["parent_campaign_id"] != id_j["parent_campaign_id"]:
+                diff_reasons.append("DIFFERENT_PARENT_CAMPAIGN")
+            if diff_doc:
+                diff_reasons.append("DIFFERENT_DOC_REF")
+            if (
+                id_i["publication_date"]
+                and id_j["publication_date"]
+                and id_i["publication_date"] != id_j["publication_date"]
+                and not same_exam_date
+            ):
+                diff_reasons.append("DIFFERENT_PUBLICATION_DATE")
+
+            if diff_reasons:
+                distinct_events_preserved.append({
+                    "firstId": id_i["id"],
+                    "secondId": id_j["id"],
+                    "distinguishedBy": diff_reasons,
+                    "title": ann_i.get("title"),
+                })
             else:
-                seen_exam[sig] = str(a.get("id"))
+                both_flagged = (
+                    ann_i.get("eventIdentityStatus") == "IDENTITY_CONFLICT_REVIEW_REQUIRED"
+                    and ann_j.get("eventIdentityStatus") == "IDENTITY_CONFLICT_REVIEW_REQUIRED"
+                    and id_i["id"] in queued_conflict_ids
+                    and id_j["id"] in queued_conflict_ids
+                )
+                entry = {
+                    "firstId": id_i["id"],
+                    "secondId": id_j["id"],
+                    "firstUrl": id_i["norm_url"],
+                    "secondUrl": id_j["norm_url"],
+                    "title": ann_i.get("title"),
+                    "status": "QUEUED_FOR_REVIEW_NOT_MERGED" if both_flagged else "UNFLAGGED_IDENTITY_CONFLICT",
+                }
+                if both_flagged:
+                    identity_conflicts_queued.append(entry)
+                else:
+                    unflagged_conflicts.append(entry)
+
     add(
         "no_duplicate_examination_announcements",
-        len(dup_exams) == 0,
-        [],
-        dup_exams,
-        "No duplicate examination or interview announcements remain across formatting/namespace variants",
+        len(verified_dups) == 0 and len(unflagged_conflicts) == 0,
+        {
+            "verifiedDuplicates": 0,
+            "unflaggedIdentityConflicts": 0,
+        },
+        {
+            "verifiedDuplicates": verified_dups,
+            "unflaggedIdentityConflicts": unflagged_conflicts,
+            "distinctEventsPreserved": distinct_events_preserved,
+            "identityConflictsQueued": identity_conflicts_queued,
+            "unresolvedEventIdentityConflictsCount": len(identity_conflicts_queued),
+        },
+        "No unmerged verified duplicate examination/interview/lottery events remain; distinct verified events are preserved and ambiguous identity conflicts are explicitly queued without silent merging",
     )
 
     # 5. Active opportunity 7-check quality gate
@@ -193,26 +285,27 @@ def _run_stage543_checks(
         "Every active APPLICATION_OPEN opportunity passes all 7 Stage 5.4.3 quality gate checks",
     )
 
-    # 6. Review queue and quarantine buckets are cleanly separated
-    rq = rep_first.get("reviewQueue") or {}
+    # 6. Review queue and quarantine buckets are cleanly separated (including identityConflicts)
     qb = rep_first.get("quarantineBuckets") or {}
     sep_ok = (
         isinstance(rq.get("potentialGenuineRecruitment"), list)
         and isinstance(rq.get("unlinkedFollowUp"), list)
+        and isinstance(rq.get("identityConflicts"), list)
         and isinstance(qb.get("generalInfoPages"), list)
         and isinstance(qb.get("confirmedIrrelevant"), list)
     )
     add(
         "review_queue_and_quarantine_separated",
         sep_ok,
-        ["potentialGenuineRecruitment", "unlinkedFollowUp", "generalInfoPages", "confirmedIrrelevant"],
+        ["potentialGenuineRecruitment", "unlinkedFollowUp", "identityConflicts", "generalInfoPages", "confirmedIrrelevant"],
         {
             "potentialGenuineRecruitment": len(rq.get("potentialGenuineRecruitment") or []),
             "unlinkedFollowUp": len(rq.get("unlinkedFollowUp") or []),
+            "identityConflicts": len(rq.get("identityConflicts") or []),
             "generalInfoPages": len(qb.get("generalInfoPages") or []),
             "confirmedIrrelevant": len(qb.get("confirmedIrrelevant") or []),
         },
-        "Review queue and quarantine buckets separate potential recruitments, unlinked follow-ups, general info pages, and confirmed irrelevant records",
+        "Review queue and quarantine buckets separate potential recruitments, unlinked follow-ups, event identity conflicts, general info pages, and confirmed irrelevant records",
     )
 
     # 7. No inferred KPSS_FREE without official evidence
@@ -235,6 +328,29 @@ def _run_stage543_checks(
         [],
         bad_kpss_free,
         "No position is marked KPSS_FREE_VERIFIED without explicit official evidence",
+    )
+
+    # 8. No DHY administrative/transfer notices or static Coast Guard reference pages in active/potential recruitment
+    leaked_dhy_or_sg: list[dict[str, Any]] = []
+    for item in (rq.get("potentialGenuineRecruitment") or []):
+        t_raw = str(item.get("title") or "")
+        t_low = tr_lower(t_raw)
+        u_raw = str(item.get("officialUrl") or "")
+        inst_raw = str(item.get("institution") or "")
+        cls_check = classify_record(title=t_raw, institution=inst_raw, url=u_raw, now_iso=effective_now_iso)
+        if _DHY_BASE_RE.search(t_low) or cls_check["announcementEvent"] in ("GENERAL_INFORMATION", "INTERNAL_PERSONNEL_TRANSFER", "EXISTING_EMPLOYEE_NOTICE"):
+            leaked_dhy_or_sg.append({
+                "id": item.get("id"),
+                "title": t_raw,
+                "url": u_raw,
+                "detectedEvent": cls_check["announcementEvent"],
+            })
+    add(
+        "no_dhy_or_coast_guard_static_pages_as_potential_recruitment",
+        len(leaked_dhy_or_sg) == 0,
+        [],
+        leaked_dhy_or_sg,
+        "No DHY administrative/transfer notifications or static personnel reference pages (e.g. Coast Guard) remain in potentialGenuineRecruitment",
     )
 
     return checks
@@ -283,9 +399,11 @@ def verify_artifact_stage543(
     source_cov = build_source_coverage_audit()
     report = dict(base_report)
     report["stage"] = "5.4.3"
+    report["correctionPatch"] = "stage5.4.3-final"
     report["verifier"] = "verify_artifact_stage5_4_3.py"
     report["classificationRulesVersion"] = CLASSIFICATION_RULES_VERSION
     report["overallPassed"] = all_passed
+    report["unresolvedEventIdentityConflictsCount"] = len((rep_first.get("reviewQueue") or {}).get("identityConflicts") or [])
     report["artifact"]["sha256Before"] = sha_before
     report["artifact"]["sha256After"] = sha_after
     report["artifact"]["originalArtifactUnmodified"] = (sha_before == sha_after)
@@ -293,6 +411,7 @@ def verify_artifact_stage543(
         "universalCategoryBreakdown": rep_first.get("universalCategoryBreakdown", {}),
         "triageDispositionBreakdown": rep_first.get("triageDispositionBreakdown", {}),
         "followUpLinkStats": rep_first.get("followUpLinkStats", {}),
+        "eventIdentityStats": rep_first.get("eventIdentityStats", {}),
         "activeOpportunityGateFailures": rep_first.get("activeOpportunityGateFailures", []),
     }
     report["reviewQueue"] = rep_first.get("reviewQueue", {})

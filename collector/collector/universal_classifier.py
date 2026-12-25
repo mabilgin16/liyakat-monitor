@@ -110,6 +110,7 @@ TRIAGE_DISPOSITIONS = (
     "LINKED_FOLLOW_UP",
     "REVIEW_POTENTIAL_RECRUITMENT",
     "REVIEW_UNLINKED_FOLLOW_UP",
+    "REVIEW_EVENT_IDENTITY_CONFLICT",
     "QUARANTINE_GENERAL_INFO",
     "QUARANTINE_IRRELEVANT",
 )
@@ -279,18 +280,32 @@ _UNRELATED_LEGISLATION_RE = re.compile(
     re.I,
 )
 
+# DHY (Devlet Hizmeti Yükümlülüğü) mevcut yerleştirme/idari bildirim ve tebligatları (dönem numarasından bağımsız!)
+_DHY_BASE_RE = re.compile(
+    r"(devlet\s+hizmeti?\s+yükümlülüğ\w*|\bdhy(?:'[a-zçğıöşü]+|\b))",
+    re.I,
+)
+_DHY_ADMIN_NOTICE_CUE_RE = re.compile(
+    r"(tebligat\w*|bildirim\w*|göreve\s+başlama|atama\s+iptal\w*|erteleme|muafiyet|"
+    r"isim\s+liste\w*|yerleştirme\s+sonuç\w*|atama\s+sonuç\w*|bilgilendirme|"
+    r"işlem\w*\s+hakkında|kayıt\s+işlem\w*|evrak\s+teslim|belge\s+teslim|"
+    r"mazeret\s+sonuç\w*|duyuru(?:su)?\b|hakkında\b)",
+    re.I,
+)
+
 # Kurum içi yer değiştirme / tayin / mazeret / DHY / yeniden atama kuraları (dış alım DEĞİLDİR!)
 _INTERNAL_TRANSFER_RE = re.compile(
     r"(iller\s+arası\s+yer\s+değiş|kurum\s+içi\s+yer\s+değiş|kurumlar\s+arası\s+yer\s+değiş|"
-    r"isteğe\s+bağlı\s+yer\s+değiş|yer\s+değiştirme\s+(?:kura|suretiyle|duyuru|takvim|başvuru|sonuç)|"
-    r"yer\s+değişikliği\s+(?:kura|duyuru|takvim|başvuru|sonuç)|"
+    r"isteğe\s+bağlı\s+yer\s+değiş|yer\s+değiştirme\s+(?:kura|kur'a|suretiyle|duyuru|takvim|başvuru|sonuç)|"
+    r"yer\s+değişikliği\s+(?:kura|kur'a|duyuru|takvim|başvuru|sonuç)|"
     r"il\s+içi\s+(?:atama|yer\s+değiş|tayin)|il\s+dışı\s+(?:atama|yer\s+değiş|tayin)|"
-    r"eş\s+durumu\s+(?:kura|atama|yer\s+değiş|mazeret)|"
+    r"eş\s+durumu\s+(?:kura|kur'a|atama|yer\s+değiş|mazeret)|"
     r"sağlık\s+mazereti|öğrenim\s+durumu\s+(?:mazeret|atama|tayin)|"
-    r"mazeret\s+(?:atama|kura|durumu|tayin)|dönem\s+tayin\w*|tayin\s+duyuru\w*|"
-    r"naklen\s+atama|kurum\s+içi\s+atama|kurumlar\s+arası\s+(?:naklen|atama|geçiş|kura)|"
-    r"yeniden\s+atama\s+kura\w*|açıktan\s+ve\s+naklen\s+atama\s+kura|"
-    r"devlet\s+hizmet\s+yükümlülüğü|\bdhy\b\s*(?:kura|atama|duyuru|münhal|sonuç)|"
+    r"mazeret\s+(?:atama|kura|kur'a|durumu|tayin)|dönem\s+tayin\w*|tayin\s+duyuru\w*|"
+    r"naklen\s+atama|kurum\s+içi\s+atama|kurumlar\s+arası\s+(?:naklen|atama|geçiş|kura|kur'a)|"
+    r"yeniden\s+atama\s+(?:kura|kur'a)\w*|açıktan\s+ve\s+naklen\s+atama\s+(?:kura|kur'a)|"
+    r"devlet\s+hizmeti?\s+yükümlülüğ\w*|\bdhy(?:'[a-zçğıöşü]+|\b)\s*(?:kura|kur'a|atama|duyuru|münhal|sonuç|ilan|liste|takvim|ek|başvuru|yerleştirme)|"
+    r"\d{2,3}\.\s*dönem\s+(?:devlet\s+hizmeti?\s+yükümlülüğ\w*|\bdhy\b)|"
     r"görevde\s+yükselme|unvan\s+değişikliği|becayiş|alt\s+bölge\s+tayin|"
     r"hizmet\s+bölgesi\s+tayin|standart\s+kadro\s+yer\s+değiş|kurum\s+içi\s+kura|"
     r"sözleşmeli\s+personel\s+kuraları)",
@@ -367,7 +382,7 @@ _LOTTERY_RESULT_RE = re.compile(
 )
 _LOTTERY_ANN_RE = re.compile(
     r"(noter\s+kurası|kura\s+hakkında|kura\s+duyuru|kura\s+çekim|kura\s+çekiliş|"
-    r"kura\s+tarih|kura\s+yeri|kura\s+takvim|kurası\s+hakkında)",
+    r"kura\s+tarih|kura\s+yeri|kura\s+takvim|kura\s+liste|kurası\s+hakkında)",
     re.I,
 )
 _FINAL_PLACEMENT_RE = re.compile(
@@ -394,7 +409,10 @@ _EXAM_ANN_RE = re.compile(
     re.I,
 )
 _GENERIC_INFO_PAGE_RE = re.compile(
-    r"(^(?:personel\s+temini|personel\s+temin|personel\s+başkanlığı|duyurular|ilanlar|"
+    r"(^(?:(?:sahil\s+güvenlik\s+komutanlığı|jandarma\s+genel\s+komutanlığı|millî?\s+savunma\s+bakanlığı)\s+)?"
+    r"(?:sözleşmeli\s+personel|uzman\s+erbaş|sözleşmeli\s+er|astsubay|subay|personel)"
+    r"(?:\s+(?:temini|temin|alımı|alım)(?:\s+(?:hakkında|bilgileri|rehberi|şartları|koşulları|esasları|sayfası|faaliyetleri))?)?$|"
+    r"^(?:personel\s+temini|personel\s+temin|personel\s+başkanlığı|duyurular|ilanlar|"
     r"sınavlar|başvuru\s+bilgileri|genel\s+bilgiler|sıkça\s+sorulan\s+sorular|sss|"
     r"kurumdışı\s+kamu\s+işçi\s+alım\s+ilanları|kamu\s+memur\s+alım\s+ilanları|"
     r"sahil\s+güvenlik\s+komutanlığı\s+personel\s+temini|personel\s+temin\s+faaliyetleri|"
@@ -410,9 +428,15 @@ _GENERIC_INFO_PAGE_RE = re.compile(
     r"temin\s+faaliyetleri\s+hakkında|personel\s+temini\s+genel\s+esaslar)",
     re.I,
 )
+_EXPLICIT_GUIDE_CUE_RE = re.compile(
+    r"(şartları|koşulları|genel\s+bilgi|bilgilendirme|rehber|boy[- ]kilo|\bsss\b|"
+    r"sıkça\s+sorulan|nasıl\s+başvuru|genel\s+esaslar|tanıtım\s+broşür)",
+    re.I,
+)
 _SPECIFIC_CAMPAIGN_SIGNAL_RE = re.compile(
-    r"(kpss-\d{4}/[12]|\b\d{1,5}\s+(?:sürekli|daimi|geçici|sözleşmeli|memur|mühendis|personel|bilişim|bekçi|uzman)\b|"
-    r"\(\s*\d{1,5}\s+(?:pozisyon|kadro|kişi)\s*\))",
+    r"(kpss-\d{4}/[12]|\b\d{1,5}\s+(?:sürekli|daimi|geçici|sözleşmeli|memur|mühendis|personel|bilişim|bekçi|uzman|subay|astsubay)\b|"
+    r"\(\s*\d{1,5}\s+(?:pozisyon|kadro|kişi)\s*\)|"
+    r"\b20\d{2}\s*(?:yılı\b.{0,50}(?:alım|ilan|temin|başvuru|sınav)|/\d\b|\s*dönem\b.{0,40}(?:alım|ilan|temin|başvuru)))",
     re.I,
 )
 _ORIGINAL_RECRUITMENT_RE = re.compile(
@@ -427,7 +451,9 @@ _ORIGINAL_RECRUITMENT_RE = re.compile(
 )
 _PORTAL_INFO_URL_RE = re.compile(
     r"/(?:personel-temini|personel-temin|duyurular|ilanlar|kurumdisi-kamu-isci-alim-ilanlari|"
-    r"temin-sartlari|genel-bilgiler|sss|aday-bilgilendirme)/?$",
+    r"temin-sartlari|genel-bilgiler|sss|aday-bilgilendirme|"
+    r"(?:personel|subay|astsubay|uzman-erbas|sozlesmeli-er|sozlesmeli-personel|memur|isci)"
+    r"-(?:temini|temin|alimi|alim)(?:-sartlari|-bilgileri|-rehberi)?)/?$",
     re.I,
 )
 
@@ -461,17 +487,18 @@ def _is_valid_iso_timestamp(raw: str | None) -> bool:
 
 
 def _is_generic_info_page(title_low: str, url_low: str, app_start: str | None, app_end: str | None, quota: int | None) -> bool:
-    has_campaign_specifics = bool(
-        (app_start and app_end)
-        or (quota is not None and quota > 0)
-        or _SPECIFIC_CAMPAIGN_SIGNAL_RE.search(title_low)
-    )
-    if has_campaign_specifics:
+    has_dates_or_quota = bool((app_start and app_end) or (quota is not None and quota > 0))
+    if has_dates_or_quota:
+        return False
+    # Açık rehber/şartlar/bilgilendirme sayfası ibaresi varsa yıl içerse bile statik referans sayfasıdır
+    if _EXPLICIT_GUIDE_CUE_RE.search(title_low) and not re.search(r"(kpss-\d{4}/[12]|\b\d{1,5}\s+(?:sürekli|daimi|geçici|sözleşmeli|memur|mühendis|personel|subay|astsubay|uzman)\b)", title_low):
+        return True
+    if _SPECIFIC_CAMPAIGN_SIGNAL_RE.search(title_low):
         return False
     if _GENERIC_INFO_PAGE_RE.search(title_low.rstrip(" .…:")):
         return True
     if _PORTAL_INFO_URL_RE.search(url_low.split("?", 1)[0]):
-        if not re.search(r"(20\d{2}|alım[ıi]\s+ilan)", title_low):
+        if not re.search(r"(20\d{2}|alım[ıi]\s+ilan|ilan[ıi]\b)", title_low):
             return True
     return False
 
@@ -513,9 +540,13 @@ def classify_announcement_event(
     if _UNRELATED_LEGISLATION_RE.search(full_evidence) and not has_external_rec:
         return "UNRELATED_LEGISLATION"
 
-    # 3. Kurum içi yer değiştirme / tayin / mazeret / DHY / yeniden atama kuraları
+    # 3. DHY idari bildirim/tebligat ve kurum içi yer değiştirme / tayin / mazeret / yeniden atama kuraları
+    if _DHY_BASE_RE.search(low_t) and _DHY_ADMIN_NOTICE_CUE_RE.search(low_t) and not re.search(r"(kura|kur'a|münhal)", low_t) and not has_external_rec:
+        return "EXISTING_EMPLOYEE_NOTICE"
     if _INTERNAL_TRANSFER_RE.search(low_t) and not has_external_rec:
         return "INTERNAL_PERSONNEL_TRANSFER"
+    if _DHY_BASE_RE.search(low_t) and not has_external_rec:
+        return "EXISTING_EMPLOYEE_NOTICE"
     if _INTERNAL_TRANSFER_RE.search(low_b) and "kura" in low_t and not has_external_rec:
         return "INTERNAL_PERSONNEL_TRANSFER"
 
@@ -787,6 +818,15 @@ def classify_triage_disposition(
             str(ann.get("employmentType") or ""),
         )
         return "QUARANTINE_IRRELEVANT", reason
+
+    if ann.get("eventIdentityStatus") == "IDENTITY_CONFLICT_REVIEW_REQUIRED":
+        return (
+            "REVIEW_EVENT_IDENTITY_CONFLICT",
+            str(
+                ann.get("identityConflictReason")
+                or "Aynı kurum ve başlığa sahip farklı resmî URL'ler; olay kimliği (sınav tarihi/belge no/kampanya) doğrulanamadığı için birleştirilmedi ve incelemeye alındı."
+            ),
+        )
 
     if ev in FOLLOW_UP_EVENTS:
         if parent_id:

@@ -142,7 +142,7 @@ _LOTTERY_RESULT_RE = re.compile(
     re.I,
 )
 _LOTTERY_ANN_RE = re.compile(
-    r"(kura\s+(?:duyuru|çekim|çekiliş|tarih|işlem|yeri|takvim)|noter\s+kurası|"
+    r"(kura\s+(?:duyuru|çekim|çekiliş|tarih|işlem|yeri|takvim|liste)|noter\s+kurası|"
     r"kura\s+ile\s+alınacak.{0,30}kura\s+duyuru|daimi\s+işçi.{0,25}kura\s+duyuru|"
     r"işçi\s+alım.{0,25}kura\s+(?:duyuru|çekim|çekiliş))",
     re.I,
@@ -184,7 +184,7 @@ _NEW_RECRUITMENT_RE = re.compile(
     r"öğretim\s+üyesi|öğretim\s+elemanı|memur\s+alım|işçi\s+alım|isci\s+alim|"
     r"sürekli\s+işçi\s+alım|daimi\s+işçi\s+alım|geçici\s+işçi\s+alım|"
     r"yarışma\s+sınavı|ek\s+yerleştirme|kadro\s+ve\s+pozisyonlarına\s+yerleştirme|"
-    r"pomem|pmyo|paem|bekçi\s+alım|subay\s+temin|astsubay\s+temin|uzman\s+erbaş|sözleşmeli\s+er|"
+    r"pomem|pmyo|paem|bekçi\s+alım|subay\s+(?:temin|alım)|astsubay\s+(?:temin|alım)|uzman\s+erbaş|sözleşmeli\s+er|"
     r"infaz\s+ve\s+koruma\s+memuru|gümrük\s+muhafaza|tercih\s+kılavuzu|açıktan\s+atama|"
     r"personel\s+temini\s+(?:ilan|başvuru))",
     re.I,

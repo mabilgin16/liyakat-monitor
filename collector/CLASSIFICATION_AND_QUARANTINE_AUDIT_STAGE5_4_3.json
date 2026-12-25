@@ -1,7 +1,10 @@
 {
   "stage": "5.4.3",
+  "correctionPatch": "stage5.4.3-integrity",
   "classificationRulesVersion": "5.4.3-v1",
   "actualRun3V6ArtifactTested": false,
+  "actualRun5V8ArtifactTested": false,
+  "actualRun5ArtifactTested": false,
   "baselineSource": "collector/data/liyakat_snapshot_v3.json.gz + archived KPSS-2026/2 official PDF + verified campaigns",
   "inputAnnouncements": 13,
   "outputAnnouncements": 19,
@@ -31,9 +34,27 @@
     "linkedDeterministically": 1,
     "unlinkedFollowUp": 2
   },
+  "eventIdentityStats": {
+    "distinctEventsVerifiedCount": 0,
+    "identityConflictRecordsCount": 0,
+    "identityConflictGroupsCount": 0
+  },
+  "orphanReferencesBefore": 0,
+  "orphanReferencesAfter": 0,
+  "referentialIntegrityAudit": {
+    "orphanReferencesBefore": 0,
+    "orphanReferencesAfter": 0,
+    "quarantinedDependentEventsCount": 0,
+    "unlinkedOrphanedFollowUpsCount": 0,
+    "aliasedParentReferencesResolvedCount": 0,
+    "circularReferencesBrokenCount": 0,
+    "danglingAliasesRemovedCount": 0,
+    "droppedOrphanPositionsCount": 0
+  },
   "reviewQueueCounts": {
     "potentialGenuineRecruitment": 5,
-    "unlinkedFollowUp": 2
+    "unlinkedFollowUp": 2,
+    "identityConflicts": 0
   },
   "quarantineBucketCounts": {
     "generalInfoPages": 0,
@@ -101,7 +122,8 @@
         "reason": "Sınav/sözlü sınav/mülakat çağrısı veya takvimi; yeni alım kampanyası değildir, başvuru tarihleri ayrıca doğrulanmadı.",
         "officialUrl": "https://www.yok.gov.tr/tr/announcements/02-kasim-2026-tarihli-sozlesmeli-bilisim-personeli-ilani-sozlu-sinav-tarihleri-V3gFS"
       }
-    ]
+    ],
+    "identityConflicts": []
   },
   "quarantineBuckets": {
     "generalInfoPages": [],

@@ -38,6 +38,8 @@ if str(ROOT) not in sys.path:
 
 from collector.dedup_and_validation import (
     deduplicate_campaigns_globally,
+    detect_event_identity_conflicts,
+    enforce_referential_integrity,
     extract_genuine_verified_timestamp,
     has_explicit_time,
     is_valid_iso_timestamp,
@@ -640,6 +642,7 @@ def reconcile_snapshot_data(
     now_iso: str = VERIFIED_AT_ISO,
     excluded_tombstones: set[str] | None = None,
     include_verified_campaigns: bool = True,
+    prior_removed_records: list[dict[str, Any]] | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     orig_anns = list(snap_data.get("announcements", []))
     orig_pos = list(snap_data.get("positions", []))
@@ -876,9 +879,78 @@ def reconcile_snapshot_data(
         kept_anns,
         kept_pos,
     )
-    follow_up_link_stats = link_follow_up_events(deduped_anns)
     combined_aliases = dict(existing_aliases)
     combined_aliases.update(new_alias_map)
+
+    # Bağlama öncesi referans bütünlüğü geçişi: karantinaya alınan alım dışı ebeveynlerin
+    # bağımlı takip kayıtları yanlışlıkla başka bir aktif kampanyaya bağlanmadan önce çözülür.
+    known_removed_records = [*removed_invalid, *(prior_removed_records or [])]
+    deduped_anns, deduped_pos, combined_aliases, pre_integrity_audit = enforce_referential_integrity(
+        deduped_anns,
+        deduped_pos,
+        removed_records=known_removed_records,
+        alias_map=combined_aliases,
+        tombstones=tombstones,
+    )
+    for dep_removed in pre_integrity_audit["quarantinedDependentEvents"]:
+        dep_id = str(dep_removed["id"])
+        removed_ann_ids.add(dep_id)
+        removed_invalid.append(dep_removed)
+
+    follow_up_link_stats = link_follow_up_events(deduped_anns)
+    event_identity_stats = detect_event_identity_conflicts(deduped_anns)
+
+    # Nihai evrensel referans bütünlüğü geçişi (tüm sınıflandırma, karantina, tekilleştirme,
+    # takip bağlama, kimlik çakışması tespiti ve alias çözümlemesi sonrası!)
+    known_removed_records = [*removed_invalid, *(prior_removed_records or [])]
+    deduped_anns, deduped_pos, combined_aliases, post_integrity_audit = enforce_referential_integrity(
+        deduped_anns,
+        deduped_pos,
+        removed_records=known_removed_records,
+        alias_map=combined_aliases,
+        tombstones=tombstones,
+    )
+    for dep_removed in post_integrity_audit["quarantinedDependentEvents"]:
+        dep_id = str(dep_removed["id"])
+        removed_ann_ids.add(dep_id)
+        removed_invalid.append(dep_removed)
+    if post_integrity_audit["quarantinedDependentEvents"]:
+        event_identity_stats = detect_event_identity_conflicts(deduped_anns)
+
+    combined_quarantined_deps = [
+        *pre_integrity_audit["quarantinedDependentEvents"],
+        *post_integrity_audit["quarantinedDependentEvents"],
+    ]
+    combined_unlinked_orphans = [
+        *pre_integrity_audit["unlinkedOrphanedFollowUps"],
+        *post_integrity_audit["unlinkedOrphanedFollowUps"],
+    ]
+    integrity_audit = {
+        "orphanReferencesBefore": pre_integrity_audit["orphanReferencesBefore"],
+        "orphanReferencesAfter": post_integrity_audit["orphanReferencesAfter"],
+        "orphanBreakdownBefore": pre_integrity_audit["orphanBreakdownBefore"],
+        "orphanBreakdownAfter": post_integrity_audit["orphanBreakdownAfter"],
+        "quarantinedDependentEventsCount": len(combined_quarantined_deps),
+        "quarantinedDependentEvents": combined_quarantined_deps,
+        "unlinkedOrphanedFollowUpsCount": len(combined_unlinked_orphans),
+        "unlinkedOrphanedFollowUps": combined_unlinked_orphans,
+        "aliasedParentReferencesResolvedCount": (
+            int(pre_integrity_audit["aliasedParentReferencesResolvedCount"])
+            + int(post_integrity_audit["aliasedParentReferencesResolvedCount"])
+        ),
+        "circularReferencesBrokenCount": (
+            int(pre_integrity_audit["circularReferencesBrokenCount"])
+            + int(post_integrity_audit["circularReferencesBrokenCount"])
+        ),
+        "danglingAliasesRemovedCount": (
+            int(pre_integrity_audit["danglingAliasesRemovedCount"])
+            + int(post_integrity_audit["danglingAliasesRemovedCount"])
+        ),
+        "droppedOrphanPositionsCount": (
+            int(pre_integrity_audit["droppedOrphanPositionsCount"])
+            + int(post_integrity_audit["droppedOrphanPositionsCount"])
+        ),
+    }
 
     # Her duyuru için nihai Stage 5.4.3 evrensel kategori ve triyaj kovasını yeniden hesapla
     for ann in deduped_anns:
@@ -936,6 +1008,9 @@ def reconcile_snapshot_data(
         "removedInvalidIds": sorted(removed_ann_ids),
         "mergedDuplicateCampaigns": merge_events,
         "followUpLinkStats": follow_up_link_stats,
+        "eventIdentityStats": event_identity_stats,
+        "identityConflictCount": event_identity_stats["identityConflictRecordsCount"],
+        "referentialIntegrityAudit": integrity_audit,
         "positionAudit": position_audit,
     }
 
@@ -951,6 +1026,7 @@ def reconcile_snapshot_data(
     review_queue: dict[str, list[dict[str, Any]]] = {
         "potentialGenuineRecruitment": [],
         "unlinkedFollowUp": [],
+        "identityConflicts": [],
     }
     quarantine_buckets: dict[str, list[dict[str, Any]]] = {
         "generalInfoPages": [],
@@ -992,7 +1068,21 @@ def reconcile_snapshot_data(
                 "title": a.get("title"),
                 "announcementEvent": ev,
                 "universalCategory": uc,
+                "originalParentAnnouncementId": a.get("originalParentAnnouncementId"),
+                "parentReferenceStatus": a.get("parentReferenceStatus"),
                 "reason": a.get("quarantineReason"),
+                "officialUrl": url_val,
+            })
+        elif td == "REVIEW_EVENT_IDENTITY_CONFLICT":
+            review_queue["identityConflicts"].append({
+                "id": a.get("id"),
+                "institution": a.get("officialInstitution"),
+                "title": a.get("title"),
+                "announcementEvent": ev,
+                "universalCategory": uc,
+                "eventIdentityStatus": a.get("eventIdentityStatus"),
+                "identityConflictPartnerIds": a.get("identityConflictPartnerIds", []),
+                "reason": a.get("identityConflictReason") or a.get("quarantineReason"),
                 "officialUrl": url_val,
             })
 
@@ -1061,6 +1151,11 @@ def reconcile_snapshot_data(
         "mergedDuplicateCampaignsCount": len(merge_events),
         "mergedDuplicateCampaigns": merge_events,
         "followUpLinkStats": follow_up_link_stats,
+        "eventIdentityStats": event_identity_stats,
+        "identityConflictCount": len(review_queue["identityConflicts"]),
+        "referentialIntegrityAudit": integrity_audit,
+        "orphanReferencesBefore": integrity_audit["orphanReferencesBefore"],
+        "orphanReferencesAfter": integrity_audit["orphanReferencesAfter"],
         "campaignIdAliases": dict(sorted(combined_aliases.items())),
         "positionAudit": position_audit,
         "kpss20262DateEvidence": KPSS_2026_2_DATE_EVIDENCE,
@@ -1135,8 +1230,34 @@ def sanitize_monitor_state(
     if alias_map:
         existing_aliases = dict(state.get("campaign_id_aliases") or {})
         existing_aliases.update(alias_map)
-        state["campaign_id_aliases"] = dict(sorted(existing_aliases.items()))
-    if cleaned > 0 or tombstones_changed or alias_map:
+        cleaned_aliases = {
+            k: v
+            for k, v in existing_aliases.items()
+            if k != v and v not in removed_ids and v not in set(state.get("excluded_invalid_ids") or [])
+        }
+        state["campaign_id_aliases"] = dict(sorted(cleaned_aliases.items()))
+        if isinstance(state.get("canonical_dedup_index"), dict):
+            excluded_all = set(state.get("excluded_invalid_ids") or []) | set(removed_ids)
+            state["canonical_dedup_index"] = {
+                k: cleaned_aliases.get(v, v)
+                for k, v in state["canonical_dedup_index"].items()
+                if v not in excluded_all and cleaned_aliases.get(v, v) not in excluded_all
+            }
+    elif removed_ids:
+        excluded_all = set(state.get("excluded_invalid_ids") or []) | set(removed_ids)
+        if isinstance(state.get("campaign_id_aliases"), dict):
+            state["campaign_id_aliases"] = {
+                k: v
+                for k, v in state["campaign_id_aliases"].items()
+                if v not in excluded_all
+            }
+        if isinstance(state.get("canonical_dedup_index"), dict):
+            state["canonical_dedup_index"] = {
+                k: v
+                for k, v in state["canonical_dedup_index"].items()
+                if v not in excluded_all
+            }
+    if cleaned > 0 or tombstones_changed or alias_map or removed_ids:
         state_path.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
     return cleaned
 

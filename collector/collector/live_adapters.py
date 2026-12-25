@@ -847,11 +847,16 @@ def collect_html_listing_adapter(
             institution=institution_name,
             source_id=canon_sid,
             body_snippet=det_plain[:600],
+            url=abs_url,
             app_start=dates["application_start_date_iso"],
             app_end=dates["application_deadline_iso"],
             now_iso=retrieved_at,
             explicit_campaign_state="CANCELLED" if is_cancelled else None,
         )
+        if not include_non_recruitment and u_cls["isExcludedNonRecruitment"]:
+            excl_key = u_cls["announcementEvent"]
+            filtered_out[excl_key] = filtered_out.get(excl_key, 0) + 1
+            continue
         ann_record = {
             "id": f"{canon_sid}_{content_fingerprint(norm_url)}",
             "source_id": canon_sid,
@@ -865,6 +870,11 @@ def collect_html_listing_adapter(
             "employmentType": u_cls["employmentType"],
             "recruitmentMethod": u_cls["recruitmentMethod"],
             "announcementEvent": u_cls["announcementEvent"],
+            "universalCategory": u_cls["universalCategory"],
+            "triageDisposition": u_cls["triageDisposition"],
+            "quarantineReason": u_cls["quarantineReason"],
+            "classificationEvidence": u_cls["classificationEvidence"],
+            "classificationRulesVersion": u_cls["classificationRulesVersion"],
             "campaignState": u_cls["campaignState"],
             "campaignId": f"{canon_sid}_{content_fingerprint(norm_url)}",
             "parentAnnouncementId": None,
@@ -903,8 +913,8 @@ def collect_html_listing_adapter(
                 ann_record["campaignId"] = linked_id
         records.append(ann_record)
 
-        # YALNIZCA yeni/açık/yaklaşan alım ilanlarından pozisyon üret (kura/sonuç/uzatma/haber ASLA pozisyon üretmez!)
-        if cls_final["creates_new_position"]:
+        # YALNIZCA yeni/açık/yaklaşan dış alım ilanlarından pozisyon üret (kura/sonuç/uzatma/haber/DHY/statik sayfa ASLA pozisyon üretmez!)
+        if cls_final["creates_new_position"] and not u_cls["isExcludedNonRecruitment"] and u_cls["announcementEvent"] == "ORIGINAL_RECRUITMENT":
             extracted_pos = extract_positions_from_announcement_text(
                 announcement_id=ann_id,
                 source_id=canon_sid,

@@ -58,18 +58,32 @@ def content_fingerprint(*parts: str | None) -> str:
 
 def canonical_recruitment_key(ann: dict) -> str:
     """
-    Kararlı kanonik alım kimliği (kurum + resmî ref/dönem + istihdam türü + URL veya başlık/tarih özeti).
-    Benzer başlıklı fakat farklı kampanyaları (farklı URL/dönem/başvuru dönemi/referans no) ASLA birleştirmez.
+    Kararlı kanonik alım kimliği (kurum + resmî ref/dönem + istihdam türü + URL veya başlık/tarih/sınav özeti).
+    Benzer başlıklı fakat farklı kampanyaları veya sınav olaylarını (farklı URL/dönem/sınav tarihi/referans no) ASLA birleştirmez.
     """
     inst = sanitize_text(ann.get("official_institution") or ann.get("officialInstitution") or "").lower()
     title = sanitize_text(ann.get("title") or "").lower()
     ref_no = sanitize_text(ann.get("official_reference_number") or ann.get("officialReferenceNumber") or "").lower()
     doc_id = sanitize_text(ann.get("official_document_id") or ann.get("officialDocumentId") or "").lower()
     emp_type = sanitize_text(ann.get("employment_type") or ann.get("category") or "").lower()
-    url_norm = normalize_canonical_url(ann.get("official_announcement_url") or ann.get("officialAnnouncementUrl"))
-    pub_date = sanitize_text(ann.get("original_publication_date_iso") or ann.get("publication_date_iso") or ann.get("publicationDateIso") or "")
-    app_start = sanitize_text(ann.get("application_start_date_iso") or ann.get("applicationStartDateIso") or "")
-    app_end = sanitize_text(ann.get("application_deadline_iso") or ann.get("applicationDeadlineIso") or "")
+    url_norm = normalize_canonical_url(
+        ann.get("official_announcement_url")
+        or ann.get("officialAnnouncementUrl")
+        or ann.get("officialUrl")
+    )
+    pub_date = sanitize_text(ann.get("original_publication_date_iso") or ann.get("publication_date_iso") or ann.get("publicationDateIso") or ann.get("publicationDate") or "")[:10]
+    app_start = sanitize_text(ann.get("application_start_date_iso") or ann.get("applicationStartDateIso") or ann.get("applicationStart") or "")[:10]
+    app_end = sanitize_text(ann.get("application_deadline_iso") or ann.get("applicationDeadlineIso") or ann.get("applicationEnd") or "")[:10]
+    exam_date = _extract_date_token(
+        ann.get("examDateIso")
+        or ann.get("exam_date_iso")
+        or ann.get("selectionDateIso")
+        or ann.get("selection_date_iso")
+        or ann.get("interviewDateIso")
+        or ann.get("interview_date_iso")
+        or ann.get("lotteryDate")
+        or ann.get("lottery_date")
+    )
 
     period_m = re.search(r"kpss[- ]?(20\d{2}\s*/\s*[12])", f"{title} {url_norm}", re.I)
     period = period_m.group(1).replace(" ", "") if period_m else ""
@@ -80,11 +94,13 @@ def canonical_recruitment_key(ann: dict) -> str:
         # ÖSYM aynı KPSS dönemi duyurularını tek kanonik kimlik altında toplar (farklı duyuru türünü korur!)
         ann_type = sanitize_text(ann.get("announcement_type") or ann.get("announcementType") or "").lower()
         return content_fingerprint("osym", period, ann_type, title)
-    if inst and title and pub_date and app_end:
-        return content_fingerprint(inst, title, pub_date, app_end, emp_type)
-    if url_norm:
-        return content_fingerprint(inst, url_norm, app_start, app_end)
-    return content_fingerprint(inst, title, pub_date, app_start, app_end, emp_type)
+    if inst and title and pub_date and (app_end or exam_date):
+        return content_fingerprint(inst, title, pub_date, app_end, exam_date, emp_type)
+    if _is_non_root_url(url_norm):
+        return content_fingerprint(inst, url_norm, app_start, app_end, exam_date)
+    if inst and title and exam_date:
+        return content_fingerprint(inst, title, exam_date, emp_type)
+    return content_fingerprint(inst, title, pub_date, app_start, app_end, exam_date, emp_type)
 
 
 def detect_duplicate_positions(positions: Iterable[ParsedPosition]) -> tuple[list[ParsedPosition], list[dict]]:
@@ -284,6 +300,88 @@ def _get_ann_event(ann: dict) -> str:
     return "ORIGINAL_RECRUITMENT"
 
 
+_URL_SEQUENCE_TOKEN_RE = re.compile(r"(?:^|[/-])(duyuru-\d+|ilan-\d+|sayfa-\d+)(?:/|$)", re.IGNORECASE)
+_ISO_DATE_PREFIX_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})")
+_EXAM_IDENTITY_EVENTS = frozenset({
+    "EXAMINATION_ANNOUNCEMENT",
+    "INTERVIEW_ANNOUNCEMENT",
+    "LOTTERY_ANNOUNCEMENT",
+    "LOTTERY_RESULT",
+    "EXAMINATION_RESULT",
+    "FINAL_PLACEMENT_RESULT",
+})
+
+
+def _extract_date_token(raw: str | None) -> str:
+    if not raw:
+        return ""
+    s = str(raw).strip()
+    if not s or s.upper() in ("UNKNOWN", "DATE_UNKNOWN", "NONE", "NULL"):
+        return ""
+    m = _ISO_DATE_PREFIX_RE.match(s)
+    return m.group(1) if m else ""
+
+
+def extract_event_identity(ann: dict) -> dict[str, str]:
+    """
+    Duyuru olayının kanıta dayalı kimlik bileşenlerini çıkarır.
+    Asla eksik alanları uydurmaz; başlık tek başına birleştirme kanıtı değildir.
+    """
+    aid = str(ann.get("id") or "").strip()
+    raw_sid = str(ann.get("sourceId") or ann.get("source_id") or "").strip().lower()
+    canon_sid = canonical_source_id(raw_sid)
+    inst_id = str(ann.get("institutionId") or "").strip().lower() or canon_sid
+    norm_inst = "iskur" if inst_id.startswith("iskur") else inst_id
+    ev = _get_ann_event(ann)
+    title_norm = re.sub(r"\s+", " ", _tr_norm_text(ann.get("title"))).strip()
+    norm_url = normalize_canonical_url(_get_ann_url(ann))
+    url_seq_m = _URL_SEQUENCE_TOKEN_RE.search(urlparse(norm_url).path if norm_url else "")
+    url_seq = url_seq_m.group(1).lower() if url_seq_m else ""
+    ref_no = sanitize_text(ann.get("officialReferenceNumber") or ann.get("official_reference_number") or "").lower()
+    doc_id = sanitize_text(ann.get("officialDocumentId") or ann.get("official_document_id") or "").lower()
+    doc_ref = f"{ref_no}|{doc_id}".strip("|") if (ref_no or doc_id) else ""
+
+    raw_parent = str(
+        ann.get("parentAnnouncementId")
+        or ann.get("parent_announcement_id")
+        or ann.get("linkedRecruitmentId")
+        or ann.get("linked_recruitment_id")
+        or ""
+    ).strip()
+    raw_cid = str(ann.get("campaignId") or "").strip()
+    parent_campaign_id = raw_parent or (raw_cid if (raw_cid and raw_cid != aid) else "")
+
+    exam_date = _extract_date_token(
+        ann.get("examDateIso")
+        or ann.get("exam_date_iso")
+        or ann.get("selectionDateIso")
+        or ann.get("selection_date_iso")
+        or ann.get("interviewDateIso")
+        or ann.get("interview_date_iso")
+        or ann.get("lotteryDate")
+        or ann.get("lottery_date")
+    )
+    pub_date = _extract_date_token(
+        ann.get("originalPublicationDateIso")
+        or ann.get("original_publication_date_iso")
+        or ann.get("publicationDateIso")
+        or ann.get("publication_date_iso")
+        or ann.get("publicationDate")
+    )
+    return {
+        "id": aid,
+        "norm_inst": norm_inst,
+        "event_type": ev,
+        "title_norm": title_norm,
+        "norm_url": norm_url,
+        "url_sequence_token": url_seq,
+        "doc_ref": doc_ref,
+        "parent_campaign_id": parent_campaign_id,
+        "exam_date": exam_date,
+        "publication_date": pub_date,
+    }
+
+
 def _is_non_root_url(norm_url: str) -> bool:
     if not norm_url:
         return False
@@ -295,6 +393,7 @@ def _is_non_root_url(norm_url: str) -> bool:
 def _canonical_group_key_for_announcement(ann: dict) -> tuple[str, str | None]:
     """
     Evrensel, kaynak isim alanından bağımsız (cross-namespace) kampanya tekilleştirme anahtarı üretir.
+    KESİN KURAL: Sınav/mülakat/kura/sonuç duyuruları ASLA yalnızca başlık eşitliğine göre birleştirilmez.
     Dönüş: (group_key, preferred_canonical_id_or_none)
     """
     aid = str(ann.get("id") or "").strip()
@@ -302,9 +401,10 @@ def _canonical_group_key_for_announcement(ann: dict) -> tuple[str, str | None]:
     canon_sid = canonical_source_id(raw_sid)
     inst_id = str(ann.get("institutionId") or "").strip().lower() or canon_sid
     title = str(ann.get("title") or "")
-    title_norm = _tr_norm_text(title)
-    ev = _get_ann_event(ann)
-    norm_url = normalize_canonical_url(_get_ann_url(ann))
+    ident = extract_event_identity(ann)
+    title_norm = ident["title_norm"]
+    ev = ident["event_type"]
+    norm_url = ident["norm_url"]
     ref_no = sanitize_text(ann.get("officialReferenceNumber") or ann.get("official_reference_number") or "").lower()
     doc_id = sanitize_text(ann.get("officialDocumentId") or ann.get("official_document_id") or "").lower()
     app_start = _get_ann_start(ann)
@@ -320,27 +420,30 @@ def _canonical_group_key_for_announcement(ann: dict) -> tuple[str, str | None]:
 
     # 2) Aynı resmî referans / belge numarası
     if ref_no or doc_id:
-        return f"ref:{inst_id}:{ref_no}:{doc_id}:{ev}", None
+        return f"ref:{ident['norm_inst']}:{ref_no}:{doc_id}:{ev}", None
 
-    # 3) Aynı kanonik HTTPS URL (root portal URL hariç)
+    # 3) Doğrulanmış takip olayı kimliği: kurum + olay + başlık + eşleşen DOĞRULANMIŞ ana kampanya + eşleşen DOĞRULANMIŞ sınav tarihi
+    if ev in _EXAM_IDENTITY_EVENTS and ident["norm_inst"] and title_norm and ident["parent_campaign_id"] and ident["exam_date"]:
+        return (
+            f"followup_verified:{ident['norm_inst']}:{ev}:{ident['parent_campaign_id']}:{ident['exam_date']}:{title_norm}",
+            None,
+        )
+
+    # 4) Aynı kanonik HTTPS URL (root portal URL hariç; izleme parametreleri/www/slash farkı elenir)
     if _is_non_root_url(norm_url):
-        return f"url:{inst_id}:{norm_url}:{ev}", None
+        return f"url:{ident['norm_inst']}:{norm_url}:{ev}", None
 
-    # 4) Aynı kurum + aynı 24 haneli URL hash soneki (örn. osym_9314... ve osym_amendments_9314...)
+    # 5) Aynı kurum + aynı 24 haneli URL hash soneki (örn. osym_9314... ve osym_amendments_9314...)
     m_hash = _HASH_SUFFIX_RE.match(aid)
     if m_hash:
         return f"hash:{canon_sid}:{m_hash.group(1)}:{ev}", None
 
-    # 5) Aynı kurum + sınav/mülakat/kura takip duyuruları: küçük noktalama / kaynak alt-alanı (iskur vs iskur_kurum_disi) farklarını birleştir
-    if ev in ("EXAMINATION_ANNOUNCEMENT", "INTERVIEW_ANNOUNCEMENT", "LOTTERY_ANNOUNCEMENT", "LOTTERY_RESULT", "EXAMINATION_RESULT", "FINAL_PLACEMENT_RESULT"):
-        norm_inst = "iskur" if inst_id.startswith("iskur") else inst_id
-        # Çift boşluk, yıl/süreç ekleri korunur; sadece noktalama/büyük-küçük harf ve tracking farkları elenir
-        exam_sig = re.sub(r"\s+", " ", title_norm).strip()
-        if norm_inst and exam_sig:
-            date_token = (app_start or app_end or ann.get("publicationDate") or ann.get("publicationDateIso") or "")[:10]
-            return f"followup:{norm_inst}:{ev}:{exam_sig}:{date_token or 'NO_DATE'}", None
+    # 6) Sınav/mülakat/kura/sonuç duyuruları: kanonik URL, belge no veya doğrulanmış (kampanya+sınav tarihi) yoksa
+    #    ASLA başlık benzerliğiyle birleştirme! Kayıtlar ayrı korunur ve çakışma inceleme kuyruğuna alınır.
+    if ev in _EXAM_IDENTITY_EVENTS:
+        return f"id:{aid or 'missing'}", None
 
-    # 6) Aynı kurum + normalize başlık + olay + tarih sınırı (çelişmeyen tarihleri aynı grupta toplar)
+    # 7) Orijinal alım ve diğer duyurularda aynı kurum + normalize başlık + olay + tarih sınırı
     date_sig = f"{(app_start or '')[:10]}|{(app_end or '')[:10]}" if (app_start or app_end) else "NO_DATE"
     if inst_id and title_norm:
         return f"title:{inst_id}:{title_norm}:{ev}:{date_sig}", None
@@ -447,15 +550,17 @@ def deduplicate_campaigns_globally(
         inst_id = str(ann.get("institutionId") or canonical_source_id(ann.get("sourceId") or ann.get("source_id") or "")).lower()
         tnorm = _tr_norm_text(ann.get("title"))
 
-        # Aynı kanonik URL zaten başka bir gruptaysa (örn. KPSS grubu + URL kopyası) ona bağla
-        if _is_non_root_url(norm_u):
+        # Aynı kanonik URL zaten başka bir gruptaysa (çelişen belge no yoksa) ona bağla
+        ident = extract_event_identity(ann)
+        if _is_non_root_url(norm_u) and not ident["doc_ref"]:
             uk = f"{norm_u}:{ev}"
             if uk in url_to_group:
                 gkey = url_to_group[uk]
             else:
                 url_to_group[uk] = gkey
 
-        # Aynı kurum + aynı başlık + aynı olay zaten tarihli bir gruptaysa ve mevcut kayıtta tarih yoksa birleştir
+        # Orijinal alım duyurularında aynı kurum + aynı başlık tarihli gruba bağlanabilir;
+        # sınav/mülakat/kura takip duyuruları ASLA yalnızca başlık benzerliğiyle birleştirilmez!
         if inst_id and tnorm and ev == "ORIGINAL_RECRUITMENT":
             tk = f"{inst_id}:{tnorm}:{ev}"
             has_dates = bool(_get_ann_start(ann) or _get_ann_end(ann))
@@ -464,14 +569,6 @@ def deduplicate_campaigns_globally(
             elif tk not in title_date_to_group and has_dates:
                 title_date_to_group[tk] = gkey
             elif tk not in title_date_to_group and gkey.startswith("osym_kpss_central:"):
-                title_date_to_group[tk] = gkey
-        elif inst_id and tnorm and ev in ("EXAMINATION_ANNOUNCEMENT", "INTERVIEW_ANNOUNCEMENT", "LOTTERY_ANNOUNCEMENT"):
-            norm_inst = "iskur" if inst_id.startswith("iskur") else inst_id
-            tk = f"{norm_inst}:{tnorm}:{ev}"
-            has_dates = bool(_get_ann_start(ann) or _get_ann_end(ann) or ann.get("publicationDate") or ann.get("publicationDateIso"))
-            if tk in title_date_to_group and not has_dates:
-                gkey = title_date_to_group[tk]
-            elif tk not in title_date_to_group and has_dates:
                 title_date_to_group[tk] = gkey
 
         groups.setdefault(gkey, []).append((ann, pref_id))
@@ -570,7 +667,23 @@ def deduplicate_campaigns_globally(
                 loser_genuine_ts = extract_genuine_verified_timestamp(loser)
                 if loser_genuine_ts:
                     winner["lastVerifiedIso"] = loser_genuine_ts
-            for _cls_k in ("universalCategory", "triageDisposition", "classificationEvidence", "quarantineReason", "classificationRulesVersion", "applicationInstructions"):
+            for _cls_k in (
+                "universalCategory",
+                "triageDisposition",
+                "classificationEvidence",
+                "quarantineReason",
+                "classificationRulesVersion",
+                "applicationInstructions",
+                "officialReferenceNumber",
+                "officialDocumentId",
+                "selectionDateIso",
+                "examDateIso",
+                "interviewDateIso",
+                "lotteryDate",
+                "eventIdentityStatus",
+                "identityConflictPartnerIds",
+                "identityConflictReason",
+            ):
                 if not winner.get(_cls_k) and loser.get(_cls_k):
                     winner[_cls_k] = loser[_cls_k]
 
@@ -718,6 +831,15 @@ def link_follow_up_events(announcements: list[dict]) -> dict[str, int]:
             ann["unlinkedFollowUp"] = False
             stats["alreadyLinked"] += 1
             continue
+        if not existing_parent and str(ann.get("parentReferenceStatus") or "") in (
+            "PARENT_QUARANTINED_UNLINKED",
+            "PARENT_NOT_FOUND",
+            "CYCLE_BROKEN",
+            "ALIAS_CYCLE_BROKEN",
+        ):
+            ann["unlinkedFollowUp"] = True
+            stats["unlinkedFollowUp"] += 1
+            continue
 
         a_inst = str(ann.get("institutionId") or canonical_source_id(ann.get("sourceId") or "")).lower()
         a_title = str(ann.get("title") or "")
@@ -760,7 +882,551 @@ def link_follow_up_events(announcements: list[dict]) -> dict[str, int]:
             ann["unlinkedFollowUp"] = False
             stats["linkedDeterministically"] += 1
         else:
+            stale_ref = str(ann.get("parentAnnouncementId") or ann.get("linkedRecruitmentId") or "").strip()
+            if stale_ref and stale_ref not in parents_by_id:
+                ann.setdefault("originalParentAnnouncementId", stale_ref)
             ann["parentAnnouncementId"] = None
+            ann["linkedRecruitmentId"] = None
             ann["unlinkedFollowUp"] = True
             stats["unlinkedFollowUp"] += 1
+    return stats
+
+
+_EXCLUDED_NON_RECRUITMENT_REASONS = frozenset({
+    "INTERNAL_PERSONNEL_TRANSFER",
+    "INTERNAL_APPOINTMENT",
+    "EXISTING_EMPLOYEE_NOTICE",
+    "UNRELATED_LEGISLATION",
+    "UNRELATED_NEWS",
+    "GENERAL_INFORMATION",
+    "DEPENDENT_ON_QUARANTINED_PARENT",
+})
+
+_INDEPENDENT_EXTERNAL_RECRUITMENT_RE = re.compile(
+    r"(kpss[- ]?\d{4}/[12]|merkezi\s+yerleştirme|tercih\s+kılavuzu|"
+    r"\b\d{1,5}\s*(?:sürekli|daimi|geçici|sözleşmeli|kadrolu)\s+(?:işçi|personel|mühendis|memur|bilişim|sağlık|büro|destek)|"
+    r"açıktan\s+atama\s+ilan|ilk\s+defa\s+atama)",
+    re.I,
+)
+
+
+def _resolve_alias_chain(ref_id: str, alias_map: dict[str, str]) -> tuple[str, bool]:
+    """Döngü korumalı alias çözümleyici: (resolved_id, cycle_detected)."""
+    curr = ref_id
+    visited: set[str] = set()
+    while curr in alias_map:
+        if curr in visited:
+            return curr, True
+        visited.add(curr)
+        nxt = str(alias_map[curr] or "").strip()
+        if not nxt or nxt == curr:
+            break
+        curr = nxt
+    return curr, False
+
+
+def _is_confirmed_non_recruitment_removal(rec: dict | None) -> bool:
+    if not rec:
+        return False
+    reason = str(rec.get("reason") or "").upper().removeprefix("EXCLUDED_")
+    triage = str(rec.get("triageDisposition") or "").upper()
+    return (reason in _EXCLUDED_NON_RECRUITMENT_REASONS) or triage.startswith("QUARANTINE_")
+
+
+def _has_independent_external_recruitment_evidence(ann: dict) -> bool:
+    text = f"{ann.get('title') or ''} {ann.get('summary') or ''}"
+    if _INDEPENDENT_EXTERNAL_RECRUITMENT_RE.search(text):
+        return True
+    quota = ann.get("totalQuota")
+    try:
+        if quota is not None and int(quota) > 0 and _get_ann_event(ann) == "ORIGINAL_RECRUITMENT":
+            return True
+    except (TypeError, ValueError):
+        pass
+    return False
+
+
+def _count_orphan_references(
+    announcements: list[dict],
+    positions: list[dict],
+    alias_map: dict[str, str],
+) -> dict[str, int]:
+    retained_ids = {str(a.get("id")) for a in announcements if a.get("id")}
+    valid_parent_ids = {
+        str(a.get("id"))
+        for a in announcements
+        if a.get("id") and _get_ann_event(a) == "ORIGINAL_RECRUITMENT"
+    }
+    orphan_ann_refs = 0
+    for a in announcements:
+        aid = str(a.get("id") or "")
+        ev = _get_ann_event(a)
+        parent_ref = str(a.get("parentAnnouncementId") or "").strip()
+        linked_ref = str(a.get("linkedRecruitmentId") or "").strip()
+        cid_ref = str(a.get("campaignId") or "").strip()
+        is_orphan = False
+        for ref in (parent_ref, linked_ref):
+            if not ref:
+                continue
+            if ref == aid:
+                is_orphan = True
+            elif ev in _FOLLOW_UP_LINK_EVENTS and ref not in valid_parent_ids:
+                is_orphan = True
+            elif ref not in retained_ids:
+                is_orphan = True
+        if cid_ref and cid_ref != aid and cid_ref not in retained_ids:
+            is_orphan = True
+        if is_orphan:
+            orphan_ann_refs += 1
+
+    orphan_pos_refs = sum(
+        1 for p in positions if str(p.get("announcementId") or "") not in retained_ids
+    )
+    dangling_aliases = 0
+    for k, v in alias_map.items():
+        resolved, cycle = _resolve_alias_chain(str(v), alias_map)
+        if cycle or not resolved or resolved == str(k) or resolved not in retained_ids:
+            dangling_aliases += 1
+
+    return {
+        "orphanAnnouncementReferences": orphan_ann_refs,
+        "orphanPositionReferences": orphan_pos_refs,
+        "danglingAliases": dangling_aliases,
+        "total": orphan_ann_refs + orphan_pos_refs + dangling_aliases,
+    }
+
+
+def _detect_parent_cycle(
+    start_id: str,
+    target_ref: str,
+    by_id: dict[str, dict],
+    alias_map: dict[str, str],
+) -> bool:
+    visited = {start_id}
+    curr = target_ref
+    while curr:
+        resolved, alias_cycle = _resolve_alias_chain(curr, alias_map)
+        if alias_cycle or resolved in visited:
+            return True
+        visited.add(resolved)
+        node = by_id.get(resolved)
+        if not node:
+            return False
+        nxt = str(node.get("parentAnnouncementId") or node.get("linkedRecruitmentId") or "").strip()
+        curr = nxt
+    return False
+
+
+def enforce_referential_integrity(
+    announcements: list[dict],
+    positions: list[dict],
+    *,
+    removed_records: list[dict] | None = None,
+    alias_map: dict[str, str] | None = None,
+    tombstones: set[str] | None = None,
+) -> tuple[list[dict], list[dict], dict[str, str], dict[str, int | list[dict]]]:
+    """
+    Evrensel, idempotent referans bütünlüğü geçişi:
+    - Sınıflandırma, karantina, tekilleştirme ve alias çözümlemesi sonrasında çalışır.
+    - Ebeveyni karantinaya alınmış bağımlı takip duyurularını:
+      * Yalnızca dışlanan alım dışı kampanyaya ait olduğu doğrulanıyorsa karantinaya alır
+        (`DEPENDENT_ON_QUARANTINED_PARENT`).
+      * Aksi hâlde `REVIEW_UNLINKED_FOLLOW_UP` olarak korur, geçersiz aktif referansı
+        temizler ve özgün referansı `originalParentAnnouncementId` alanında saklar.
+    - Eksik/yetim ebeveyn referanslarını temizleyip denetim izini korur.
+    - Alias üzerinden eşleşen ebeveynleri kanonik ID'ye taşır; sarkık (dangling) alias'ları siler.
+    - Döngüsel ebeveyn zincirlerini (`A -> A`, `A -> B -> A`) kırar.
+    - `REVIEW_EVENT_IDENTITY_CONFLICT` kayıtlarını ve kanıtlarını asla birleştirmez, korur.
+    """
+    aliases_in = dict(alias_map or {})
+    removed_by_id: dict[str, dict] = {
+        str(r["id"]): dict(r)
+        for r in (removed_records or [])
+        if isinstance(r, dict) and r.get("id")
+    }
+    tombstone_set = {str(x) for x in (tombstones or set()) if x}
+
+    before_counts = _count_orphan_references(announcements, positions, aliases_in)
+
+    retained: list[dict] = [dict(a) for a in announcements if a.get("id")]
+    quarantined_dependents: list[dict] = []
+    unlinked_orphans: list[dict] = []
+    aliased_resolved_count = 0
+    cycles_broken_count = 0
+
+    changed = True
+    pass_guard = 0
+    while changed and pass_guard < 16:
+        pass_guard += 1
+        changed = False
+        by_id = {str(a["id"]): a for a in retained}
+        valid_parent_ids = {
+            str(a["id"]) for a in retained if _get_ann_event(a) == "ORIGINAL_RECRUITMENT"
+        }
+        next_retained: list[dict] = []
+
+        for ann in retained:
+            aid = str(ann["id"])
+            ev = _get_ann_event(ann)
+            is_follow_up = ev in _FOLLOW_UP_LINK_EVENTS
+            is_identity_conflict = (
+                ann.get("eventIdentityStatus") == "IDENTITY_CONFLICT_REVIEW_REQUIRED"
+                or ann.get("triageDisposition") == "REVIEW_EVENT_IDENTITY_CONFLICT"
+            )
+            raw_parent = str(ann.get("parentAnnouncementId") or "").strip()
+            raw_linked = str(ann.get("linkedRecruitmentId") or "").strip()
+            raw_cid = str(ann.get("campaignId") or "").strip()
+            primary_ref = raw_parent or raw_linked
+
+            if not primary_ref:
+                orig_ref = str(ann.get("originalParentAnnouncementId") or "").strip()
+                if orig_ref and ann.get("parentReferenceStatus") is None:
+                    resolved_orig, orig_cycle = _resolve_alias_chain(orig_ref, aliases_in)
+                    removed_orig = None if orig_cycle else (removed_by_id.get(resolved_orig) or removed_by_id.get(orig_ref))
+                    if (
+                        removed_orig is not None
+                        and _is_confirmed_non_recruitment_removal(removed_orig)
+                        and is_follow_up
+                        and not is_identity_conflict
+                        and not _has_independent_external_recruitment_evidence(ann)
+                    ):
+                        p_reason = str(removed_orig.get("reason") or "EXCLUDED_PARENT")
+                        p_triage = str(removed_orig.get("triageDisposition") or "QUARANTINE_IRRELEVANT")
+                        dep_triage = (
+                            "QUARANTINE_GENERAL_INFO"
+                            if p_triage == "QUARANTINE_GENERAL_INFO"
+                            else "QUARANTINE_IRRELEVANT"
+                        )
+                        dep_rec = {
+                            "id": aid,
+                            "title": ann.get("title"),
+                            "institution": ann.get("officialInstitution"),
+                            "reason": "DEPENDENT_ON_QUARANTINED_PARENT",
+                            "parentAnnouncementId": orig_ref,
+                            "originalParentAnnouncementId": orig_ref,
+                            "parentQuarantineReason": p_reason,
+                            "universalCategory": ann.get("universalCategory"),
+                            "triageDisposition": dep_triage,
+                            "quarantineReason": (
+                                f"Bağlı olduğu ana duyuru ({orig_ref}) alım dışı ({p_reason}) olarak "
+                                "karantinaya alındığı için bu takip duyurusu da karantinaya alındı."
+                            ),
+                            "officialUrl": _get_ann_url(ann),
+                        }
+                        removed_by_id[aid] = dep_rec
+                        tombstone_set.add(aid)
+                        quarantined_dependents.append(dep_rec)
+                        changed = True
+                        continue
+                    status_tag = (
+                        "PARENT_QUARANTINED_UNLINKED"
+                        if (removed_orig is not None or (not orig_cycle and (resolved_orig in tombstone_set or orig_ref in tombstone_set)))
+                        else "PARENT_NOT_FOUND"
+                    )
+                    ann["parentReferenceStatus"] = status_tag
+                    if removed_orig is not None:
+                        ann["parentQuarantineReason"] = str(removed_orig.get("reason") or "EXCLUDED_PARENT")
+                    if is_follow_up:
+                        ann["unlinkedFollowUp"] = True
+                        if not is_identity_conflict:
+                            ann["triageDisposition"] = "REVIEW_UNLINKED_FOLLOW_UP"
+                    unlinked_orphans.append({
+                        "id": aid,
+                        "title": ann.get("title"),
+                        "originalParentAnnouncementId": orig_ref,
+                        "status": status_tag,
+                    })
+                    changed = True
+
+                if raw_cid and raw_cid != aid and raw_cid not in by_id:
+                    resolved_cid, cid_cycle = _resolve_alias_chain(raw_cid, aliases_in)
+                    if not cid_cycle and resolved_cid in by_id:
+                        ann["campaignId"] = by_id[resolved_cid].get("campaignId") or resolved_cid
+                        aliased_resolved_count += 1
+                    else:
+                        ann.setdefault("originalCampaignId", raw_cid)
+                        ann["campaignId"] = aid
+                    changed = True
+                next_retained.append(ann)
+                continue
+
+            # 1. Alias çözümlemesi ve alias döngüsü kontrolü
+            resolved_ref, alias_cycle = _resolve_alias_chain(primary_ref, aliases_in)
+            if alias_cycle:
+                ann.setdefault("originalParentAnnouncementId", primary_ref)
+                ann["parentAnnouncementId"] = None
+                ann["linkedRecruitmentId"] = None
+                ann["campaignId"] = aid
+                ann["parentReferenceStatus"] = "ALIAS_CYCLE_BROKEN"
+                if is_follow_up:
+                    ann["unlinkedFollowUp"] = True
+                    if not is_identity_conflict:
+                        ann["triageDisposition"] = "REVIEW_UNLINKED_FOLLOW_UP"
+                cycles_broken_count += 1
+                unlinked_orphans.append({
+                    "id": aid,
+                    "title": ann.get("title"),
+                    "originalParentAnnouncementId": primary_ref,
+                    "status": "ALIAS_CYCLE_BROKEN",
+                })
+                changed = True
+                next_retained.append(ann)
+                continue
+
+            # 2. Döngü / öz-referans kontrolü
+            if primary_ref == aid or resolved_ref == aid or _detect_parent_cycle(aid, resolved_ref, by_id, aliases_in):
+                ann.setdefault("originalParentAnnouncementId", primary_ref)
+                ann["parentAnnouncementId"] = None
+                ann["linkedRecruitmentId"] = None
+                ann["campaignId"] = aid
+                ann["parentReferenceStatus"] = "CYCLE_BROKEN"
+                if is_follow_up:
+                    ann["unlinkedFollowUp"] = True
+                    if not is_identity_conflict:
+                        ann["triageDisposition"] = "REVIEW_UNLINKED_FOLLOW_UP"
+                cycles_broken_count += 1
+                unlinked_orphans.append({
+                    "id": aid,
+                    "title": ann.get("title"),
+                    "originalParentAnnouncementId": primary_ref,
+                    "status": "CYCLE_BROKEN",
+                })
+                changed = True
+                next_retained.append(ann)
+                continue
+
+            # 3. Geçerli korunan ebeveyn kontrolü
+            parent_valid = (
+                resolved_ref in valid_parent_ids if is_follow_up else resolved_ref in by_id
+            )
+            if parent_valid:
+                target_parent = by_id[resolved_ref]
+                if resolved_ref != primary_ref:
+                    ann.setdefault("aliasedFromParentId", primary_ref)
+                    aliased_resolved_count += 1
+                    changed = True
+                if raw_parent != resolved_ref or raw_linked != resolved_ref:
+                    ann["parentAnnouncementId"] = resolved_ref
+                    ann["linkedRecruitmentId"] = resolved_ref
+                    changed = True
+                target_cid = str(target_parent.get("campaignId") or resolved_ref)
+                if raw_cid != target_cid:
+                    ann["campaignId"] = target_cid
+                    changed = True
+                if is_follow_up and ann.get("unlinkedFollowUp") is not False:
+                    ann["unlinkedFollowUp"] = False
+                next_retained.append(ann)
+                continue
+
+            # 4. Ebeveyn karantinaya alınmış mı?
+            removed_parent = removed_by_id.get(resolved_ref) or removed_by_id.get(primary_ref)
+            parent_was_tombstoned = (resolved_ref in tombstone_set) or (primary_ref in tombstone_set)
+
+            if (
+                removed_parent is not None
+                and _is_confirmed_non_recruitment_removal(removed_parent)
+                and is_follow_up
+                and not is_identity_conflict
+                and not _has_independent_external_recruitment_evidence(ann)
+            ):
+                p_reason = str(removed_parent.get("reason") or "EXCLUDED_PARENT")
+                p_triage = str(removed_parent.get("triageDisposition") or "QUARANTINE_IRRELEVANT")
+                dep_triage = (
+                    "QUARANTINE_GENERAL_INFO"
+                    if p_triage == "QUARANTINE_GENERAL_INFO"
+                    else "QUARANTINE_IRRELEVANT"
+                )
+                dep_rec = {
+                    "id": aid,
+                    "title": ann.get("title"),
+                    "institution": ann.get("officialInstitution"),
+                    "reason": "DEPENDENT_ON_QUARANTINED_PARENT",
+                    "parentAnnouncementId": primary_ref,
+                    "originalParentAnnouncementId": primary_ref,
+                    "parentQuarantineReason": p_reason,
+                    "universalCategory": ann.get("universalCategory"),
+                    "triageDisposition": dep_triage,
+                    "quarantineReason": (
+                        f"Bağlı olduğu ana duyuru ({primary_ref}) alım dışı ({p_reason}) olarak "
+                        "karantinaya alındığı için bu takip duyurusu da karantinaya alındı."
+                    ),
+                    "officialUrl": _get_ann_url(ann),
+                }
+                removed_by_id[aid] = dep_rec
+                tombstone_set.add(aid)
+                quarantined_dependents.append(dep_rec)
+                changed = True
+                continue
+
+            # 5. Eksik / doğrulanamayan / bağımsız kanıtlı ebeveyn -> koru, aktif ref temizle, denetim izi tut
+            status_tag = (
+                "PARENT_QUARANTINED_UNLINKED"
+                if (removed_parent is not None or parent_was_tombstoned)
+                else "PARENT_NOT_FOUND"
+            )
+            ann.setdefault("originalParentAnnouncementId", primary_ref)
+            ann["parentAnnouncementId"] = None
+            ann["linkedRecruitmentId"] = None
+            ann["campaignId"] = aid
+            ann["parentReferenceStatus"] = status_tag
+            if removed_parent is not None:
+                ann["parentQuarantineReason"] = str(removed_parent.get("reason") or "EXCLUDED_PARENT")
+            if is_follow_up:
+                ann["unlinkedFollowUp"] = True
+                if not is_identity_conflict:
+                    ann["triageDisposition"] = "REVIEW_UNLINKED_FOLLOW_UP"
+            unlinked_orphans.append({
+                "id": aid,
+                "title": ann.get("title"),
+                "originalParentAnnouncementId": primary_ref,
+                "status": status_tag,
+            })
+            changed = True
+            next_retained.append(ann)
+
+        retained = next_retained
+
+    # 6. Son retained kümesine göre kimlik çakışması partner listelerini temizle (çelişki durumunu bozmadan)
+    final_by_id = {str(a["id"]): a for a in retained}
+    final_ids = set(final_by_id.keys())
+    for ann in retained:
+        partners = ann.get("identityConflictPartnerIds")
+        if isinstance(partners, list):
+            clean_partners = [str(pid) for pid in partners if str(pid) in final_ids and str(pid) != str(ann["id"])]
+            ann["identityConflictPartnerIds"] = clean_partners
+
+    # 7. Sarkık (dangling) alias kayıtlarını temizle
+    clean_aliases: dict[str, str] = {}
+    dangling_aliases_removed = 0
+    for k, v in sorted(aliases_in.items()):
+        ks = str(k).strip()
+        vs = str(v).strip()
+        if not ks or not vs:
+            dangling_aliases_removed += 1
+            continue
+        resolved, alias_cycle = _resolve_alias_chain(vs, aliases_in)
+        if alias_cycle or not resolved or resolved == ks or resolved not in final_ids or resolved in tombstone_set:
+            dangling_aliases_removed += 1
+            continue
+        clean_aliases[ks] = resolved
+
+    # 8. Yetim pozisyonları çıkar, kalanların announcementId ve campaignId alanlarını eşitle
+    clean_positions: list[dict] = []
+    dropped_orphan_positions = 0
+    for raw_p in positions:
+        p = dict(raw_p)
+        orig_aid = str(p.get("announcementId") or "").strip()
+        resolved_aid, p_cycle = _resolve_alias_chain(orig_aid, clean_aliases)
+        if p_cycle or resolved_aid not in final_by_id:
+            dropped_orphan_positions += 1
+            continue
+        p["announcementId"] = resolved_aid
+        p["campaignId"] = final_by_id[resolved_aid].get("campaignId") or resolved_aid
+        clean_positions.append(p)
+
+    after_counts = _count_orphan_references(retained, clean_positions, clean_aliases)
+    audit = {
+        "orphanReferencesBefore": before_counts["total"],
+        "orphanReferencesAfter": after_counts["total"],
+        "orphanBreakdownBefore": before_counts,
+        "orphanBreakdownAfter": after_counts,
+        "quarantinedDependentEventsCount": len(quarantined_dependents),
+        "quarantinedDependentEvents": quarantined_dependents,
+        "unlinkedOrphanedFollowUpsCount": len(unlinked_orphans),
+        "unlinkedOrphanedFollowUps": unlinked_orphans,
+        "aliasedParentReferencesResolvedCount": aliased_resolved_count,
+        "circularReferencesBrokenCount": cycles_broken_count,
+        "danglingAliasesRemovedCount": dangling_aliases_removed,
+        "droppedOrphanPositionsCount": dropped_orphan_positions,
+    }
+    return retained, clean_positions, clean_aliases, audit
+
+
+def detect_event_identity_conflicts(announcements: list[dict]) -> dict[str, int]:
+    """
+    Aynı kurum + aynı olay türü + aynı normalize başlığa sahip fakat birleştirilmemiş kayıtları denetler:
+    - En az bir doğrulanmış ayırt edici alan farklıysa (exam_date, parent_campaign_id, doc_ref,
+      veya exam_date eşit değilken farklı publication_date):
+      -> `eventIdentityStatus = "DISTINCT_EVENT_VERIFIED"` (ikisi de ayrı olay olarak korunur).
+    - Farklı kanonik non-root URL'lere sahip (ör. `duyuru-1/` ve `duyuru-3/`) ancak ayırt edici
+      resmî kanıt eksikse (exam_date / doc_ref / parent_campaign_id / publication_date çelişkisi yok):
+      -> İkisi de BİRLEŞTİRİLMEZ; `eventIdentityStatus = "IDENTITY_CONFLICT_REVIEW_REQUIRED"`,
+         `identityConflictPartnerIds` ve Türkçe `identityConflictReason` ile inceleme kuyruğuna alınır.
+    """
+    buckets: dict[tuple[str, str, str], list[tuple[dict, dict[str, str]]]] = {}
+    for ann in announcements:
+        ev = _get_ann_event(ann)
+        if ev not in _EXAM_IDENTITY_EVENTS:
+            continue
+        ann.pop("eventIdentityStatus", None)
+        ann.pop("identityConflictPartnerIds", None)
+        ann.pop("identityConflictReason", None)
+        ident = extract_event_identity(ann)
+        if not ident["norm_inst"] or not ident["title_norm"]:
+            continue
+        key = (ident["norm_inst"], ev, ident["title_norm"])
+        buckets.setdefault(key, []).append((ann, ident))
+
+    stats = {
+        "distinctEventsVerifiedCount": 0,
+        "identityConflictRecordsCount": 0,
+        "identityConflictGroupsCount": 0,
+    }
+    for key, members in buckets.items():
+        if len(members) < 2:
+            continue
+        # Tüm çiftler arasında doğrulanmış ayırt edici kanıt olup olmadığını denetle
+        group_has_ambiguous = False
+        ambiguous_partners: dict[str, set[str]] = {}
+        distinct_ids: set[str] = set()
+        for i in range(len(members)):
+            ann_i, id_i = members[i]
+            for j in range(i + 1, len(members)):
+                ann_j, id_j = members[j]
+                diff_reasons: list[str] = []
+                if id_i["exam_date"] and id_j["exam_date"] and id_i["exam_date"] != id_j["exam_date"]:
+                    diff_reasons.append(f"sınav tarihi ({id_i['exam_date']} != {id_j['exam_date']})")
+                if id_i["parent_campaign_id"] and id_j["parent_campaign_id"] and id_i["parent_campaign_id"] != id_j["parent_campaign_id"]:
+                    diff_reasons.append(f"ana kampanya ({id_i['parent_campaign_id']} != {id_j['parent_campaign_id']})")
+                if id_i["doc_ref"] and id_j["doc_ref"] and id_i["doc_ref"] != id_j["doc_ref"]:
+                    diff_reasons.append(f"belge no ({id_i['doc_ref']} != {id_j['doc_ref']})")
+                if (
+                    id_i["publication_date"]
+                    and id_j["publication_date"]
+                    and id_i["publication_date"] != id_j["publication_date"]
+                    and not (id_i["exam_date"] and id_i["exam_date"] == id_j["exam_date"])
+                ):
+                    diff_reasons.append(f"yayın tarihi ({id_i['publication_date']} != {id_j['publication_date']})")
+
+                if diff_reasons:
+                    distinct_ids.add(id_i["id"])
+                    distinct_ids.add(id_j["id"])
+                else:
+                    group_has_ambiguous = True
+                    ambiguous_partners.setdefault(id_i["id"], set()).add(id_j["id"])
+                    ambiguous_partners.setdefault(id_j["id"], set()).add(id_i["id"])
+
+        if group_has_ambiguous:
+            stats["identityConflictGroupsCount"] += 1
+            suffixes = sorted({id_m["url_sequence_token"] for _, id_m in members if id_m["url_sequence_token"]})
+            suffix_note = f" (URL sonekleri: {', '.join(suffixes)})" if suffixes else ""
+            for ann_m, id_m in members:
+                mid = id_m["id"]
+                if mid in ambiguous_partners:
+                    ann_m["eventIdentityStatus"] = "IDENTITY_CONFLICT_REVIEW_REQUIRED"
+                    ann_m["identityConflictPartnerIds"] = sorted(ambiguous_partners[mid])
+                    ann_m["identityConflictReason"] = (
+                        f"Aynı kurum ve başlığa sahip farklı resmî URL kayıtları{suffix_note}; "
+                        "sınav tarihi, belge numarası, yayın tarihi veya ana kampanya kanıtı eksik olduğu için "
+                        "birleştirilmedi ve olay kimliği inceleme kuyruğuna alındı."
+                    )
+                    stats["identityConflictRecordsCount"] += 1
+                elif mid in distinct_ids:
+                    ann_m["eventIdentityStatus"] = "DISTINCT_EVENT_VERIFIED"
+                    stats["distinctEventsVerifiedCount"] += 1
+        else:
+            for ann_m, id_m in members:
+                if id_m["id"] in distinct_ids:
+                    ann_m["eventIdentityStatus"] = "DISTINCT_EVENT_VERIFIED"
+                    stats["distinctEventsVerifiedCount"] += 1
     return stats
