@@ -419,6 +419,7 @@ def process_queue(queue: PersistentDocumentQueue, now: datetime, opener=None, bu
             "maxDocumentSteps": max_steps, "maxPagesPerBatch": batch_pages,
             "candidateEvidencePages": sum(bool(e.get("positionCandidates") or e.get("ek1Candidates")) for it in queue.items.values() for e in (it.get("page_evidence") or {}).values()), "turAvailable": bool(env.get("tur_available")),
             "ocrReady": bool(env.get("ocr_ready")),
+            "stage584ReviewReport": build_review_report(queue),
             "pagesProcessed": sum(len(it.get("page_evidence") or {}) for it in queue.items.values()),
             **queue.build_health_summary()}
 
@@ -466,3 +467,32 @@ def merge_queue_listings(queue: PersistentDocumentQueue, announcements: dict, to
                 record.pop("stage582PositionCandidates", None)
         enforce_listing_review(record, now.isoformat())
         announcements[aid] = record
+
+
+def build_review_report(queue):
+    """Page-scoped evidence, not a verified position or a notification trigger."""
+    rows = []
+    for aid, it in sorted(queue.items.items()):
+        listing = it.get("listing") or {}
+        digest = it.get("document_sha256") or ""
+        if not is_stage58_listing(listing) or aid != listing.get("id") or not re.fullmatch(r"[0-9a-f]{64}", digest):
+            continue
+        total = it.get("total_pages")
+        if type(total) is not int or total < 1:
+            continue
+        ev = it.get("page_evidence") or {}
+        for n in range(1, min(total, MAX_PAGES)+1):
+            e = ev.get(str(n)) or {}
+            candidates = safe_ek1_candidates(e.get("ek1Candidates"), n) if e.get("ek1EvidenceVersion") == EK1_VERSION else []
+            if not candidates and e.get("positionEvidenceVersion") == 1:
+                raw = e.get("positionCandidates") or []
+                if isinstance(raw, list) and len(raw) == 1:
+                    c = raw[0]
+                    if isinstance(c, dict) and c.get("title") in ROLES and type(c.get("quota")) is int and 1 <= c["quota"] <= 5000 and c.get("page") == n and c.get("method") in {"NATIVE_TEXT", "OCR_TESSERACT_TSV"}:
+                        candidates = [{k:c[k] for k in ("title", "quota", "page", "method")}]
+            for c in candidates:
+                rows.append({**c, "announcementId": aid, "documentSha256": digest,
+                             "sourceUrl": listing["originalDocumentUrl"], "documentPagesTotal": total,
+                             "verificationStatus": "REVIEW_REQUIRED", "notifyPolicy": "NONE",
+                             "requirementsStatus": "UNKNOWN"})
+    return {"schemaVersion": 1, "candidateCount": len(rows), "verifiedPositionCount": 0, "candidates": rows}
