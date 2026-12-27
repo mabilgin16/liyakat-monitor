@@ -50,6 +50,7 @@ from collector.dedup_and_validation import (
     canonical_recruitment_key,
     canonical_source_id,
     enforce_referential_integrity,
+    _count_orphan_references,
     extract_genuine_verified_timestamp,
     has_explicit_time,
     normalize_canonical_url,
@@ -1146,6 +1147,12 @@ def run_collection_cycle(
             }
 
         valid, quarantine_reasons = validate_snapshot_for_publication(candidate_snapshot, previous_snapshot)
+        final_refs = _count_orphan_references(candidate_snapshot["announcements"],
+                                              candidate_snapshot["positions"], reconciled_aliases)
+        if final_refs["total"]:
+            valid = False
+            quarantine_reasons.append("REFERENTIAL_INTEGRITY_FAILED")
+
         if not valid:
             # Karantina: önceki doğrulanmış snapshot ve sürüm ASLA ezilmez; ancak dışlanan gürültü ID'leri tombstone olarak saklanır
             quar_ids = {str(q["id"]) for q in quarantined_records if q.get("id")} | reconciled_removed_ids

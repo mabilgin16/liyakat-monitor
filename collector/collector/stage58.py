@@ -6,6 +6,7 @@ The public snapshot contains listing-level evidence, not eligibility-grade OCR.
 from __future__ import annotations
 
 import hashlib
+import re
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -162,13 +163,24 @@ def register_listing(queue: PersistentDocumentQueue, record: dict) -> None:
     it["listing"] = record
 
 
-def sync_portals(queue: PersistentDocumentQueue, now: datetime, opener=None, budget_seconds=150) -> dict:
+def sync_portals(queue: PersistentDocumentQueue, now: datetime, opener=None, budget_seconds=240) -> dict:
     """Check child province pages on each due pass, even if root map counts are unchanged."""
     reports = {}
     # Separate budgets avoid one portal consuming both feeds' allocation.
     for sid, collector in ((SOURCE_SLOT, collect_iskur_portal), ("iskur_kamu_memur", collect_iskur_kamu_memur)):
-        client = IskurHttpClient(timeout_seconds=8, max_retries=0, deadline=time.monotonic()+budget_seconds/2, opener=opener)
-        result = collector(fetch_pdfs=False, client=client, require_complete_map=True)
+        client = IskurHttpClient(timeout_seconds=12, max_retries=0, min_interval_seconds=0.20,
+                                 deadline=time.monotonic()+budget_seconds/2, opener=opener)
+        schedule = queue.province_schedule.setdefault(sid, {})
+        result = collector(fetch_pdfs=False, client=client, require_complete_map=True,
+                           max_workers=6, previous_state={"province_schedule": schedule})
+        for plate, status in result.get("province_statuses", {}).items():
+            label = status.get("status")
+            # Root failure and missing entries are not child attempts.
+            if status.get("slug") and label not in {"DEFERRED_BUDGET", "UNKNOWN_MAP_MISSING"}:
+                entry = schedule.setdefault(plate, {})
+                entry.update(last_attempt=now.isoformat(), status=label)
+                if label in {"CHECKED_WITH_LISTINGS", "VERIFIED_EMPTY", "VERIFIED_EMPTY_FROM_MAP"}:
+                    entry["last_success"] = now.isoformat()
         accepted = 0
         invalid = 0
         for item in result.get("items") or []:
@@ -196,6 +208,39 @@ def _age_hours(value: str | None, now: datetime) -> float:
         return float("inf")
 
 
+# Bounded allowlist prevents personal names or arbitrary OCR strings from entering state.
+ROLES = ("Büro Personeli", "Destek Personeli", "Temizlik Görevlisi", "Güvenlik Görevlisi",
+         "Özel Güvenlik Görevlisi", "Sağlık Teknikeri", "Tekniker", "Teknisyen", "Şoför",
+         "İşçi", "Aşçı", "Memur", "Mühendis", "Hemşire", "Elektrikçi", "Sekreter")
+def _role_candidates(page):
+    # Evidence only: explicit title and explicit integer quota on the same page.
+    # OCR can suggest a candidate, but cannot establish a verified vacancy.
+    method = page.get("method")
+    if method not in {"NATIVE_TEXT", "OCR_TESSERACT_TSV"}:
+        return []
+    if method == "OCR_TESSERACT_TSV" and (page.get("mean_confidence") or 0) < 90:
+        return []
+    from .iskur_nationwide_adapter import tr_normalize
+    roles = {tr_normalize(r): r for r in ROLES}
+    titles, quotas = [], []
+    for line in page.get("text", "").splitlines():
+        if ":" not in line:
+            continue
+        lhs, rhs = line.split(":", 1)
+        # Preserve punctuation on the quantity side, reject fractions/negative values.
+        lhs = tr_normalize(lhs)
+        line = lhs + ":" + (rhs.strip() if lhs in {"acik is sayisi", "kontenjan", "alinacak kisi sayisi", "personel sayisi"} else tr_normalize(rhs))
+        m = re.fullmatch(r"(?:meslek(?: adi)?|unvan|pozisyon(?: adi)?|kadro(?: unvani)?)\s*:\s*(.+)", line)
+        if m:
+            titles.append(roles.get(m[1]))
+        m = re.fullmatch(r"(?:acik is sayisi|kontenjan|alinacak kisi sayisi|personel sayisi)\s*:\s*([0-9]{1,4})", line)
+        if m:
+            quotas.append(int(m[1]))
+    if len(titles) != 1 or len(quotas) != 1 or not titles[0] or not 1 <= quotas[0] <= 5000:
+        return []
+    return [{"title": titles[0], "quota": quotas[0], "method": method, "page": page["page_number"]}]
+
+
 def _page_evidence(extracted: dict, page: dict) -> dict:
     """Only non-personal candidate evidence, never raw OCR text/emails/names."""
     kpss = extracted.get("kpss") or {}
@@ -211,23 +256,30 @@ def _page_evidence(extracted: dict, page: dict) -> dict:
         "evidenceCount": extracted.get("evidence_count", 0),
         "unresolved": extracted.get("unresolved_fields", []),
         "grade": "REVIEW_REQUIRED",
+        "positionEvidenceVersion": 1,
+        "positionCandidates": _role_candidates(page),
     }
 
 
-def process_queue(queue: PersistentDocumentQueue, now: datetime, opener=None, budget_seconds=180,
-                  max_steps=6, processor=process_pdf_document, environment=None) -> dict:
-    """Resume one page per document per cycle; revisit changed PDFs via conditional GET.
+def process_queue(queue: PersistentDocumentQueue, now: datetime, opener=None, budget_seconds=420,
+                  max_steps=24, processor=process_pdf_document, environment=None, batch_pages=3) -> dict:
+    """Resume bounded consecutive pages per document; revisit changed PDFs via conditional GET.
     No candidate field is published as a verified vacancy, score or eligibility rule.
     """
     end = time.monotonic() + budget_seconds
     env = probe_ocr_environment() if environment is None else environment
-    client = IskurHttpClient(timeout_seconds=8, max_retries=0, deadline=end, opener=opener)
-    revision = "|".join(("stage58-v1", PIPELINE_VERSION, PREPROCESS_VERSION, PARSER_VERSION, str(env.get("tesseract_version")), str(env.get("tur_available"))))
+    client = IskurHttpClient(timeout_seconds=12, max_retries=0, min_interval_seconds=0.20, deadline=end, opener=opener)
+    revision = "|".join(("stage58-v1", PIPELINE_VERSION, PREPROCESS_VERSION, PARSER_VERSION))
+    # Tool availability/version changes are diagnostics, not reasons to erase good pages.
+    # A true parser algorithm change still triggers an explicit reprocess.
     eligible = []
     for it in queue.items.values():
         if not it.get("listing") or not is_stage58_listing(it["listing"]):
             continue
-        if it.get("processing_revision") != revision:
+        old_revision = it.get("processing_revision") or ""
+        if old_revision.startswith(revision + "|"):
+            it["processing_revision"] = revision  # migrate Stage 5.8 / 5.8.1 in place
+        elif old_revision != revision:
             it.update(processing_revision=revision, page_evidence={}, next_page=1, attempts=0,
                       status="PENDING_OCR", stage="ANNOUNCEMENT_DISCOVERED")
         # Retry exhausted entries after a cooldown; incomplete entries resume even on root 304.
@@ -238,15 +290,38 @@ def process_queue(queue: PersistentDocumentQueue, now: datetime, opener=None, bu
         if status == "RETRY_SCHEDULED" and age < 0.25:
             continue
         eligible.append(it)
+    def deadline_key(it):
+        raw = it.get("deadline_iso")
+        try:
+            dt = datetime.fromisoformat(raw)
+            if len(raw) == 10:
+                dt = dt.replace(hour=23, minute=59, second=59, tzinfo=TZ)
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=TZ)
+            return dt.timestamp()
+        except (TypeError, ValueError, OverflowError, OSError):
+            return float("inf")
     def priority(it):
-        deadline = it.get("deadline_iso") or "9999-12-31"
-        expired = deadline[:10] < now.astimezone(TZ).date().isoformat()
-        # Rotate oldest attempted first, favor active near-deadline when newly pending.
-        return (expired, it.get("last_attempt_iso") or "", deadline, it["doc_key"])
+        deadline = deadline_key(it)
+        expired = deadline < now.timestamp()
+        done = it.get("status") in {"COMPLETED", "FAILED"}
+        return (expired, done, deadline, it.get("last_attempt_iso") or "", it["doc_key"])
     eligible.sort(key=priority)
+    # Reserve one of each six slots for oldest work, avoiding permanent starvation.
+    # First five always follow actual Istanbul deadline ordering.
+    ranked = []
+    while eligible:
+        ranked.extend(eligible[:5])
+        eligible = eligible[5:]
+        if eligible:
+            oldest = min(eligible, key=lambda i: (i.get("last_attempt_iso") or "", i.get("enqueued_at_iso") or "", i["doc_key"]))
+            eligible.remove(oldest)
+            ranked.append(oldest)
+    eligible = ranked
     steps = 0
+    pages_this_run = 0
     for it in eligible[:max_steps]:
-        if time.monotonic() + 12 >= end:
+        if time.monotonic() + 25 >= end:
             break
         key = it["doc_key"]
         url = document_url(it.get("document_url"))
@@ -256,6 +331,12 @@ def process_queue(queue: PersistentDocumentQueue, now: datetime, opener=None, bu
         it["last_attempt_iso"] = now.isoformat()
         completed = bool(it.get("total_pages") and len(it.get("page_evidence") or {}) == it["total_pages"]
                          and int(it.get("next_page", 1)) > it["total_pages"])
+        # Legacy pages retain progress; re-enrich completed documents only when
+        # normally due for recheck, without resetting partially processed PDFs.
+        legacy_complete = completed and any(e.get("positionEvidenceVersion") != 1
+                                            for e in it.get("page_evidence", {}).values())
+        if legacy_complete:
+            completed = False
         if it.get("status") == "FAILED":
             it["attempts"] = 0
         try:
@@ -269,7 +350,7 @@ def process_queue(queue: PersistentDocumentQueue, now: datetime, opener=None, bu
                 raise ValueError("PDF_FETCH_OR_FORMAT_FAILED:" + str(response.get("status")))
             data = response["data"]
             sha = hashlib.sha256(data).hexdigest()
-            if sha != it.get("document_sha256"):
+            if sha != it.get("document_sha256") or legacy_complete:
                 it.update({"document_sha256": sha, "page_evidence": {}, "next_page": 1,
                            "attempts": 0, "stage": "DOCUMENT_RETRIEVED", "status": "PENDING_OCR", "total_pages": None})
                 completed = False
@@ -282,34 +363,46 @@ def process_queue(queue: PersistentDocumentQueue, now: datetime, opener=None, bu
             page_no = int(it.get("next_page", 1))
             if page_no > MAX_PAGES:
                 raise ValueError("DOCUMENT_PAGE_LIMIT_REVIEW_REQUIRED")
-            result = processor(data, source_url=url, limits=OcrLimits(max_pages_per_batch=1,
-                               page_timeout_seconds=8, total_timeout_seconds=30, max_retries=0),
-                               env_probe=env, start_page=page_no, max_pages_override=1)
-            if result.get("total_pages"):
-                it["total_pages"] = result["total_pages"]
-            pages = result.get("pages") or []
-            if not result.get("ok") or len(pages) != 1 or not pages[0].get("ok") or pages[0].get("page_number") != page_no:
+            remaining = end - time.monotonic()
+            count = max(1, min(int(batch_pages), 4, MAX_PAGES - page_no + 1, int(remaining // 20)))
+            # Limit expensive native/OCR subprocesses, and avoid CPU oversubscription.
+            result = processor(data, source_url=url, limits=OcrLimits(max_pages_per_batch=count,
+                               page_timeout_seconds=18, total_timeout_seconds=min(85, max(1, remaining-15)), max_retries=0),
+                               env_probe=env, start_page=page_no, max_pages_override=count)
+            total = result.get("total_pages")
+            if not isinstance(total, int) or isinstance(total, bool) or total < page_no:
                 raise ValueError("PAGE_NOT_PROCESSED")
-            if pages[0].get("method") == "OCR_TESSERACT_TSV" and (
-                (pages[0].get("mean_confidence") or 0) < 55 or not pages[0].get("text", "").strip()
-            ):
+            if it.get("total_pages") not in (None, total):
                 raise ValueError("PAGE_NOT_PROCESSED")
-            extracted = extract_recruitment_record(result)
-            it.setdefault("page_evidence", {})[str(page_no)] = _page_evidence(extracted, pages[0])
-            it["next_page"] = page_no + 1
-            it["attempts"] = 0
-            it["last_error"] = None
-            if page_no >= int(result["total_pages"]):
+            it["total_pages"] = total
+            advanced = 0
+            for page in (result.get("pages") or [])[:count]:
+                if (not page.get("ok") or page.get("page_number") != page_no or page_no > total
+                        or page.get("method") not in {"NATIVE_TEXT", "OCR_TESSERACT_TSV"}
+                        or not page.get("text", "").strip()
+                        or (page.get("method") == "OCR_TESSERACT_TSV" and (page.get("mean_confidence") or 0) < 55)):
+                    break
+                extracted = extract_recruitment_record({**result, "pages": [page]})
+                it.setdefault("page_evidence", {})[str(page_no)] = _page_evidence(extracted, page)
+                page_no += 1
+                advanced += 1
+                pages_this_run += 1
+                it.update(next_page=page_no, attempts=0, last_error=None,
+                          status="PENDING_OCR", stage="PARTIAL_REQUIREMENTS_EXTRACTED")
+                queue.save()
+            if not advanced:
+                raise ValueError("PAGE_NOT_PROCESSED")
+            if page_no > total and set(it["page_evidence"]) == {str(n) for n in range(1, total+1)}:
                 queue.mark_processed(key, stage="REQUIREMENTS_EXTRACTED", sha256=sha)
-            elif page_no >= MAX_PAGES:
+            elif page_no > MAX_PAGES:
                 it.update(status="FAILED", stage="PARTIAL_REVIEW_REQUIRED", last_error="DOCUMENT_PAGE_LIMIT_REVIEW_REQUIRED")
-            else:
-                it.update(status="PENDING_OCR", stage="PARTIAL_REQUIREMENTS_EXTRACTED")
         except Exception as exc:
             # Only fixed diagnostic code; no raw document content or credentials.
             queue.mark_failed(key, str(exc) if isinstance(exc, ValueError) and str(exc).startswith(("PDF_FETCH_OR_FORMAT_FAILED:", "DOCUMENT_PAGE_LIMIT_REVIEW_REQUIRED", "PAGE_NOT_PROCESSED")) else type(exc).__name__)
         queue.save()
-    return {"steps": steps, "turAvailable": bool(env.get("tur_available")),
+    return {"steps": steps, "pagesProcessedThisRun": pages_this_run, "eligibleDocuments": len(eligible),
+            "maxDocumentSteps": max_steps, "maxPagesPerBatch": batch_pages,
+            "candidateEvidencePages": sum(bool(e.get("positionCandidates")) for it in queue.items.values() for e in (it.get("page_evidence") or {}).values()), "turAvailable": bool(env.get("tur_available")),
             "ocrReady": bool(env.get("ocr_ready")),
             "pagesProcessed": sum(len(it.get("page_evidence") or {}) for it in queue.items.values()),
             **queue.build_health_summary()}
@@ -331,5 +424,16 @@ def merge_queue_listings(queue: PersistentDocumentQueue, announcements: dict, to
                 record["documentPagesProcessed"] = len(it.get("page_evidence") or {})
             else:
                 record.pop("documentPagesProcessed", None)
+        # Extracted candidate is separate from canonical positions and quota.
+        # Incomplete, conflicting, or mixed-evidence documents must not advertise a vacancy.
+        record.pop("stage582PositionCandidates", None)
+        ev = it.get("page_evidence") or {}
+        if (it.get("status") == "COMPLETED" and it.get("total_pages")
+                and set(ev) == {str(n) for n in range(1, it["total_pages"]+1)}
+                and all(e.get("positionEvidenceVersion") == 1 for e in ev.values())):
+            candidates = [c for e in ev.values() for c in e.get("positionCandidates", [])]
+            if len(candidates) == 1:
+                record["stage582PositionCandidates"] = [{**candidates[0], "documentSha256": it["document_sha256"],
+                                                         "verificationStatus": "REVIEW_REQUIRED"}]
         enforce_listing_review(record, now.isoformat())
         announcements[aid] = record

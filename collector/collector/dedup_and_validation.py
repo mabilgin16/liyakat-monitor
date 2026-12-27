@@ -1150,7 +1150,7 @@ def enforce_referential_integrity(
                 if raw_cid and raw_cid != aid and raw_cid not in by_id:
                     resolved_cid, cid_cycle = _resolve_alias_chain(raw_cid, aliases_in)
                     if not cid_cycle and resolved_cid in by_id:
-                        ann["campaignId"] = by_id[resolved_cid].get("campaignId") or resolved_cid
+                        ann["campaignId"] = resolved_cid
                         aliased_resolved_count += 1
                     else:
                         ann.setdefault("originalCampaignId", raw_cid)
@@ -1299,6 +1299,19 @@ def enforce_referential_integrity(
     final_by_id = {str(a["id"]): a for a in retained}
     final_ids = set(final_by_id.keys())
     for ann in retained:
+        aid = str(ann["id"])
+        if _get_ann_event(ann) == "ORIGINAL_RECRUITMENT" and not ann.get("parentAnnouncementId") and not ann.get("linkedRecruitmentId"):
+            old_cid = str(ann.get("campaignId") or aid)
+            if old_cid != aid:
+                ann.setdefault("originalCampaignId", old_cid)
+                ann["campaignId"] = aid
+    for ann in retained:
+        aid = str(ann["id"])
+        raw_ref = str(ann.get("parentAnnouncementId") or ann.get("linkedRecruitmentId") or "")
+        if raw_ref in final_ids:
+            ann["campaignId"] = raw_ref
+        elif str(ann.get("campaignId") or aid) not in final_ids:
+            ann["campaignId"] = aid
         partners = ann.get("identityConflictPartnerIds")
         if isinstance(partners, list):
             clean_partners = [str(pid) for pid in partners if str(pid) in final_ids and str(pid) != str(ann["id"])]

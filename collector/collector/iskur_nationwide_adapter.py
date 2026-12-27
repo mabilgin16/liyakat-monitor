@@ -423,8 +423,9 @@ def _province_coverage(statuses):
         "provinces_verified_active": counts.get("CHECKED_WITH_LISTINGS", 0),
         "provinces_verified_empty": counts.get("VERIFIED_EMPTY_FROM_MAP", 0) + counts.get("VERIFIED_EMPTY", 0),
         "provinces_partial": counts.get("COUNT_MISMATCH", 0) + counts.get("LISTINGS_FOUND_COUNT_UNKNOWN", 0),
-        "provinces_unverified": counts.get("UNKNOWN_MAP_MISSING", 0) + counts.get("UNKNOWN_COUNT", 0),
+        "provinces_unverified": counts.get("UNKNOWN_MAP_MISSING", 0) + counts.get("UNKNOWN_COUNT", 0) + counts.get("DEFERRED_BUDGET", 0),
         "provinces_unavailable": counts.get("FAILED", 0),
+        "provinces_deferred": counts.get("DEFERRED_BUDGET", 0),
         "province_status_counts": counts,
     }
 
@@ -666,6 +667,8 @@ class IskurHttpClient:
             if self.deadline is not None and time.monotonic() >= self.deadline:
                 return {"ok": False, "status": 0, "error": "RUN_BUDGET_EXHAUSTED"}
             self._throttle()
+            if self.deadline is not None and time.monotonic() >= self.deadline:
+                return {"ok": False, "status": 0, "error": "RUN_BUDGET_EXHAUSTED"}
             req = urllib.request.Request(safe, headers=headers)
             try:
                 with (self.opener.open if hasattr(self.opener, "open") else self.opener)(
@@ -678,7 +681,7 @@ class IskurHttpClient:
                     size = 0
                     while True:
                         if self.deadline is not None and time.monotonic() >= self.deadline:
-                            return {"ok": False, "status": 0, "error": "RUN_BUDGET_EXHAUSTED"}
+                            return {"ok": False, "status": 0, "error": "RUN_BUDGET_EXHAUSTED", "attempted": True}
                         chunk = resp.read(65536)
                         if not chunk:
                             break
@@ -784,12 +787,21 @@ def collect_iskur_portal(
     active = [p for p in provinces if (p["advertised_count"] or 0) > 0]
     unknown = [p for p in provinces if p["advertised_count"] is None]
     empty = [p for p in provinces if p["advertised_count"] == 0 and fetch_all_empty_provinces]
-    def rotate(group):
-        if require_complete_map and group:
-            offset = int(time.time() // 1800) % len(group)
-            return group[offset:] + group[:offset]
-        return group
-    targets = rotate(active) + rotate(unknown) + rotate(empty)
+    schedule = prev.get("province_schedule") or {}
+    def ordered(group):
+        return sorted(group, key=lambda p: (
+            schedule.get(f'plate-{p["plate_code"]:02d}', {}).get("last_attempt") or "",
+            p["plate_code"]))
+    # Reserve every fourth slot for unknown counts; oldest actual attempts rotate
+    # across runs, including after a failed request. Deferred work retains age.
+    active, unknown, empty = ordered(active), ordered(unknown), ordered(empty)
+    targets = []
+    while active or unknown:
+        targets.extend(active[:3])
+        active = active[3:]
+        if unknown:
+            targets.append(unknown.pop(0))
+    targets.extend(empty)
     province_statuses: dict[str, dict[str, Any]] = _missing_provinces(provinces)
     for prov in province_statuses.values():
         prov["reason"] = "MAP_ENTRY_MISSING_OR_INVALID"
@@ -837,17 +849,19 @@ def collect_iskur_portal(
                                 if p["plate_code"] == prov["plate_code"] and p["slug"] == prov["slug"]), None)
         return prov, {**resp, "child_map_count": child_count}, rows, no_file
 
-    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, min(max_workers, 4))) as pool:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, min(max_workers, 6))) as pool:
         for prov, resp, rows, no_file in pool.map(_fetch_province, targets):
             if not resp["ok"]:
-                failed_provinces.append(prov["slug"])
+                deferred = resp.get("error") == "RUN_BUDGET_EXHAUSTED" and not resp.get("attempted")
+                if not deferred:
+                    failed_provinces.append(prov["slug"])
                 province_statuses[f'plate-{prov["plate_code"]:02d}'] = {
                     "slug": prov["slug"],
                     "plate_code": prov["plate_code"],
                     "province_name": prov["province_name"],
                     "advertised_count": prov["advertised_count"],
                     "observed_rows": None,
-                    "status": "FAILED",
+                    "status": "DEFERRED_BUDGET" if deferred else "FAILED",
                     "error": resp.get("error"),
                     "http_status": resp.get("status"),
                 }

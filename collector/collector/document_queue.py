@@ -41,6 +41,7 @@ class PersistentDocumentQueue:
     def __init__(self, state_path: str) -> None:
         self.state_path = state_path
         self.items: dict[str, dict[str, Any]] = {}
+        self.province_schedule: dict[str, dict] = {}
         self.load()
 
     def load(self) -> None:
@@ -51,6 +52,9 @@ class PersistentDocumentQueue:
                 if not isinstance(data, dict) or not isinstance(data.get("items"), dict):
                     raise ValueError("INVALID_QUEUE_SCHEMA")
                 self.items = data["items"]
+                self.province_schedule = data.get("province_schedule", {})
+                if not isinstance(self.province_schedule, dict):
+                    raise ValueError("INVALID_PROVINCE_SCHEDULE")
             except (OSError, ValueError) as exc:
                 raise RuntimeError("Document queue unreadable; refusing to overwrite") from exc
 
@@ -63,11 +67,14 @@ class PersistentDocumentQueue:
                     "updated_at_iso": datetime.now(timezone.utc).isoformat(),
                     "item_count": len(self.items),
                     "items": self.items,
+                    "province_schedule": self.province_schedule,
                 },
                 f,
                 ensure_ascii=False,
                 indent=2,
             )
+            f.flush()
+            os.fsync(f.fileno())
         os.replace(tmp, self.state_path)
 
     def enqueue(

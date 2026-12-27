@@ -302,6 +302,7 @@ def run_tesseract_tsv(
             capture_output=True,
             text=True,
             timeout=timeout,
+            env={**os.environ, "OMP_THREAD_LIMIT": "2"},
         )
         if r.returncode != 0:
             return {"ok": False, "error": (r.stderr or f"rc={r.returncode}")[:240], "text": "", "lines": [], "mean_confidence": 0.0}
@@ -476,6 +477,8 @@ def process_pdf_document(
     """
     started = time.monotonic()
     lim = limits or OcrLimits()
+    def remaining_timeout(cap):
+        return max(0.01, min(cap, lim.total_timeout_seconds - (time.monotonic() - started)))
     env = env_probe or probe_ocr_environment()
     doc_sha = hashlib.sha256(pdf_bytes).hexdigest()
 
@@ -511,7 +514,7 @@ def process_pdf_document(
         with open(pdf_path, "wb") as f:
             f.write(pdf_bytes)
 
-        info = get_pdf_info(pdf_path, timeout=min(15.0, lim.page_timeout_seconds))
+        info = get_pdf_info(pdf_path, timeout=remaining_timeout(min(15.0, lim.page_timeout_seconds)))
         total_pages = int(info.get("page_count") or 0)
         if info.get("encrypted"):
             return {
@@ -542,7 +545,7 @@ def process_pdf_document(
                 continue
 
             p_start = time.monotonic()
-            native_txt = extract_native_page_text(pdf_path, page_num, timeout=min(15.0, lim.page_timeout_seconds))
+            native_txt = extract_native_page_text(pdf_path, page_num, timeout=remaining_timeout(min(15.0, lim.page_timeout_seconds)))
             is_usable, n_score, n_reason = _text_quality_score(native_txt)
             if is_usable and len(re.sub(r"\s+", "", native_txt)) >= lim.min_native_chars_per_page:
                 native_pages += 1
@@ -578,7 +581,7 @@ def process_pdf_document(
                 continue
 
             raw_prefix = os.path.join(td, f"p{page_num}_raw")
-            raw_png = render_pdf_page_to_png(pdf_path, page_num, raw_prefix, dpi=lim.default_dpi, timeout=lim.page_timeout_seconds)
+            raw_png = render_pdf_page_to_png(pdf_path, page_num, raw_prefix, dpi=lim.default_dpi, timeout=remaining_timeout(lim.page_timeout_seconds))
             if not raw_png:
                 failed_pages += 1
                 pages_out.append({
@@ -591,13 +594,13 @@ def process_pdf_document(
                 })
                 continue
 
-            rot = detect_orientation_degrees(raw_png, timeout=min(6.0, lim.page_timeout_seconds)) if env.get("osd_available") else 0
+            rot = detect_orientation_degrees(raw_png, timeout=remaining_timeout(min(6.0, lim.page_timeout_seconds))) if env.get("osd_available") else 0
             proc_png = os.path.join(td, f"p{page_num}_proc.png")
             prep_meta = preprocess_page_image(
                 raw_png, proc_png, max_pixels=lim.max_pixels_per_page, rotate_degrees=rot, aggressive=False
             )
 
-            best = run_tesseract_tsv(proc_png, lang=lang_primary, psm=6, timeout=lim.page_timeout_seconds)
+            best = run_tesseract_tsv(proc_png, lang=lang_primary, psm=6, timeout=remaining_timeout(lim.page_timeout_seconds))
             attempts = 1
 
             # Bounded fallback: retry at higher DPI / tur+eng / aggressive threshold if confidence low or sparse
@@ -607,14 +610,14 @@ def process_pdf_document(
             ):
                 attempts += 1
                 fb_prefix = os.path.join(td, f"p{page_num}_fb")
-                fb_raw = render_pdf_page_to_png(pdf_path, page_num, fb_prefix, dpi=lim.fallback_dpi, timeout=lim.page_timeout_seconds)
+                fb_raw = render_pdf_page_to_png(pdf_path, page_num, fb_prefix, dpi=lim.fallback_dpi, timeout=remaining_timeout(lim.page_timeout_seconds))
                 fb_src = fb_raw or raw_png
                 fb_proc = os.path.join(td, f"p{page_num}_fb_proc.png")
                 preprocess_page_image(
                     fb_src, fb_proc, max_pixels=lim.max_pixels_per_page, rotate_degrees=rot, aggressive=True
                 )
                 fb_lang = lang_fallback if env.get("eng_available") else lang_primary
-                alt = run_tesseract_tsv(fb_proc, lang=fb_lang, psm=4, timeout=lim.page_timeout_seconds)
+                alt = run_tesseract_tsv(fb_proc, lang=fb_lang, psm=4, timeout=remaining_timeout(lim.page_timeout_seconds))
                 if alt.get("ok") and (
                     not best.get("ok")
                     or (alt.get("mean_confidence", 0.0) * max(1, alt.get("word_count", 0))
