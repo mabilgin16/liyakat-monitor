@@ -410,6 +410,11 @@ def _canonical_group_key_for_announcement(ann: dict) -> tuple[str, str | None]:
     app_start = _get_ann_start(ann)
     app_end = _get_ann_end(ann)
 
+    # A portal row is document identity, not employer/title identity.
+    from .stage58 import is_stage58_listing
+    if is_stage58_listing(ann):
+        return f"stage58:{raw_sid}:{normalize_canonical_url(ann['originalDocumentUrl'])}", None
+
     # 1) ÖSYM KPSS merkezi yerleştirme dönemi (tüm osym_* takma adlarını tek kanonik kampanyada birleştirir!)
     m_period = _KPSS_CENTRAL_PERIOD_RE.search(f"{title} {norm_url} {aid.replace('_', '/')}")
     if m_period and (canon_sid == "osym" or inst_id == "osym" or aid.startswith("osym_")):
@@ -545,6 +550,10 @@ def deduplicate_campaigns_globally(
             inst_fallback = canonical_source_id(ann.get("sourceId") or ann.get("source_id") or "unknown")
             ann["id"] = f"{inst_fallback}_{content_fingerprint(inst_fallback, norm_u, ann.get('title'))}"
         gkey, pref_id = _canonical_group_key_for_announcement(ann)
+        from .stage58 import is_stage58_listing
+        if is_stage58_listing(ann):
+            groups.setdefault(gkey, []).append((ann, pref_id))
+            continue
         ev = _get_ann_event(ann)
         norm_u = normalize_canonical_url(_get_ann_url(ann))
         inst_id = str(ann.get("institutionId") or canonical_source_id(ann.get("sourceId") or ann.get("source_id") or "")).lower()

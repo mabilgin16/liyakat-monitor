@@ -314,6 +314,9 @@ def detect_snapshot_changes(
     next_anns = {a["id"]: a for a in next_snapshot.get("announcements", [])}
 
     for aid, na in next_anns.items():
+        # Discovery-only documents must not create actionable job notifications.
+        if na.get("stage58ListingOnly") is True:
+            continue
         pa = prev_anns.get(aid)
         ev_url = na.get("officialAnnouncementUrl") or na.get("originalDocumentUrl") or ""
         if pa is None:
@@ -743,6 +746,18 @@ def run_collection_cycle(
         source_reports: list[dict[str, Any]] = []
         new_or_updated_sources: list[str] = []
         run_adapter = adapter_runner or run_source_adapter
+        # The existing 31-source schedule keeps a single İŞKUR nationwide health slot,
+        # with the worker and civil-service portals independently reported underneath it.
+        stage58_enabled = any(sc["id"] == "iskur_kurum_disi" for sc in sources_list) and (
+            not source_ids_filter or "iskur_kurum_disi" in source_ids_filter)
+        stage58_queue = None
+        if stage58_enabled:
+            from collector.stage58 import load_queue, register_listing, is_stage58_listing
+            stage58_queue = load_queue(state_path)
+            # Cold cache recovery from last-good listing evidence, not from guessed vacancies.
+            for ann in merged_anns.values():
+                if is_stage58_listing(ann) and ann["id"] not in stage58_queue.items:
+                    register_listing(stage58_queue, dict(ann))
 
         for idx, s_cfg in enumerate(sources_list):
             sid = s_cfg["id"]
@@ -764,6 +779,33 @@ def run_collection_cycle(
                 continue
             due_count += 1
             endpoint = s_cfg["endpoint"]
+            if sid == "iskur_kurum_disi" and stage58_queue is not None:
+                from collector.stage58 import sync_portals
+                portals = sync_portals(stage58_queue, now_utc, opener=opener)
+                complete = all(p.get("complete") for p in portals.values())
+                accessible = any(p.get("ok") for p in portals.values())
+                restricted = not accessible and any(p.get("root_http_status") in (401, 403, 429) for p in portals.values())
+                s_state.update({
+                    "last_checked_utc": now_utc_iso, "stale": not complete,
+                    "accessibility_status": "VERIFIED_PUBLIC_SOURCE" if accessible else (
+                        "ACCESS_RESTRICTED" if restricted else "TEMPORARILY_UNAVAILABLE"),
+                    "position_import_capability": "LISTING_DISCOVERY_ONLY",
+                    "records_discovered": sum(p.get("acceptedListings", 0) for p in portals.values()),
+                    "positions_extracted": 0,
+                    "consecutive_failures": 0 if complete else int(s_state.get("consecutive_failures", 0)) + 1,
+                })
+                if complete:
+                    s_state["last_success_utc"] = now_utc_iso
+                    s_state["last_content_verified_iso"] = now_tr_iso
+                    s_state["last_error"] = None
+                else:
+                    s_state["last_error"] = "INCOMPLETE_NATIONWIDE_SCAN"
+                    (restricted_sources if restricted else failed_sources).append(sid)
+                checked_count += 1
+                state.setdefault("stage58", {})["portals"] = portals
+                source_reports.append({"source_id": sid, "action": "STAGE58_NATIONWIDE_SCAN",
+                                       "complete": complete, "portals": portals})
+                continue
             # Sunucu-içi alt beslemeler (ör. mevzuat, HMB genelge, ÖSYM katalog): yalnızca erişim/değişiklik kontrolü
             fetch_calls += 1
             outcome = fetch_conditional(
@@ -1031,6 +1073,15 @@ def run_collection_cycle(
                 "positions_extracted": accepted_pos,
                 "filtered_out": adapter_res.get("filtered_out", {}),
             })
+
+        if stage58_queue is not None:
+            from collector.stage58 import process_queue, merge_queue_listings
+            # Run independently of source due/304/hash status under the same execution lock.
+            queue_report = process_queue(stage58_queue, now_utc, opener=opener)
+            stage58_queue.save()
+            merge_queue_listings(stage58_queue, merged_anns, tombstones, now_utc)
+            state.setdefault("stage58", {})["documentQueue"] = queue_report
+            source_reports.append({"source_id": "iskur_kurum_disi", "action": "STAGE58_DOCUMENT_QUEUE", **queue_report})
 
         candidate_snapshot = copy.deepcopy(previous_snapshot)
         candidate_snapshot["announcements"] = list(merged_anns.values())

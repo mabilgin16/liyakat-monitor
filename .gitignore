@@ -38,3 +38,7 @@ Thumbs.db
 .idea/
 .vscode/
 *.swp
+
+# Stage 5.8 runtime queue (cache, never commit)
+collector/data/stage58_document_queue.json
+collector/data/stage58_document_queue.json.tmp

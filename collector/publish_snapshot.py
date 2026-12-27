@@ -287,6 +287,7 @@ def build_publication_manifest(
         "nonOsymPositions": manifest["counts"]["nonOsymPositions"],
         "signatureStatus": manifest["signatureStatus"],
         "hostingDeployed": False,
+        "stage58": state.get("stage58", {}),
     }
     tmp_h = (dist_dir / "health.json").with_suffix(".tmp")
     tmp_h.write_text(json.dumps(health, ensure_ascii=False, indent=2), encoding="utf-8")
