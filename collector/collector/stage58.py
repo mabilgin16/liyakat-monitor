@@ -181,7 +181,7 @@ def sync_portals(queue: PersistentDocumentQueue, now: datetime, opener=None, bud
         report = {k: v for k, v in result.items() if k not in {"items", "preserved_previous_items", "duplicates_merged", "amendments_detected", "elapsed_seconds"}}
         report["acceptedListings"] = accepted
         report["invalidRows"] = invalid
-        report["complete"] = bool(result.get("ok") and result.get("provinces_discovered") == 81
+        report["complete"] = bool(result.get("ok") and result.get("complete") and result.get("provinces_discovered") == 81
                                   and not result.get("provinces_failed") and not result.get("count_mismatches")
                                   and not invalid)
         reports[sid] = report

@@ -21,6 +21,7 @@ import dataclasses
 import hashlib
 import html as htmllib
 import http.cookiejar
+from html.parser import HTMLParser
 import json
 import os
 import re
@@ -346,45 +347,138 @@ def inspect_pdf_bytes(data: bytes, use_ghostscript: bool = True) -> dict[str, An
     }
 
 
+# Plate-number catalogue is an accounting frame, not evidence that a province is empty.
+PROVINCE_NAMES = dict(enumerate((
+    "Adana|Adıyaman|Afyonkarahisar|Ağrı|Amasya|Ankara|Antalya|Artvin|Aydın|Balıkesir|Bilecik|Bingöl|Bitlis|Bolu|Burdur|Bursa|"
+    "Çanakkale|Çankırı|Çorum|Denizli|Diyarbakır|Edirne|Elazığ|Erzincan|Erzurum|Eskişehir|Gaziantep|Giresun|Gümüşhane|Hakkari|"
+    "Hatay|Isparta|Mersin|İstanbul|İzmir|Kars|Kastamonu|Kayseri|Kırklareli|Kırşehir|Kocaeli|Konya|Kütahya|Malatya|Manisa|"
+    "Kahramanmaraş|Mardin|Muğla|Muş|Nevşehir|Niğde|Ordu|Rize|Sakarya|Samsun|Siirt|Sinop|Sivas|Tekirdağ|Tokat|Trabzon|"
+    "Tunceli|Şanlıurfa|Uşak|Van|Yozgat|Zonguldak|Aksaray|Bayburt|Karaman|Kırıkkale|Batman|Şırnak|Bartın|Ardahan|Iğdır|"
+    "Yalova|Karabük|Kilis|Osmaniye|Düzce").split("|"), 1))
+PROVINCE_NAME_ALIASES = {3: {"afyon"}, 33: {"icel"}, 46: {"maras"}, 63: {"urfa"}}
+
+
+def _response_rejected(html):
+    return bool(re.search(r"requested URL was rejected|<title>\s*(?:request rejected|access denied)\s*</title>", html[:12000], re.I))
+
+
+class _ProvinceMapParser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.groups = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "g":
+            a = dict(attrs)
+            if "data-plakakodu" in a:
+                self.groups.append(a)
+
+
 def discover_provinces_from_root_html(root_html: str, base_url: str = KURUM_DISI_ROOT_URL) -> list[dict[str, Any]]:
-    """Parses all 81 Turkish provinces directly from the official SVG map on İŞKUR."""
-    provinces: list[dict[str, Any]] = []
-    seen_ids: set[str] = set()
-    for m in re.finditer(r'<g\s+([^>]*data-plakakodu="[^"]*"[^>]*)>', root_html):
-        attrs = m.group(1)
+    """Read map identity separately from count; missing/invalid count is UNKNOWN."""
+    parser = _ProvinceMapParser()
+    parser.feed(root_html)
+    by_plate = {}
+    conflicts = set()
+    for a in parser.groups:
+        raw = (a.get("data-plakakodu") or "").strip()
+        if not re.fullmatch(r"[0-9]{1,2}", raw):
+            continue
+        plate = int(raw)
+        name = (a.get("data-iladi") or "").strip()
+        slug = (a.get("id") or "").strip()
+        if plate not in PROVINCE_NAMES:
+            continue
+        allowed_names = {tr_normalize(PROVINCE_NAMES[plate])} | PROVINCE_NAME_ALIASES.get(plate, set())
+        if tr_normalize(name) not in allowed_names or not re.fullmatch(r"[\w-]{1,80}", slug):
+            conflicts.add(plate)
+            continue
+        count_raw = (a.get("data-count") or "").strip()
+        count = int(count_raw) if re.fullmatch(r"[0-9]{1,6}", count_raw) else None
+        item = {
+            "slug": slug, "plate_code": plate, "province_name": name,
+            "advertised_count": count, "aria_label": a.get("aria-label") or "",
+            "province_url": f"{base_url}?id={urllib.parse.quote(slug)}&il={urllib.parse.quote(name)}",
+        }
+        if plate in by_plate and by_plate[plate] != item:
+            conflicts.add(plate)
+        else:
+            by_plate[plate] = item
+    # A slug associated with more than one plate cannot establish child-page identity.
+    slug_plates = {}
+    for plate, item in by_plate.items():
+        slug_plates.setdefault(item["slug"], []).append(plate)
+    for plates in slug_plates.values():
+        if len(plates) > 1:
+            conflicts.update(plates)
+    return [by_plate[i] for i in sorted(by_plate) if i not in conflicts]
 
-        def _attr(name: str) -> str:
-            am = re.search(rf'{name}="([^"]*)"', attrs)
-            return htmllib.unescape(am.group(1)).strip() if am else ""
 
-        pid = _attr("id")
-        if not pid or pid in seen_ids:
-            continue
-        seen_ids.add(pid)
-        plaka_raw = _attr("data-plakakodu")
-        plaka = int(plaka_raw) if plaka_raw.isdigit() else 0
-        if plaka < 1 or plaka > 81:
-            continue
-        iladi = _attr("data-iladi")
-        count_raw = _attr("data-count")
-        if not count_raw.isdigit() or not iladi:
-            continue
-        advertised_count = int(count_raw)
-        aria = _attr("aria-label")
-        url = (
-            f"{base_url}?id={urllib.parse.quote(pid)}"
-            f"&il={urllib.parse.quote(iladi)}"
-        )
-        provinces.append({
-            "slug": pid,
-            "plate_code": plaka,
-            "province_name": iladi,
-            "advertised_count": advertised_count,
-            "aria_label": aria,
-            "province_url": url,
-        })
-    provinces.sort(key=lambda p: p["plate_code"])
-    return provinces
+def _province_coverage(statuses):
+    counts = {}
+    for v in statuses.values():
+        counts[v["status"]] = counts.get(v["status"], 0) + 1
+    return {
+        "provinces_total": len(PROVINCE_NAMES),
+        "provinces_verified_active": counts.get("CHECKED_WITH_LISTINGS", 0),
+        "provinces_verified_empty": counts.get("VERIFIED_EMPTY_FROM_MAP", 0) + counts.get("VERIFIED_EMPTY", 0),
+        "provinces_partial": counts.get("COUNT_MISMATCH", 0) + counts.get("LISTINGS_FOUND_COUNT_UNKNOWN", 0),
+        "provinces_unverified": counts.get("UNKNOWN_MAP_MISSING", 0) + counts.get("UNKNOWN_COUNT", 0),
+        "provinces_unavailable": counts.get("FAILED", 0),
+        "province_status_counts": counts,
+    }
+
+
+def _missing_provinces(provinces, status="UNKNOWN_MAP_MISSING"):
+    present = {p["plate_code"] for p in provinces}
+    return {f"plate-{i:02d}": {"plate_code": i, "province_name": name,
+                             "advertised_count": None, "observed_rows": None, "status": status}
+            for i, name in PROVINCE_NAMES.items() if i not in present}
+
+
+class _ListingRowsParser(HTMLParser):
+    """Only rows explicitly marked by İŞKUR's listing table, not arbitrary page links."""
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.rows = []
+        self.row = None
+        self.cell = None
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == "tr":
+            self.row = {"attrs": a, "cells": [], "links": []} if "data-has-file" in a else None
+            self.cell = None
+        elif self.row is not None:
+            if tag == "td":
+                self.cell = []
+            elif tag == "a" and a.get("href"):
+                self.row["links"].append(a["href"])
+            elif tag == "br" and self.cell is not None:
+                self.cell.append(" ")
+
+    def handle_data(self, data):
+        if self.cell is not None:
+            self.cell.append(data)
+
+    def handle_endtag(self, tag):
+        if tag == "td" and self.cell is not None and self.row is not None:
+            self.row["cells"].append(re.sub(r"\s+", " ", "".join(self.cell)).strip())
+            self.cell = None
+        elif tag == "tr":
+            if self.row is not None:
+                self.rows.append(self.row)
+            self.row = None
+            self.cell = None
+
+
+def _listing_pdf_url(href):
+    safe = canonical_iskur_url(href or "")
+    if safe:
+        path = urllib.parse.urlsplit(safe).path.lower()
+        if path.startswith("/medya/") and path.endswith(".pdf"):
+            return safe
+    return None
 
 
 def parse_province_listing_rows(
@@ -398,23 +492,21 @@ def parse_province_listing_rows(
     """
     rows: list[dict[str, Any]] = []
     no_file_count = 0
-    for m in re.finditer(r'<tr([^>]*data-has-file="([^"]*)"[^>]*)>(.*?)</tr>', province_html, re.S | re.I):
-        tr_attrs = m.group(1)
-        has_file = m.group(2).strip().lower() == "true"
-        body = m.group(3)
-        if not has_file:
+    parser = _ListingRowsParser()
+    parser.feed(province_html)
+    for row in parser.rows:
+        attrs = row["attrs"]
+        if (attrs.get("data-has-file") or "").strip().lower() != "true":
             no_file_count += 1
             continue
-
-        file_url_attr = re.search(r'data-file-url="([^"]+)"', tr_attrs)
-        href_match = re.search(r'href="([^"]+)"', body, re.I)
-        raw_url = (file_url_attr.group(1) if file_url_attr else None) or (href_match.group(1) if href_match else None)
-        doc_url = canonical_iskur_url(raw_url or "")
-
-        cells = [
-            re.sub(r"\s+", " ", htmllib.unescape(re.sub(r"<[^>]+>", " ", c))).strip()
-            for c in re.findall(r"<td[^>]*>(.*?)</td>", body, re.S | re.I)
-        ]
+        # Prefer explicit document URL; if absent, select a real official PDF link.
+        explicit = attrs.get("data-file-url")
+        doc_url = _listing_pdf_url(explicit) if explicit else next(
+            (u for u in (_listing_pdf_url(h) for h in row["links"]) if u), None)
+        if not doc_url:
+            no_file_count += 1
+            continue
+        cells = row["cells"]
         # Clean empty cells while keeping meaningful deadline / title cells
         non_empty = [c for c in cells if c]
         deadline_raw = ""
@@ -429,6 +521,9 @@ def parse_province_listing_rows(
         if not deadline_raw and len(non_empty) >= 1:
             deadline_raw = non_empty[0]
 
+        if not title_raw or title_raw == deadline_raw:
+            no_file_count += 1
+            continue
         deadline = parse_turkish_deadline(deadline_raw)
         media_id = extract_media_id(doc_url)
         row_fp = hashlib.sha256(
@@ -601,6 +696,7 @@ class IskurHttpClient:
                         "status": resp.status,
                         "not_modified": False,
                         "url": safe,
+                        "final_url": resp.geturl(),
                         "data": data,
                         "etag": info.get("ETag"),
                         "last_modified": info.get("Last-Modified"),
@@ -649,7 +745,7 @@ def collect_iskur_portal(
 ) -> dict[str, Any]:
     """
     Executes a full nationwide scan of an İŞKUR 81-province SVG map portal.
-    Distinguishes verified-empty provinces from failed/incomplete provinces.
+    Distinguishes verified-empty provinces from failed/incomplete provinces; never discards valid partial listings.
     Preserves previous_state records for any province whose fetch fails.
     """
     started = time.monotonic()
@@ -659,7 +755,8 @@ def collect_iskur_portal(
     pdf_cache: dict[str, dict[str, Any]] = prev.get("pdf_cache_by_url", {})
 
     root_resp = client.fetch(root_url)
-    if not root_resp["ok"]:
+    if not root_resp["ok"] or root_resp.get("not_modified"):
+        statuses = _missing_provinces([], "FAILED")
         return {
             "ok": False,
             "source_kind": source_kind,
@@ -667,55 +764,89 @@ def collect_iskur_portal(
             "error": root_resp.get("error"),
             "root_http_status": root_resp.get("status"),
             "preserved_previous_items": list(prev_by_url.values()),
+            "provinces_discovered": 0, "province_statuses": statuses,
+            **_province_coverage(statuses), "complete": False, "items": [],
         }
 
     root_html = root_resp["data"].decode("utf-8", errors="replace")
+    if _response_rejected(root_html):
+        statuses = _missing_provinces([], "FAILED")
+        return {"ok": False, "complete": False, "source_kind": source_kind,
+                "root_http_status": root_resp.get("status"), "error": "ROOT_RESPONSE_REJECTED",
+                "provinces_discovered": 0, "province_statuses": statuses,
+                **_province_coverage(statuses), "preserved_previous_items": list(prev_by_url.values()), "items": []}
     provinces = discover_provinces_from_root_html(root_html, base_url=root_url)
-    if require_complete_map and (len(provinces) != 81 or {p["plate_code"] for p in provinces} != set(range(1, 82))):
-        return {"ok": False, "source_kind": source_kind, "root_http_status": root_resp.get("status"),
-                "error": "INCOMPLETE_PROVINCE_MAP", "provinces_discovered": len(provinces), "items": []}
     root_etag = root_resp.get("etag")
     root_last_mod = root_resp.get("last_modified")
 
-    targets = [p for p in provinces if p["advertised_count"] > 0 or fetch_all_empty_provinces]
-    if require_complete_map and targets:
-        # Rotate first province between runs, so a slow upstream cannot starve the same tail.
-        offset = int(time.time() // 1800) % len(targets)
-        targets = targets[offset:] + targets[:offset]
-    province_statuses: dict[str, dict[str, Any]] = {}
+    # Fetch advertised listings first. Missing counts are not zero; inspect only URLs derived
+    # from the actual map. An absent map group is UNKNOWN, never a guessed empty province.
+    active = [p for p in provinces if (p["advertised_count"] or 0) > 0]
+    unknown = [p for p in provinces if p["advertised_count"] is None]
+    empty = [p for p in provinces if p["advertised_count"] == 0 and fetch_all_empty_provinces]
+    def rotate(group):
+        if require_complete_map and group:
+            offset = int(time.time() // 1800) % len(group)
+            return group[offset:] + group[:offset]
+        return group
+    targets = rotate(active) + rotate(unknown) + rotate(empty)
+    province_statuses: dict[str, dict[str, Any]] = _missing_provinces(provinces)
+    for prov in province_statuses.values():
+        prov["reason"] = "MAP_ENTRY_MISSING_OR_INVALID"
+    if not provinces:
+        return {"ok": False, "complete": False, "source_kind": source_kind, "root_http_status": root_resp.get("status"),
+                "error": "PROVINCE_MAP_NOT_RECOGNIZED", "provinces_discovered": 0,
+                "province_statuses": province_statuses, **_province_coverage(province_statuses),
+                "preserved_previous_items": list(prev_by_url.values()), "items": []}
     all_rows: list[dict[str, Any]] = []
     failed_provinces: list[str] = []
-    empty_provinces_verified = 0
     count_mismatches: list[dict[str, Any]] = []
 
     for p in provinces:
         if p["advertised_count"] == 0 and not fetch_all_empty_provinces:
-            province_statuses[p["slug"]] = {
+            province_statuses[f'plate-{p["plate_code"]:02d}'] = {
+                "slug": p["slug"],
                 "plate_code": p["plate_code"],
                 "province_name": p["province_name"],
                 "advertised_count": 0,
                 "observed_rows": 0,
                 "status": "VERIFIED_EMPTY_FROM_MAP",
+                "count_evidence": "ROOT_MAP",
             }
-            empty_provinces_verified += 1
 
     def _fetch_province(prov: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any], list[dict[str, Any]], int]:
         resp = client.fetch(prov["province_url"])
         if not resp["ok"] or resp.get("not_modified"):
             return prov, {**resp, "ok": False}, [], 0
+        final = urllib.parse.urlsplit(resp.get("final_url") or prov["province_url"])
+        expected = urllib.parse.urlsplit(prov["province_url"])
+        if (final.path.rstrip("/") != expected.path.rstrip("/") or
+                dict(urllib.parse.parse_qsl(final.query)) != dict(urllib.parse.parse_qsl(expected.query))):
+            return prov, {**resp, "ok": False, "error": "PROVINCE_REDIRECT_MISMATCH"}, [], 0
         phtml = resp["data"].decode("utf-8", errors="replace")
+        # HTTP 200 can be a rejected/challenge page. Do not treat it as an empty listing.
+        if _response_rejected(phtml):
+            return prov, {**resp, "ok": False, "error": "PROVINCE_RESPONSE_REJECTED"}, [], 0
         rows, no_file = parse_province_listing_rows(phtml, prov, source_kind=source_kind)
-        return prov, resp, rows, no_file
+        # A province page may include a fresh copy of the same official map.
+        # Only its matching plate+slug and explicit count may establish missing count evidence.
+        child_count = None
+        if prov["advertised_count"] is None:
+            child_map = discover_provinces_from_root_html(phtml, base_url=root_url)
+            child_count = next((p["advertised_count"] for p in child_map
+                                if p["plate_code"] == prov["plate_code"] and p["slug"] == prov["slug"]), None)
+        return prov, {**resp, "child_map_count": child_count}, rows, no_file
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, min(max_workers, 4))) as pool:
         for prov, resp, rows, no_file in pool.map(_fetch_province, targets):
             if not resp["ok"]:
                 failed_provinces.append(prov["slug"])
-                province_statuses[prov["slug"]] = {
+                province_statuses[f'plate-{prov["plate_code"]:02d}'] = {
+                    "slug": prov["slug"],
                     "plate_code": prov["plate_code"],
                     "province_name": prov["province_name"],
                     "advertised_count": prov["advertised_count"],
-                    "observed_rows": 0,
+                    "observed_rows": None,
                     "status": "FAILED",
                     "error": resp.get("error"),
                     "http_status": resp.get("status"),
@@ -728,21 +859,33 @@ def collect_iskur_portal(
             fp = hashlib.sha256(
                 "|".join(sorted(r["row_fingerprint"] for r in rows)).encode("utf-8")
             ).hexdigest()[:16]
-            observed = len(rows)
-            if observed != prov["advertised_count"]:
+            observed = len({r["document_url"].replace("https://www.iskur.gov.tr/", "https://iskur.gov.tr/") for r in rows})
+            expected_count = prov["advertised_count"]
+            count_evidence = "ROOT_MAP" if expected_count is not None else None
+            if expected_count is None and resp.get("child_map_count") is not None:
+                expected_count = resp["child_map_count"]
+                count_evidence = "CHILD_MAP"
+            if expected_count is not None and (observed != expected_count or no_file):
                 count_mismatches.append({
                     "province": prov["slug"],
-                    "advertised_count": prov["advertised_count"],
+                    "advertised_count": expected_count,
+                    "count_evidence": count_evidence,
                     "observed_file_rows": observed,
                     "observed_no_file_rows": no_file,
                 })
-            status_label = ("COUNT_MISMATCH" if observed != prov["advertised_count"] else ("CHECKED_WITH_LISTINGS" if observed > 0 else "VERIFIED_EMPTY"))
-            if observed == 0 and prov["advertised_count"] == 0:
-                empty_provinces_verified += 1
-            province_statuses[prov["slug"]] = {
+            if expected_count is None:
+                status_label = "LISTINGS_FOUND_COUNT_UNKNOWN" if observed else "UNKNOWN_COUNT"
+            elif observed != expected_count or no_file:
+                status_label = "COUNT_MISMATCH"
+            else:
+                status_label = "CHECKED_WITH_LISTINGS" if observed > 0 else "VERIFIED_EMPTY"
+            province_statuses[f'plate-{prov["plate_code"]:02d}'] = {
+                "slug": prov["slug"],
                 "plate_code": prov["plate_code"],
                 "province_name": prov["province_name"],
                 "advertised_count": prov["advertised_count"],
+                "expected_count": expected_count,
+                "count_evidence": count_evidence,
                 "observed_rows": observed,
                 "observed_no_file_rows": no_file,
                 "listing_fingerprint": fp,
@@ -807,19 +950,25 @@ def collect_iskur_portal(
     unique_items, duplicates_merged, amendments = deduplicate_announcements(all_rows, previous_by_url=prev_by_url)
     elapsed = round(time.monotonic() - started, 2)
 
+    coverage = _province_coverage(province_statuses)
+    complete = (coverage["provinces_verified_active"] + coverage["provinces_verified_empty"] == 81)
     return {
         "ok": True,
+        "complete": complete,
+        "error": None if complete else "PARTIAL_PROVINCE_COVERAGE",
+        **coverage,
         "source_kind": source_kind,
         "root_url": root_url,
         "root_http_status": root_resp.get("status"),
         "root_etag": root_etag,
         "root_last_modified": root_last_mod,
         "provinces_discovered": len(provinces),
-        "provinces_advertised_active": sum(1 for p in provinces if p["advertised_count"] > 0),
-        "provinces_checked_http": len(targets),
-        "provinces_verified_empty": empty_provinces_verified,
+        "provinces_advertised_active": sum(1 for p in provinces if (p["advertised_count"] or 0) > 0),
+        "provinces_checked_http": sum(v.get("http_status") is not None and v.get("http_status") != 0 for v in province_statuses.values()),
+        "provinces_targeted": len(targets),
         "provinces_failed": failed_provinces,
-        "advertised_total_listings": sum(p["advertised_count"] for p in provinces),
+        "advertised_total_listings": sum(p["advertised_count"] or 0 for p in provinces),
+        "advertised_total_is_complete": len(provinces) == 81 and all(p["advertised_count"] is not None for p in provinces),
         "raw_listing_rows_parsed": len(all_rows),
         "unique_announcements": len(unique_items),
         "duplicates_merged": duplicates_merged,

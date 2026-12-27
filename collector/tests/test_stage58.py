@@ -14,7 +14,7 @@ from urllib.parse import urlsplit
 
 import monitor_service as ms
 from collector import stage58 as s
-from collector.iskur_nationwide_adapter import SafeIskurRedirect, canonical_iskur_url
+from collector.iskur_nationwide_adapter import SafeIskurRedirect, canonical_iskur_url, PROVINCE_NAMES
 from collector.turkish_ocr_pipeline import process_pdf_document, probe_ocr_environment, OcrLimits
 from publish_snapshot import build_publication_manifest, canonical_content_sha256
 from manifest_verify import verify_manifest_file
@@ -77,7 +77,7 @@ class FakePortal:
         memur = "kamu-memur" in parsed.path
         counts = 1 if memur else 2
         if not parsed.query:
-            html = "".join(f'<g id="il{i}" data-plakakodu="{i}" data-iladi="İl {i}" data-count="{counts if i==16 else 0}"></g>'
+            html = "".join(f'<g id="il{i}" data-plakakodu="{i}" data-iladi="{PROVINCE_NAMES[i]}" data-count="{counts if i==16 else 0}"></g>'
                            for i in range(1, 81 if self.bad_map else 82))
             return Resp(url, html.encode())
         if self.fail_child:
@@ -133,7 +133,7 @@ class Stage58Tests(unittest.TestCase):
             parsed = urlsplit(req.full_url)
             calls.append(req.full_url)
             if not parsed.query:
-                return Resp(req.full_url, "".join(f'<g id="il{i}" data-plakakodu="{i}" data-iladi="İl {i}" data-count="1"></g>' for i in range(1, 82)).encode())
+                return Resp(req.full_url, "".join(f'<g id="il{i}" data-plakakodu="{i}" data-iladi="{PROVINCE_NAMES[i]}" data-count="1"></g>' for i in range(1, 82)).encode())
             from urllib.parse import parse_qs
             slug = parse_qs(parsed.query)["id"][0]
             return Resp(req.full_url, f'<tr data-has-file="true" data-file-url="/medya/{slug}/ilan.pdf"><td>31.12.2099</td><td>Kamu Kurumu {slug}</td></tr>'.encode())
@@ -151,8 +151,10 @@ class Stage58Tests(unittest.TestCase):
         self.assertEqual(len(self.q.items), 3)
         self.portal.bad_map = True
         r = s.sync_portals(self.q, NOW, self.portal)
-        self.assertFalse(r[s.SOURCE_SLOT]["ok"])
-        self.assertEqual(r[s.SOURCE_SLOT]["error"], "INCOMPLETE_PROVINCE_MAP")
+        self.assertTrue(r[s.SOURCE_SLOT]["ok"])
+        self.assertFalse(r[s.SOURCE_SLOT]["complete"])
+        self.assertEqual(r[s.SOURCE_SLOT]["error"], "PARTIAL_PROVINCE_COVERAGE")
+        self.assertEqual(r[s.SOURCE_SLOT]["provinces_unverified"], 1)
         self.assertEqual(len(self.q.items), 3)
 
     def test_resume_queue_without_rescan_and_304_and_amended_sha(self):
