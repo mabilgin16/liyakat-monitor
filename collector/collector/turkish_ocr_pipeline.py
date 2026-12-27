@@ -33,7 +33,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 try:
-    from PIL import Image, ImageFilter, ImageOps
+    from PIL import Image, ImageFilter, ImageOps, ImageChops
     HAS_PIL = True
 except ImportError:
     Image = None  # type: ignore
@@ -270,6 +270,25 @@ def preprocess_page_image(
         }
 
 
+def _ek1_grid_cleanup(image_path, output_path):
+    with Image.open(image_path) as image:
+        g = ImageOps.autocontrast(ImageOps.grayscale(image), cutoff=1)
+        g = g.crop((0, 0, g.width, int(g.height * 0.46)))
+        b = g.point(lambda p: 255 if p < 175 else 0)
+        masks = []
+        for horizontal in (True, False):
+            def shift(x, n):
+                return ImageChops.offset(x, n if horizontal else 0, 0 if horizontal else n)
+            m = b
+            for n in (1, 2, 4, 8, 16, 32, 64):
+                m = ImageChops.darker(m, shift(m, n))
+            for n in (-1, -2, -4, -8, -16, -32, -64):
+                m = ImageChops.lighter(m, shift(m, n))
+            masks.append(m)
+        mask = ImageChops.lighter(*masks).filter(ImageFilter.MaxFilter(3))
+        ImageChops.lighter(g, mask).save(output_path, format="PNG")
+
+
 def run_tesseract_tsv(
     image_path: str,
     lang: str = "tur",
@@ -403,6 +422,7 @@ def run_tesseract_tsv(
                 }
                 for l in reconstructed_lines
             ],
+            "words": words,
             "table_rows": [
                 " | ".join(g["text"] for g in sorted(grp, key=lambda x: x["bbox"][0]))
                 for grp in row_groups
@@ -628,6 +648,20 @@ def process_pdf_document(
                     prep_meta["fallback_lang"] = fb_lang
                     prep_meta["fallback_dpi"] = lim.fallback_dpi
 
+            ek1_candidates = []
+            from .iskur_ek1_evidence import looks_ek1, extract, header
+            if best.get("ok") and looks_ek1(best.get("text", "")) and HAS_PIL:
+                try:
+                    crop = os.path.join(td, f"p{page_num}_ek1.png")
+                    _ek1_grid_cleanup(proc_png, crop)
+                    passes = [run_tesseract_tsv(crop, lang=lang_primary, psm=psm,
+                              timeout=remaining_timeout(min(10, lim.page_timeout_seconds))) for psm in (6, 11)]
+                    confirmed = any(header(x.get("text", "")) for x in [best, *passes])
+                    candidates = [c for x in [best, *passes] for c in extract({**x, "page_number": page_num}, confirmed)]
+                    if len({(x["title"], x["quota"]) for x in candidates}) == 1:
+                        ek1_candidates = [candidates[0]]
+                except (OSError, ValueError, RuntimeError):
+                    pass
             if best.get("ok"):
                 ocr_pages += 1
             else:
@@ -649,6 +683,7 @@ def process_pdf_document(
                 "error": best.get("error"),
                 "text": best.get("text", ""),
                 "table_rows": best.get("table_rows", []),
+                "ek1_candidates": ek1_candidates,
                 "lines": best.get("lines", []),
             })
 

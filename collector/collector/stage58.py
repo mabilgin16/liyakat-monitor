@@ -22,6 +22,7 @@ from .iskur_kamu_memur_adapter import collect_iskur_kamu_memur, KAMU_MEMUR_ROOT_
 from .turkish_ocr_pipeline import (OcrLimits, process_pdf_document, probe_ocr_environment,
                                   PIPELINE_VERSION, PREPROCESS_VERSION, PARSER_VERSION)
 from .recruitment_extractor import extract_recruitment_record
+from .iskur_ek1_evidence import VERSION as EK1_VERSION, ROLES as EK1_ROLES
 
 TZ = timezone(timedelta(hours=3))
 SOURCE_SLOT = "iskur_kurum_disi"
@@ -241,6 +242,18 @@ def _role_candidates(page):
     return [{"title": titles[0], "quota": quotas[0], "method": method, "page": page["page_number"]}]
 
 
+def safe_ek1_candidates(value, page):
+    if not isinstance(value, list) or len(value) != 1:
+        return []
+    c = value[0]
+    if (not isinstance(c, dict) or c.get("title") not in EK1_ROLES
+            or type(c.get("quota")) is not int or not 1 <= c["quota"] <= 5000
+            or type(page) is not int or page < 1 or c.get("page") != page
+            or c.get("method") != "OCR_EK1_LAYOUT"):
+        return []
+    return [{"title": c["title"], "quota": c["quota"], "page": page, "method": "OCR_EK1_LAYOUT"}]
+
+
 def _page_evidence(extracted: dict, page: dict) -> dict:
     """Only non-personal candidate evidence, never raw OCR text/emails/names."""
     kpss = extracted.get("kpss") or {}
@@ -258,6 +271,8 @@ def _page_evidence(extracted: dict, page: dict) -> dict:
         "grade": "REVIEW_REQUIRED",
         "positionEvidenceVersion": 1,
         "positionCandidates": _role_candidates(page),
+        "ek1EvidenceVersion": EK1_VERSION,
+        "ek1Candidates": safe_ek1_candidates(page.get("ek1_candidates"), page.get("page_number")),
     }
 
 
@@ -333,7 +348,7 @@ def process_queue(queue: PersistentDocumentQueue, now: datetime, opener=None, bu
                          and int(it.get("next_page", 1)) > it["total_pages"])
         # Legacy pages retain progress; re-enrich completed documents only when
         # normally due for recheck, without resetting partially processed PDFs.
-        legacy_complete = completed and any(e.get("positionEvidenceVersion") != 1
+        legacy_complete = completed and any(e.get("positionEvidenceVersion") != 1 or e.get("ek1EvidenceVersion") != EK1_VERSION
                                             for e in it.get("page_evidence", {}).values())
         if legacy_complete:
             completed = False
@@ -402,7 +417,7 @@ def process_queue(queue: PersistentDocumentQueue, now: datetime, opener=None, bu
         queue.save()
     return {"steps": steps, "pagesProcessedThisRun": pages_this_run, "eligibleDocuments": len(eligible),
             "maxDocumentSteps": max_steps, "maxPagesPerBatch": batch_pages,
-            "candidateEvidencePages": sum(bool(e.get("positionCandidates")) for it in queue.items.values() for e in (it.get("page_evidence") or {}).values()), "turAvailable": bool(env.get("tur_available")),
+            "candidateEvidencePages": sum(bool(e.get("positionCandidates") or e.get("ek1Candidates")) for it in queue.items.values() for e in (it.get("page_evidence") or {}).values()), "turAvailable": bool(env.get("tur_available")),
             "ocrReady": bool(env.get("ocr_ready")),
             "pagesProcessed": sum(len(it.get("page_evidence") or {}) for it in queue.items.values()),
             **queue.build_health_summary()}
@@ -427,6 +442,7 @@ def merge_queue_listings(queue: PersistentDocumentQueue, announcements: dict, to
         # Extracted candidate is separate from canonical positions and quota.
         # Incomplete, conflicting, or mixed-evidence documents must not advertise a vacancy.
         record.pop("stage582PositionCandidates", None)
+        record.pop("stage583PositionCandidates", None)
         ev = it.get("page_evidence") or {}
         if (it.get("status") == "COMPLETED" and it.get("total_pages")
                 and set(ev) == {str(n) for n in range(1, it["total_pages"]+1)}
@@ -435,5 +451,18 @@ def merge_queue_listings(queue: PersistentDocumentQueue, announcements: dict, to
             if len(candidates) == 1:
                 record["stage582PositionCandidates"] = [{**candidates[0], "documentSha256": it["document_sha256"],
                                                          "verificationStatus": "REVIEW_REQUIRED"}]
+        if (it.get("status") == "COMPLETED" and it.get("total_pages")
+                and set(ev) == {str(n) for n in range(1, it["total_pages"]+1)}
+                and all(e.get("ek1EvidenceVersion") == EK1_VERSION for e in ev.values())):
+            groups = [safe_ek1_candidates(ev[str(n)].get("ek1Candidates"), n)
+                      for n in range(1, it["total_pages"]+1)]
+            candidates = [c for g in groups for c in g]
+            # Distinct titles only; repeated forms may be duplicate/corrected pages.
+            if (all(groups) and len({c["title"] for c in candidates}) == len(candidates)
+                    and re.fullmatch(r"[0-9a-f]{64}", it.get("document_sha256") or "")):
+                record["stage583PositionCandidates"] = [
+                    {**c, "documentSha256": it["document_sha256"], "verificationStatus": "REVIEW_REQUIRED"}
+                    for c in candidates]
+                record.pop("stage582PositionCandidates", None)
         enforce_listing_review(record, now.isoformat())
         announcements[aid] = record
