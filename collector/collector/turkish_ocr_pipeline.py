@@ -452,7 +452,7 @@ class DocumentCache:
         dpi: int,
         tesseract_version: str | None,
     ) -> str:
-        raw = f"{doc_sha256}|{PIPELINE_VERSION}|{PREPROCESS_VERSION}|{PARSER_VERSION}|{lang}|{dpi}|{tesseract_version or 'none'}"
+        raw = f"{doc_sha256}|{PIPELINE_VERSION}|{PREPROCESS_VERSION}|{PARSER_VERSION}|ek1-stage585-v1|{lang}|{dpi}|{tesseract_version or 'none'}"
         return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
     def _path_for(self, key: str) -> str:
@@ -649,15 +649,16 @@ def process_pdf_document(
                     prep_meta["fallback_dpi"] = lim.fallback_dpi
 
             ek1_candidates = []
-            from .iskur_ek1_evidence import looks_ek1, extract, header
+            from .iskur_ek1_evidence import looks_ek1, extract, header, structural_form, extract_labeled_line
             if best.get("ok") and looks_ek1(best.get("text", "")) and HAS_PIL:
                 try:
                     crop = os.path.join(td, f"p{page_num}_ek1.png")
                     _ek1_grid_cleanup(proc_png, crop)
                     passes = [run_tesseract_tsv(crop, lang=lang_primary, psm=psm,
                               timeout=remaining_timeout(min(10, lim.page_timeout_seconds))) for psm in (6, 11)]
-                    confirmed = any(header(x.get("text", "")) for x in [best, *passes])
+                    confirmed = any(header(x.get("text", "")) or structural_form(x.get("text", "")) for x in [best, *passes])
                     candidates = [c for x in [best, *passes] for c in extract({**x, "page_number": page_num}, confirmed)]
+                    candidates += [c for x in [best, *passes] for c in extract_labeled_line({**x, "page_number": page_num}, confirmed)]
                     if len({(x["title"], x["quota"]) for x in candidates}) == 1:
                         ek1_candidates = [candidates[0]]
                 except (OSError, ValueError, RuntimeError):

@@ -24,6 +24,8 @@ from .turkish_ocr_pipeline import (OcrLimits, process_pdf_document, probe_ocr_en
 from .recruitment_extractor import extract_recruitment_record
 from .iskur_ek1_evidence import VERSION as EK1_VERSION, ROLES as EK1_ROLES
 
+from .iskur_form_review import VERSION as FORM_VERSION, page_features, group_document
+
 TZ = timezone(timedelta(hours=3))
 SOURCE_SLOT = "iskur_kurum_disi"
 SOURCE_IDS = {"iskur_kurum_disi", "iskur_kamu_memur"}
@@ -254,9 +256,15 @@ def safe_ek1_candidates(value, page):
     return [{"title": c["title"], "quota": c["quota"], "page": page, "method": "OCR_EK1_LAYOUT"}]
 
 
-def _page_evidence(extracted: dict, page: dict) -> dict:
+def _page_evidence(extracted: dict, page: dict, institution=None) -> dict:
     """Only non-personal candidate evidence, never raw OCR text/emails/names."""
     kpss = extracted.get("kpss") or {}
+    form_review = page_features(page)
+    if institution is not None:
+        from .iskur_form_review import clean
+        # A district candidate must also occur in the official listing's
+        # institution; never persist arbitrary OCR-name-shaped tokens.
+        form_review["residence"] = [r for r in form_review["residence"] if re.search(r"\b"+r[0]+r"\b",clean(institution))]
     return {
         "method": page.get("method"),
         "confidence": page.get("mean_confidence"),
@@ -272,6 +280,7 @@ def _page_evidence(extracted: dict, page: dict) -> dict:
         "positionEvidenceVersion": 1,
         "positionCandidates": _role_candidates(page),
         "ek1EvidenceVersion": EK1_VERSION,
+        "formReview": form_review,
         "ek1Candidates": safe_ek1_candidates(page.get("ek1_candidates"), page.get("page_number")),
     }
 
@@ -348,7 +357,7 @@ def process_queue(queue: PersistentDocumentQueue, now: datetime, opener=None, bu
                          and int(it.get("next_page", 1)) > it["total_pages"])
         # Legacy pages retain progress; re-enrich completed documents only when
         # normally due for recheck, without resetting partially processed PDFs.
-        legacy_complete = completed and any(e.get("positionEvidenceVersion") != 1 or e.get("ek1EvidenceVersion") != EK1_VERSION
+        legacy_complete = completed and any(e.get("positionEvidenceVersion") != 1 or e.get("ek1EvidenceVersion") != EK1_VERSION or (e.get("formReview") or {}).get("version") != FORM_VERSION
                                             for e in it.get("page_evidence", {}).values())
         if legacy_complete:
             completed = False
@@ -398,7 +407,7 @@ def process_queue(queue: PersistentDocumentQueue, now: datetime, opener=None, bu
                         or (page.get("method") == "OCR_TESSERACT_TSV" and (page.get("mean_confidence") or 0) < 55)):
                     break
                 extracted = extract_recruitment_record({**result, "pages": [page]})
-                it.setdefault("page_evidence", {})[str(page_no)] = _page_evidence(extracted, page)
+                it.setdefault("page_evidence", {})[str(page_no)] = _page_evidence(extracted, page, it["listing"].get("officialInstitution",""))
                 page_no += 1
                 advanced += 1
                 pages_this_run += 1
@@ -420,6 +429,7 @@ def process_queue(queue: PersistentDocumentQueue, now: datetime, opener=None, bu
             "candidateEvidencePages": sum(bool(e.get("positionCandidates") or e.get("ek1Candidates")) for it in queue.items.values() for e in (it.get("page_evidence") or {}).values()), "turAvailable": bool(env.get("tur_available")),
             "ocrReady": bool(env.get("ocr_ready")),
             "stage584ReviewReport": build_review_report(queue),
+            "stage585ReviewReport": build_document_review_report(queue),
             "pagesProcessed": sum(len(it.get("page_evidence") or {}) for it in queue.items.values()),
             **queue.build_health_summary()}
 
@@ -465,6 +475,12 @@ def merge_queue_listings(queue: PersistentDocumentQueue, announcements: dict, to
                     {**c, "documentSha256": it["document_sha256"], "verificationStatus": "REVIEW_REQUIRED"}
                     for c in candidates]
                 record.pop("stage582PositionCandidates", None)
+        # Never retain older candidate metadata for a new document-level
+        # conflict; legacy page-only evidence is not authoritative.
+        grouped, _ = group_document(it, safe_ek1_candidates)
+        if any(g["quotaConflict"] or g["identityConflict"] for g in grouped):
+            record.pop("stage582PositionCandidates", None)
+            record.pop("stage583PositionCandidates", None)
         enforce_listing_review(record, now.isoformat())
         announcements[aid] = record
 
@@ -496,3 +512,18 @@ def build_review_report(queue):
                              "verificationStatus": "REVIEW_REQUIRED", "notifyPolicy": "NONE",
                              "requirementsStatus": "UNKNOWN"})
     return {"schemaVersion": 1, "candidateCount": len(rows), "verifiedPositionCount": 0, "candidates": rows}
+
+def build_document_review_report(queue):
+    """Document-scoped evidence for review only, independent of published positions."""
+    rows=[]; unresolved=[]
+    for aid,it in sorted(queue.items.items()):
+        listing=it.get("listing") or {}; digest=it.get("document_sha256") or ""
+        if not is_stage58_listing(listing) or aid!=listing.get("id") or not re.fullmatch(r"[0-9a-f]{64}",digest):
+            continue
+        grouped,unassigned=group_document(it,safe_ek1_candidates)
+        for g in grouped:
+            rows.append({**g,"announcementId":aid,"documentSha256":digest,"sourceUrl":listing["originalDocumentUrl"],
+                         "candidateId":hashlib.sha256(f"{aid}:{digest}:{g['formPage']}".encode()).hexdigest()[:24]})
+        if unassigned: unresolved.append({"announcementId":aid,"pages":unassigned})
+    return {"schemaVersion":1,"candidateCount":len(rows),"verifiedPositionCount":0,
+            "unassignedPages":unresolved,"candidates":rows}
