@@ -23,6 +23,7 @@ import fcntl
 import gzip
 import hashlib
 import json
+import os
 import random
 import re
 import sys
@@ -149,6 +150,7 @@ class FetchOutcome:
     health_status: str
     error_message: str | None = None
     attempts: int = 1
+    final_url: str | None = None
 
 
 def discover_osym_periods_from_html(html_text: str) -> list[str]:
@@ -252,6 +254,7 @@ def fetch_conditional(
                     health_status="VERIFIED_PUBLIC_SOURCE" if raw else "TEMPORARILY_UNAVAILABLE",
                     error_message=None if raw else "Unexpected empty response body",
                     attempts=attempt,
+                    final_url=resp.geturl() if hasattr(resp, "geturl") else None,
                 )
         except urllib.error.HTTPError as exc:
             if exc.code == 304:
@@ -715,6 +718,12 @@ def run_collection_cycle(
             "sourceDocuments": [],
         }
 
+        from collector.official_notices import BUILD, discover_results, official_osym_url
+        build = {"stage": BUILD, "commit": os.environ.get("GITHUB_SHA", "")}
+        if not re.fullmatch(r"[a-f0-9]{40}", build["commit"]):
+            build["commit"] = None
+        state["collectorBuild"] = build
+        notices = {n["id"]: n for n in previous_snapshot.get("officialNotices", [])}
         prev_content_sha = canonical_content_sha256(previous_snapshot)
         prev_version = max(
             int(previous_snapshot.get("snapshotVersion", 1)),
@@ -812,8 +821,8 @@ def run_collection_cycle(
             outcome = fetch_conditional(
                 source_id=sid,
                 url=endpoint,
-                prev_etag=s_state.get("etag"),
-                prev_last_modified=s_state.get("last_modified"),
+                prev_etag=None if sid == "osym" and not s_state.get("official_notices_scanned_v1") else s_state.get("etag"),
+                prev_last_modified=None if sid == "osym" and not s_state.get("official_notices_scanned_v1") else s_state.get("last_modified"),
                 timeout_seconds=int(schedule.get("free_tier_budget_guards", {}).get("request_timeout_seconds", 20)),
                 max_attempts=2,
                 opener=opener,
@@ -860,6 +869,11 @@ def run_collection_cycle(
             prev_sha = s_state.get("content_sha256")
             body_changed = (prev_sha != outcome.sha256)
             s_state["content_sha256"] = outcome.sha256
+
+            if sid == "osym" and outcome.status_code == 200 and official_osym_url(outcome.final_url):
+                for notice in discover_results(outcome.body.decode("utf-8", errors="replace"), outcome.final_url, now_utc_iso):
+                    notices.setdefault(notice["id"], notice)
+                s_state["official_notices_scanned_v1"] = True
 
             if not body_changed and not force and s_state.get("last_content_verified_iso"):
                 not_modified_count += 1
@@ -1146,6 +1160,8 @@ def run_collection_cycle(
                 "referentialIntegrityAudit": int_audit,
             }
 
+        if notices:
+            candidate_snapshot["officialNotices"] = [notices[k] for k in sorted(notices)]
         valid, quarantine_reasons = validate_snapshot_for_publication(candidate_snapshot, previous_snapshot)
         final_refs = _count_orphan_references(candidate_snapshot["announcements"],
                                               candidate_snapshot["positions"], reconciled_aliases)
@@ -1174,11 +1190,13 @@ def run_collection_cycle(
             state["last_run_utc"] = now_utc_iso
             state["last_run_mode"] = "collect"
             state["last_quarantine_reasons"] = quarantine_reasons
+            state["sources"].get("osym", {}).pop("official_notices_scanned_v1", None)
             save_monitor_state(state, state_path)
             summary = {
                 "mode": "collect",
                 "executed_at_utc": now_utc_iso,
                 "status": "QUARANTINED_PREVIOUS_PRESERVED",
+                "collectorBuild": build,
                 "quarantine_reasons": quarantine_reasons,
                 "due_sources": due_count,
                 "checked_sources": checked_count,
@@ -1257,6 +1275,8 @@ def run_collection_cycle(
             "executed_at_utc": now_utc_iso,
             "executed_at_istanbul": now_tr_iso,
             "status": "COLLECTED_UPDATED" if data_changed else "COLLECTED_UNCHANGED",
+            "collectorBuild": build,
+            "officialNoticesCount": len(notices),
             "due_sources": due_count,
             "checked_sources": checked_count,
             "fetch_conditional_calls": fetch_calls,

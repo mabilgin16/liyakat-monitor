@@ -78,6 +78,8 @@ def canonical_content_sha256(snap_data: dict[str, Any]) -> str:
             key=lambda g: (str(g.get("educationCategory", "")), str(g.get("programCode", ""))),
         ),
     }
+    if snap_data.get("officialNotices"):
+        content["officialNotices"] = sorted(snap_data["officialNotices"], key=lambda n: str(n["id"]))
     raw = json.dumps(content, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     return hashlib.sha256(raw).hexdigest()
 
@@ -288,6 +290,7 @@ def build_publication_manifest(
         "signatureStatus": manifest["signatureStatus"],
         "hostingDeployed": False,
         "stage58": state.get("stage58", {}),
+        "collectorBuild": state.get("collectorBuild", {}),
     }
     tmp_h = (dist_dir / "health.json").with_suffix(".tmp")
     tmp_h.write_text(json.dumps(health, ensure_ascii=False, indent=2), encoding="utf-8")

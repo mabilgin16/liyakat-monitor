@@ -477,7 +477,16 @@ def merge_queue_listings(queue: PersistentDocumentQueue, announcements: dict, to
                 record.pop("stage582PositionCandidates", None)
         # Never retain older candidate metadata for a new document-level
         # conflict; legacy page-only evidence is not authoritative.
-        grouped, _ = group_document(it, safe_ek1_candidates)
+        grouped, unassigned = group_document(it, safe_ek1_candidates)
+        record.pop("stage58Review", None)
+        if grouped and re.fullmatch(r"[0-9a-f]{64}", it.get("document_sha256") or ""):
+            record["stage58Review"] = {
+                "schemaVersion": 1, "documentSha256": it["document_sha256"],
+                "verificationStatus": "REVIEW_REQUIRED", "notifyPolicy": "NONE",
+                "documentComplete": it.get("status") == "COMPLETED",
+                "unassignedPages": unassigned,
+                "candidates": grouped,
+            }
         if any(g["quotaConflict"] or g["identityConflict"] for g in grouped):
             record.pop("stage582PositionCandidates", None)
             record.pop("stage583PositionCandidates", None)
