@@ -50,6 +50,8 @@ jobs:
   collect-and-validate:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    env:
+      PUBLICATION_MODE: ${{ github.repository == 'mabilgin16/liyakat-monitor' && github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.mode == 'publish_approved' && inputs.publish_release == true) || (github.event_name == 'schedule' && vars.LIYAKAT_AUTO_PUBLISH_ENABLED == 'true')) && 'production' || 'validation' }}
     outputs:
       snapshot_version: ${{ steps.summary.outputs.snapshot_version }}
       data_changed: ${{ steps.summary.outputs.data_changed }}
@@ -77,27 +79,15 @@ jobs:
             collector/data/monitor_state.json
             collector/data/latest_good_snapshot.json.gz
             collector/data/stage58_document_queue.json
-          key: liyakat-monitor-state-${{ github.run_id }}-${{ github.run_attempt }}
+          key: liyakat-v61-${{ env.PUBLICATION_MODE }}-${{ github.ref }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
-            liyakat-monitor-state-
+            liyakat-v61-${{ env.PUBLICATION_MODE }}-${{ github.ref }}-
 
-      - name: Bootstrap state and last-known-good snapshot from latest GitHub Release (fresh runner fallback)
+      - name: Verify latest signed production baseline and isolate collector state
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          if [ ! -f collector/data/monitor_state.json ] || [ ! -f collector/data/latest_good_snapshot.json.gz ]; then
-            echo "Restoring state from latest release if available..."
-            mkdir -p collector/data
-            gh release download --repo "${{ github.repository }}" --pattern "monitor_state.json" --dir collector/data --clobber || true
-            gh release download --repo "${{ github.repository }}" --pattern "manifest.json" --dir collector/data/prev_dist --clobber || true
-            if [ -f collector/data/prev_dist/manifest.json ]; then
-              PREV_VER=$(python3 -c "import json; print(json.load(open('collector/data/prev_dist/manifest.json'))['snapshotVersion'])")
-              gh release download --repo "${{ github.repository }}" --pattern "liyakat_snapshot_v${PREV_VER}.json.gz" --dir collector/data --clobber || true
-              if [ -f "collector/data/liyakat_snapshot_v${PREV_VER}.json.gz" ]; then
-                cp "collector/data/liyakat_snapshot_v${PREV_VER}.json.gz" collector/data/latest_good_snapshot.json.gz
-              fi
-            fi
-          fi
+          LIYAKAT_MANIFEST_PUBLIC_KEY_PEM: ${{ secrets.LIYAKAT_MANIFEST_PUBLIC_KEY_PEM }}
+        run: python3 collector/release_guard.py prepare --scope "$PUBLICATION_MODE"
 
       - name: Run collector automated unit & end-to-end tests
         env:
@@ -120,32 +110,26 @@ jobs:
             --max-detail-fetches 6 \
             --delay 0.15
 
-      - name: Build dynamic versioned snapshot and signed manifest
+      - name: Build signed production candidate (owner-approved main only)
+        if: env.PUBLICATION_MODE == 'production'
         env:
-          PYTHONPATH: collector
-          GITHUB_REPOSITORY: ${{ github.repository }}
-          LIYAKAT_BASE_URL: https://github.com/${{ github.repository }}/releases/latest/download
+          LIYAKAT_MANIFEST_PUBLIC_KEY_PEM: ${{ secrets.LIYAKAT_MANIFEST_PUBLIC_KEY_PEM }}
           LIYAKAT_MANIFEST_SIGNING_PRIVATE_KEY_PEM: ${{ secrets.LIYAKAT_MANIFEST_SIGNING_PRIVATE_KEY_PEM }}
           LIYAKAT_SIGNING_KEY_ID: ${{ vars.LIYAKAT_SIGNING_KEY_ID || 'prod-ecdsa-p256-1' }}
-        run: |
-          REQ_KEY_FLAG=""
-          if [ "${{ inputs.mode }}" = "publish_approved" ] || [ "${{ github.event_name }}" = "schedule" ]; then
-            REQ_KEY_FLAG="--require-signing-key"
-          fi
-          python3 collector/publish_snapshot.py \
-            --snapshot collector/data/latest_good_snapshot.json.gz \
-            --dist-dir collector/data/dist \
-            --state-path collector/data/monitor_state.json \
-            --repository "${{ github.repository }}" \
-            $REQ_KEY_FLAG
+        run: python3 collector/release_guard.py build --scope production --require-signing-key
 
-      - name: Verify manifest integrity and signature (if public key configured)
+      - name: Build unsigned validation candidate (never production-signed)
+        if: env.PUBLICATION_MODE == 'validation'
         env:
-          PYTHONPATH: collector
           LIYAKAT_MANIFEST_PUBLIC_KEY_PEM: ${{ secrets.LIYAKAT_MANIFEST_PUBLIC_KEY_PEM }}
+        run: python3 collector/release_guard.py build --scope validation
+
+      - name: Verify manifest integrity and signature
+        env:
+          LIYAKAT_MANIFEST_PUBLIC_KEY_PEM: ${{ env.PUBLICATION_MODE == 'production' && secrets.LIYAKAT_MANIFEST_PUBLIC_KEY_PEM || '' }}
         run: |
           REQ_FLAG=""
-          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.mode }}" = "publish_approved" ] || [ -n "$LIYAKAT_MANIFEST_PUBLIC_KEY_PEM" ]; then
+          if [ "$PUBLICATION_MODE" = "production" ]; then
             REQ_FLAG="--require-signature"
           fi
           python3 collector/manifest_verify.py \
@@ -165,13 +149,14 @@ jobs:
           python3 - <<'PY'
           import json, os
           m = json.load(open("collector/data/dist/manifest.json", encoding="utf-8"))
+          plan = json.load(open("collector/data/dist/release_plan.json", encoding="utf-8"))
           event_name = os.environ["EVENT_NAME"]
           manual_ok = (event_name == "workflow_dispatch" and os.environ["INPUT_MODE"] == "publish_approved" and os.environ["INPUT_PUBLISH"] == "true")
           sched_ok = (event_name == "schedule" and os.environ["AUTO_PUBLISH_VAR"] == "true")
-          should_pub = "true" if os.environ["GITHUB_REF"] == "refs/heads/main" and (manual_ok or sched_ok) else "false"
+          should_pub = "true" if os.environ["GITHUB_REF"] == "refs/heads/main" and (manual_ok or sched_ok) and plan["scope"] == "production" else "false"
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
               out.write(f"snapshot_version={m['snapshotVersion']}\n")
-              out.write(f"data_changed={str(bool(m.get('dataChanged'))).lower()}\n")
+              out.write(f"data_changed={str(bool(plan['createRelease'])).lower()}\n")
               out.write(f"should_publish={should_pub}\n")
           print(f"snapshot_version={m['snapshotVersion']} data_changed={m.get('dataChanged')} should_publish={should_pub}")
           PY
@@ -183,7 +168,7 @@ jobs:
             collector/data/monitor_state.json
             collector/data/latest_good_snapshot.json.gz
             collector/data/stage58_document_queue.json
-          key: liyakat-monitor-state-${{ github.run_id }}-${{ github.run_attempt }}
+          key: liyakat-v61-${{ env.PUBLICATION_MODE }}-${{ github.ref }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Upload dist & summary artifacts
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1 (node24)
@@ -198,6 +183,7 @@ jobs:
   publish-release:
     needs: collect-and-validate
     if: >-
+      github.repository == 'mabilgin16/liyakat-monitor' &&
       github.ref == 'refs/heads/main' &&
       needs.collect-and-validate.outputs.should_publish == 'true' &&
       ((github.event_name == 'workflow_dispatch' && inputs.mode == 'publish_approved' && inputs.publish_release == true) ||
@@ -207,46 +193,19 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Checkout exact validated commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0 (node24)
+        with:
+          persist-credentials: false
+
       - name: Download validated dist artifacts
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2 (node24)
         with:
           name: liyakat-snapshot-dist
           path: dist_upload
 
-      - name: Publish immutable versioned GitHub Release and update latest pointer
+      - name: Revalidate and publish NEW immutable release only
         env:
           GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          SNAP_VER: ${{ needs.collect-and-validate.outputs.snapshot_version }}
-          DATA_CHANGED: ${{ needs.collect-and-validate.outputs.data_changed }}
-        run: |
-          TAG="snapshot-v${SNAP_VER}"
-          SNAP_FILE="dist_upload/dist/liyakat_snapshot_v${SNAP_VER}.json.gz"
-          MANIFEST_FILE="dist_upload/dist/manifest.json"
-          SHA_FILE="dist_upload/dist/manifest.json.sha256"
-          HEALTH_FILE="dist_upload/dist/health.json"
-          STATE_FILE="dist_upload/dist/monitor_state.json"
-
-          if [ ! -f "$SNAP_FILE" ] || [ ! -f "$MANIFEST_FILE" ]; then
-            echo "Required release assets missing!" >&2
-            exit 1
-          fi
-
-          # Degistirilemez (immutable) surum release'i yoksa olustur
-          if ! gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
-            ASSETS=("$SNAP_FILE" "$MANIFEST_FILE" "$SHA_FILE" "$HEALTH_FILE" "$STATE_FILE")
-            if [ -f "dist_upload/dist/liyakat_historical_v5.json.gzbin" ]; then
-              ASSETS+=("dist_upload/dist/liyakat_historical_v5.json.gzbin")
-            elif [ -f "dist_upload/dist/liyakat_historical_v4.json.gzbin" ]; then
-              ASSETS+=("dist_upload/dist/liyakat_historical_v4.json.gzbin")
-            fi
-            gh release create "$TAG" "${ASSETS[@]}" \
-              --repo "$REPO" \
-              --title "Liyakat Snapshot v${SNAP_VER}" \
-              --notes "Automated official public recruitment snapshot v${SNAP_VER} (no PII)." \
-              --latest
-          else
-            # Ayni surumde yalnizca saglik/manifest kontrol ozeti ve state guncellenir; snapshot asset korunur
-            echo "Immutable snapshot tag $TAG already exists (data_changed=$DATA_CHANGED); preserving existing snapshot asset."
-            gh release upload "$TAG" "$HEALTH_FILE" "$STATE_FILE" --repo "$REPO" --clobber
-          fi
+          LIYAKAT_MANIFEST_PUBLIC_KEY_PEM: ${{ secrets.LIYAKAT_MANIFEST_PUBLIC_KEY_PEM }}
+        run: python3 collector/release_guard.py publish --dist-dir dist_upload/dist

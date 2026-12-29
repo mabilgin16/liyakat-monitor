@@ -42,3 +42,10 @@ Thumbs.db
 # Stage 5.8 runtime queue (cache, never commit)
 collector/data/stage58_document_queue.json
 collector/data/stage58_document_queue.json.tmp
+
+# Stage 6.1 release guard transient verified baseline and candidate
+collector/data/stage61_previous/
+collector/data/stage61_baseline.json
+collector/data/latest_good_snapshot.json.gz
+collector/data/last_run_summary.json
+collector/data/*.stage61.tmp

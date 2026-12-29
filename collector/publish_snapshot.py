@@ -90,8 +90,8 @@ def _load_previous_manifest(dist_dir: Path) -> dict[str, Any] | None:
         return None
     try:
         return json.loads(mp.read_text(encoding="utf-8"))
-    except Exception:
-        return None
+    except Exception as exc:
+        raise ValueError("Existing manifest is unreadable; refusing version allocation") from exc
 
 
 def _build_source_verification_timestamps(
@@ -136,6 +136,7 @@ def build_publication_manifest(
     key_id: str = "prod-ecdsa-p256-1",
     allow_unchanged_republish: bool = True,
     require_signing_key: bool = False,
+    previous_content_manifest: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     if require_signing_key and not (private_key_pem and private_key_pem.strip()):
         raise ValueError(
@@ -166,6 +167,30 @@ def build_publication_manifest(
             raise ValueError(
                 f"Rollback rejected: requested snapshot_version={snapshot_version} < previous={prev_manifest.get('snapshotVersion')}"
             )
+
+    # A local builder must never rewrite an already allocated snapshot version either.
+    if prev_manifest and snapshot_version == prev_manifest.get("snapshotVersion"):
+        if prev_manifest.get("contentSha256") != content_sha:
+            raise ValueError("Same snapshot version with conflicting content; allocate a new version")
+        existing = dist_dir / f"liyakat_snapshot_v{snapshot_version}.json.gz"
+        sidecar = dist_dir / "manifest.json.sha256"
+        if (not existing.is_file() or sha256_file(existing) != prev_manifest.get("snapshotSha256")
+                or existing.stat().st_size != prev_manifest.get("snapshotSizeBytes")
+                or not sidecar.is_file()
+                or sidecar.read_text(encoding="utf-8").split()[:1] != [sha256_file(dist_dir / "manifest.json")]
+                or prev_manifest.get("repository") != repository
+                or prev_manifest.get("fullSnapshotUrl") != f"{base_url.rstrip('/')}/{existing.name}"
+                or bool(private_key_pem) != bool(prev_manifest.get("signature"))):
+            raise ValueError("Existing immutable artifact or signing mode conflict")
+        # A changed metadata field, signing key, or archive requires a new snapshot version.
+        if effective_hist.exists():
+            expected_hist = dist_dir / effective_hist.name
+            if (not expected_hist.is_file() or sha256_file(expected_hist) != prev_manifest.get("historicalSha256")
+                    or sha256_file(effective_hist) != prev_manifest.get("historicalSha256")):
+                raise ValueError("Existing historical archive conflict")
+        return prev_manifest
+    if (dist_dir / f"liyakat_snapshot_v{snapshot_version}.json.gz").exists():
+        raise ValueError("Snapshot version filename already exists; refusing overwrite")
 
     state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {"sources": {}}
     schedule = json.loads(SCHEDULE_PATH.read_text(encoding="utf-8")) if SCHEDULE_PATH.exists() else {"sources": []}
@@ -213,12 +238,13 @@ def build_publication_manifest(
 
     source_timestamps = _build_source_verification_timestamps(snap_data, state)
     # generatedAtIso: içerik değişmediyse önceki generatedAtIso korunur (sahte tazelik yaratılmaz!)
-    data_changed = (prev_manifest is None) or (prev_manifest.get("contentSha256") != content_sha)
+    freshness_baseline = previous_content_manifest if previous_content_manifest is not None else prev_manifest
+    data_changed = (freshness_baseline is None) or (freshness_baseline.get("contentSha256") != content_sha)
     now_iso = datetime.now(timezone.utc).isoformat()
     generated_at_iso = (
         str(snap_data.get("generatedAtIso") or now_iso)
         if data_changed
-        else str(prev_manifest.get("generatedAtIso") or snap_data.get("generatedAtIso") or now_iso)
+        else str(freshness_baseline.get("generatedAtIso") or snap_data.get("generatedAtIso") or now_iso)
     )
 
     manifest: dict[str, Any] = {
