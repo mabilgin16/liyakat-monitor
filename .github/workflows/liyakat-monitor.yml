@@ -95,6 +95,23 @@ jobs:
         run: |
           python3 -m unittest discover -s collector/tests -v
 
+      - name: Read owner-provided public SBB listing evidence (data only)
+        if: github.repository == 'mabilgin16/liyakat-monitor'
+        run: |
+          if git fetch --no-tags --depth=1 origin refs/heads/sbb-public-evidence; then
+            blob="FETCH_HEAD:sbb-listing.json"
+            if [ "$(git cat-file -t "$blob" 2>/dev/null)" = "blob" ]; then
+              size="$(git cat-file -s "$blob")"
+              if [ "$size" -gt 0 ] && [ "$size" -le 2097152 ]; then
+                target="$RUNNER_TEMP/liyakat-sbb-owner-evidence.json"
+                git show "$blob" > "$target"
+                echo "LIYAKAT_SBB_OWNER_EVIDENCE_PATH=$target" >> "$GITHUB_ENV"
+              fi
+            fi
+          else
+            echo "Owner evidence branch unavailable; direct collection retained."
+          fi
+
       - name: Run production official source collector
         env:
           PYTHONPATH: collector

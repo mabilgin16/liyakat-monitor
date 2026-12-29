@@ -202,7 +202,7 @@ def enforce_sbb_review(ann, now_iso):
                verificationStatus="REVIEW_REQUIRED", notifyPolicy="NONE", totalQuota=None,
                deadlineTimeVerified=False, officialApplicationUrl=None, originalDocumentUrl=None,
                isCancelled=cancelled, isTestData=False, kpssStatus="UNKNOWN",
-               applicationInstructions=NOTE, quarantineReason="SBB_LISTING_ONLY_DETAIL_NOT_VERIFIED")
+               applicationInstructions=("SBB liste bilgisi depo sahibinin yerel yakalamasından geliyor; belge ve başvuru şartları doğrulanmadı. Resmî siteden kontrol edin." if ann.get("sbbEvidenceOrigin") == "OWNER_CAPTURE_REVIEW_REQUIRED" else NOTE), quarantineReason="SBB_LISTING_ONLY_DETAIL_NOT_VERIFIED")
 
 
 def parse_sbb_listing(html, now=None):

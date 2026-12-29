@@ -863,6 +863,35 @@ def run_collection_cycle(
                     s_state["last_content_verified_iso"] = now_tr_iso
                 else:
                     (restricted_sources if restricted else failed_sources).append(sid)
+                if not accessible:
+                    from collector.sbb_owner_capture import read_capture
+                    evidence_path = os.environ.get("LIYAKAT_SBB_OWNER_EVIDENCE_PATH")
+                    owner = {"complete": False, "fresh": False, "status": "NO_OWNER_CAPTURE"}
+                    if evidence_path:
+                        try:
+                            rows, owner = read_capture(evidence_path, now_utc,
+                                previous=s_state.get("lastAcceptedOwnerCapture"),
+                                direct_success=s_state.get("last_success_utc"))
+                            owner.update(fresh=True, status="OWNER_CAPTURE_ACCEPTED",
+                                         importedListingGroups=0, preservedDirectGroups=0)
+                            for ann in rows:
+                                if ann["id"] in tombstones:
+                                    owner["complete"] = False
+                                    continue
+                                old = merged_anns.get(ann["id"])
+                                if old and old.get("sbbEvidenceOrigin") != "OWNER_CAPTURE_REVIEW_REQUIRED":
+                                    owner["preservedDirectGroups"] += 1
+                                    continue
+                                if old:
+                                    ann["firstDiscoveryDateIso"] = old.get("firstDiscoveryDateIso") or ann["firstDiscoveryDateIso"]
+                                    ann["revisionNumber"] = int(old.get("revisionNumber", 1))
+                                merged_anns[ann["id"]] = ann
+                                owner["importedListingGroups"] += 1
+                            if owner["importedListingGroups"]:
+                                new_or_updated_sources.append(sid)
+                        except (OSError, ValueError, TypeError, KeyError, OverflowError, RecursionError):
+                            owner = {"complete": False, "fresh": False, "status": "OWNER_CAPTURE_REJECTED"}
+                    coverage["ownerCapture"] = owner
                 if accepted:
                     new_or_updated_sources.append(sid)
                 source_reports.append({"source_id": sid, "action": "STAGE62_SBB_TIMELINE_SCAN",
@@ -1225,6 +1254,12 @@ def run_collection_cycle(
         sbb_state = state["sources"].get("sbb_kamuilan", {})
         if sbb_state.get("last_checked_utc") == now_utc_iso and isinstance(sbb_state.get("sbbCoverage"), dict):
             sbb_state["sbbCoverage"]["snapshotAccepted"] = valid
+            owner = sbb_state["sbbCoverage"].get("ownerCapture")
+            if owner:
+                owner["snapshotAccepted"] = bool(valid and owner.get("complete"))
+                if owner["snapshotAccepted"]:
+                    sbb_state["lastAcceptedOwnerCapture"] = {
+                        k: owner[k] for k in ("capturedAtUtc", "payloadSha256")}
             if not valid:
                 sbb_state["stale"] = True
                 sbb_state["last_error"] = "SBB_SNAPSHOT_QUARANTINED"
