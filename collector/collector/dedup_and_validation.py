@@ -61,6 +61,9 @@ def canonical_recruitment_key(ann: dict) -> str:
     Kararlı kanonik alım kimliği (kurum + resmî ref/dönem + istihdam türü + URL veya başlık/tarih/sınav özeti).
     Benzer başlıklı fakat farklı kampanyaları veya sınav olaylarını (farklı URL/dönem/sınav tarihi/referans no) ASLA birleştirmez.
     """
+    from .sbb_adapter import is_sbb_listing
+    if is_sbb_listing(ann):
+        return ann["id"]
     inst = sanitize_text(ann.get("official_institution") or ann.get("officialInstitution") or "").lower()
     title = sanitize_text(ann.get("title") or "").lower()
     ref_no = sanitize_text(ann.get("official_reference_number") or ann.get("officialReferenceNumber") or "").lower()
@@ -410,6 +413,10 @@ def _canonical_group_key_for_announcement(ann: dict) -> tuple[str, str | None]:
     app_start = _get_ann_start(ann)
     app_end = _get_ann_end(ann)
 
+    from .sbb_adapter import is_sbb_listing
+    if is_sbb_listing(ann):
+        return f"sbb-listing:{aid}", None
+
     # A portal row is document identity, not employer/title identity.
     from .stage58 import is_stage58_listing
     if is_stage58_listing(ann):
@@ -551,7 +558,8 @@ def deduplicate_campaigns_globally(
             ann["id"] = f"{inst_fallback}_{content_fingerprint(inst_fallback, norm_u, ann.get('title'))}"
         gkey, pref_id = _canonical_group_key_for_announcement(ann)
         from .stage58 import is_stage58_listing
-        if is_stage58_listing(ann):
+        from .sbb_adapter import is_sbb_listing
+        if is_stage58_listing(ann) or is_sbb_listing(ann):
             groups.setdefault(gkey, []).append((ann, pref_id))
             continue
         ev = _get_ann_event(ann)

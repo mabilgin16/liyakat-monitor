@@ -816,6 +816,59 @@ def run_collection_cycle(
                 source_reports.append({"source_id": sid, "action": "STAGE58_NATIONWIDE_SCAN",
                                        "complete": complete, "portals": portals})
                 continue
+            if sid == "sbb_kamuilan":
+                from collector.sbb_adapter import parse_sbb_listing, trusted_root, is_sbb_listing
+                # Always fetch the public timeline: conditional validators cannot
+                # prove completeness of a previously failed or partial extraction.
+                fetch_calls += 1
+                outcome = fetch_conditional(sid, endpoint, max_attempts=1,
+                    max_bytes=4*1024*1024, opener=opener, sleep_fn=sleep_fn)
+                checked_count += 1
+                coverage = {"complete": False, "expectedListings": None, "parsedRows": 0,
+                            "acceptedRows": 0, "uniqueListingGroups": 0, "rejectedRows": 0}
+                accessible = False
+                restricted = outcome.health_status == "ACCESS_RESTRICTED" or outcome.status_code in (401, 403, 429)
+                error = outcome.error_message or "SBB_LISTING_UNAVAILABLE"
+                accepted = 0
+                if outcome.status_code == 200 and outcome.body and trusted_root(outcome.final_url or endpoint):
+                    result = parse_sbb_listing(outcome.body.decode("utf-8-sig", errors="replace"), now_utc)
+                    coverage = result["coverage"]
+                    accessible = result["accessibility_status"] == "VERIFIED_PUBLIC_SOURCE"
+                    error = result["error"]
+                    for ann in result["announcements"]:
+                        if not is_sbb_listing(ann) or ann["id"] in tombstones:
+                            continue
+                        old = merged_anns.get(ann["id"])
+                        if old:
+                            ann["firstDiscoveryDateIso"] = old.get("firstDiscoveryDateIso") or ann["firstDiscoveryDateIso"]
+                            ann["revisionNumber"] = int(old.get("revisionNumber", 1))
+                        merged_anns[ann["id"]] = ann
+                        accepted += 1
+                    if accepted != coverage["uniqueListingGroups"]:
+                        coverage["complete"] = False
+                        error = "SBB_LISTING_IMPORT_INCOMPLETE"
+                coverage["importedListingGroups"] = accepted
+                complete = bool(coverage["complete"])
+                s_state.update({
+                    "last_checked_utc": now_utc_iso, "last_http_status": outcome.status_code,
+                    "stale": not complete, "accessibility_status": "VERIFIED_PUBLIC_SOURCE" if accessible else (
+                        "ACCESS_RESTRICTED" if restricted else "TEMPORARILY_UNAVAILABLE"),
+                    "position_import_capability": "LISTING_DISCOVERY_ONLY" if accessible else "UNAVAILABLE",
+                    "records_discovered": accepted, "positions_extracted": 0, "sbbCoverage": coverage,
+                    "consecutive_failures": 0 if complete else int(s_state.get("consecutive_failures", 0)) + 1,
+                    "last_error": None if complete else error,
+                })
+                if complete:
+                    s_state["last_success_utc"] = now_utc_iso
+                    s_state["last_content_verified_iso"] = now_tr_iso
+                else:
+                    (restricted_sources if restricted else failed_sources).append(sid)
+                if accepted:
+                    new_or_updated_sources.append(sid)
+                source_reports.append({"source_id": sid, "action": "STAGE62_SBB_TIMELINE_SCAN",
+                                       "http_status": outcome.status_code, "coverage": coverage,
+                                       "error": None if complete else error})
+                continue
             # Sunucu-içi alt beslemeler (ör. mevzuat, HMB genelge, ÖSYM katalog): yalnızca erişim/değişiklik kontrolü
             fetch_calls += 1
             outcome = fetch_conditional(
@@ -1168,6 +1221,13 @@ def run_collection_cycle(
         if final_refs["total"]:
             valid = False
             quarantine_reasons.append("REFERENTIAL_INTEGRITY_FAILED")
+
+        sbb_state = state["sources"].get("sbb_kamuilan", {})
+        if sbb_state.get("last_checked_utc") == now_utc_iso and isinstance(sbb_state.get("sbbCoverage"), dict):
+            sbb_state["sbbCoverage"]["snapshotAccepted"] = valid
+            if not valid:
+                sbb_state["stale"] = True
+                sbb_state["last_error"] = "SBB_SNAPSHOT_QUARANTINED"
 
         if not valid:
             # Karantina: önceki doğrulanmış snapshot ve sürüm ASLA ezilmez; ancak dışlanan gürültü ID'leri tombstone olarak saklanır

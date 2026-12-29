@@ -216,6 +216,10 @@ def build_publication_manifest(
             "stale": is_stale,
         }
 
+        if sid == "sbb_kamuilan" and isinstance(st_entry.get("sbbCoverage"), dict):
+            source_health[sid]["listingCoverage"] = st_entry["sbbCoverage"]
+            source_health[sid]["lastError"] = st_entry.get("last_error")
+
     # snapshot içindeki version alanı manifest ile tutarlı olsun (deterministik gzip mtime=0)
     snap_data["snapshotVersion"] = snapshot_version
     snap_data["contentSha256"] = content_sha

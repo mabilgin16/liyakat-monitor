@@ -968,6 +968,23 @@ def run_source_adapter(
     reference_date: date | None = None,
 ) -> dict[str, Any]:
     """Belirtilen source_id için doğru adaptörü çalıştırır."""
+    if source_id == "sbb_kamuilan":
+        from .sbb_adapter import ROOT, TZ, parse_sbb_listing, trusted_root
+        endpoint = endpoint_override or ROOT
+        try:
+            if not trusted_root(endpoint):
+                raise ValueError("Invalid SBB root")
+            body, final, status, _ = _fetch_html(endpoint, max_bytes=4*1024*1024, opener=opener)
+            if status != 200 or not trusted_root(final):
+                raise ValueError("SBB response was not the official root")
+            now = datetime.combine(reference_date, datetime.min.time(), tzinfo=TZ) if reference_date else datetime.now(TZ)
+            return {"source_id": source_id, "http_status": status, **parse_sbb_listing(body, now)}
+        except Exception as exc:
+            status = getattr(exc, "code", None)
+            return {"source_id": source_id, "http_status": status, "announcements": [], "positions": [],
+                    "accessibility_status": "ACCESS_RESTRICTED" if status in (401,403,429) else "TEMPORARILY_UNAVAILABLE",
+                    "position_import_capability": "UNAVAILABLE", "error": "SBB_LISTING_UNAVAILABLE",
+                    "coverage": {"complete": False}}
     cfg = SOURCE_ADAPTER_CONFIGS.get(source_id)
     if not cfg:
         if endpoint_override:

@@ -645,6 +645,7 @@ def reconcile_snapshot_data(
     prior_removed_records: list[dict[str, Any]] | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     from collector.stage58 import is_stage58_listing, enforce_listing_review
+    from collector.sbb_adapter import is_sbb_listing, enforce_sbb_review
     orig_anns = list(snap_data.get("announcements", []))
     orig_pos = list(snap_data.get("positions", []))
     tombstones = set(excluded_tombstones or set())
@@ -665,6 +666,11 @@ def reconcile_snapshot_data(
                 "institution": raw_ann.get("officialInstitution"),
                 "reason": "TOMBSTONED_STALE_RECORD",
             })
+            continue
+        if is_sbb_listing(raw_ann):
+            updated = dict(raw_ann)
+            enforce_sbb_review(updated, now_iso)
+            kept_anns.append(updated)
             continue
         if is_stage58_listing(raw_ann):
             updated = dict(raw_ann)
@@ -960,6 +966,9 @@ def reconcile_snapshot_data(
 
     # Her duyuru için nihai Stage 5.4.3 evrensel kategori ve triyaj kovasını yeniden hesapla
     for ann in deduped_anns:
+        if is_sbb_listing(ann):
+            enforce_sbb_review(ann, now_iso)
+            continue
         if is_stage58_listing(ann):
             enforce_listing_review(ann, now_iso)
             continue
