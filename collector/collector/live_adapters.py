@@ -116,7 +116,7 @@ _NAV_NOISE_TITLES = {
 SOURCE_ADAPTER_CONFIGS: dict[str, dict[str, Any]] = {
     "osym": {
         "institution": "ÖSYM (Ölçme, Seçme ve Yerleştirme Merkezi)",
-        "listing_url": "https://www.osym.gov.tr/",
+        "listing_url": "https://www.osym.gov.tr/Duyurular/Index",
         "category": "MERKEZI_YERLESTIRME",
         "href_filter": r"(kpss-|yerlestirme|duyuru|kilavuz)",
         "adapter_kind": "osym_html",
@@ -132,7 +132,7 @@ SOURCE_ADAPTER_CONFIGS: dict[str, dict[str, Any]] = {
     },
     "kariyer_kapisi": {
         "institution": "Kariyer Kapısı",
-        "listing_url": "https://kariyerkapisi.gov.tr/",
+        "listing_url": "https://kariyerkapisi.gov.tr/isealim",
         "category": "SOZLESMELI_PERSONEL",
         "href_filter": r"(ilan|duyuru|alim)",
         "adapter_kind": "html_listing",
@@ -140,7 +140,7 @@ SOURCE_ADAPTER_CONFIGS: dict[str, dict[str, Any]] = {
     },
     "ilan_gov_tr": {
         "institution": "Basın İlan Kurumu (ilan.gov.tr)",
-        "listing_url": "https://www.ilan.gov.tr/ilan/kategori/12/kamu-akademik-personel",
+        "listing_url": "https://www.ilan.gov.tr/ilan/kategori/8/kamu-akademik-personel",
         "category": "AKADEMIK_DIGER",
         "href_filter": r"/ilan/\d+",
         "adapter_kind": "html_listing",
@@ -300,15 +300,15 @@ SOURCE_ADAPTER_CONFIGS: dict[str, dict[str, Any]] = {
     },
     "gsb": {
         "institution": "Gençlik ve Spor Bakanlığı",
-        "listing_url": "https://gsb.gov.tr/duyurular",
+        "listing_url": "https://gsb.gov.tr/tr/duyurular/",
         "category": "SOZLESMELI_PERSONEL",
-        "href_filter": r"(duyuru|alim|personel)",
+        "href_filter": r"/tr/haber-detay/",
         "adapter_kind": "html_listing",
         "position_extraction": "HTML_LISTING_AND_DETAIL",
     },
     "ticaret": {
         "institution": "Ticaret Bakanlığı (Gümrük Muhafaza vb.)",
-        "listing_url": "https://www.ticaret.gov.tr/",
+        "listing_url": "https://personel.ticaret.gov.tr/",
         "category": "MEMUR_ALIMI",
         "href_filter": r"(duyuru|alim|personel)",
         "adapter_kind": "html_listing",
@@ -316,7 +316,7 @@ SOURCE_ADAPTER_CONFIGS: dict[str, dict[str, Any]] = {
     },
     "afad": {
         "institution": "AFAD (Afet ve Acil Durum Yönetimi)",
-        "listing_url": "https://www.afad.gov.tr/",
+        "listing_url": "https://www.afad.gov.tr/duyurular",
         "category": "SOZLESMELI_PERSONEL",
         "href_filter": r"(duyuru|alim|personel)",
         "adapter_kind": "html_listing",

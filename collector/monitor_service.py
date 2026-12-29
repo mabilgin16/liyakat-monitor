@@ -899,12 +899,22 @@ def run_collection_cycle(
                                        "error": None if complete else error})
                 continue
             # Sunucu-içi alt beslemeler (ör. mevzuat, HMB genelge, ÖSYM katalog): yalnızca erişim/değişiklik kontrolü
+            # Validators are scoped to the URL actually fetched. Legacy cache entries
+            # have no endpoint identity; do a fresh observation before reusing them.
+            endpoint_changed = s_state.get("validator_endpoint") != endpoint
+            need_fresh_body = (endpoint_changed or bool(s_state.get("stale"))
+                               or (sid == "osym" and not s_state.get("official_notices_scanned_v1")))
+            if endpoint_changed:
+                s_state.pop("etag", None)
+                s_state.pop("last_modified", None)
+                s_state.pop("content_sha256", None)
+                s_state.pop("official_notices_scanned_v1", None)
             fetch_calls += 1
             outcome = fetch_conditional(
                 source_id=sid,
                 url=endpoint,
-                prev_etag=None if sid == "osym" and not s_state.get("official_notices_scanned_v1") else s_state.get("etag"),
-                prev_last_modified=None if sid == "osym" and not s_state.get("official_notices_scanned_v1") else s_state.get("last_modified"),
+                prev_etag=None if need_fresh_body else s_state.get("etag"),
+                prev_last_modified=None if need_fresh_body else s_state.get("last_modified"),
                 timeout_seconds=int(schedule.get("free_tier_budget_guards", {}).get("request_timeout_seconds", 20)),
                 max_attempts=2,
                 opener=opener,
@@ -914,12 +924,20 @@ def run_collection_cycle(
             s_state["last_checked_utc"] = now_utc_iso
             s_state["last_http_status"] = outcome.status_code
 
+            if outcome.not_modified and need_fresh_body:
+                # A 304 without a matching local observation cannot prove freshness.
+                s_state["stale"] = True
+                s_state["last_error"] = "UNEXPECTED_304_WITHOUT_ENDPOINT_BASELINE"
+                failed_sources.append(sid)
+                source_reports.append({"source_id": sid, "action": "FAILED_PRESERVED_PREVIOUS",
+                                       "error": s_state["last_error"], "http_status": 304})
+                continue
             if outcome.not_modified:
                 not_modified_count += 1
                 s_state["last_success_utc"] = now_utc_iso
                 s_state["consecutive_failures"] = 0
                 s_state["accessibility_status"] = "VERIFIED_PUBLIC_SOURCE"
-                s_state["stale"] = False
+                s_state["stale"] = bool(s_state.get("stale"))
                 source_reports.append({"source_id": sid, "action": "NOT_MODIFIED_304", "http_status": 304})
                 continue
 
@@ -941,6 +959,7 @@ def run_collection_cycle(
                 continue
 
             # Gövde alındı — SHA-256 değiştiyse veya daha önce başarılı ilan çıkarımı yoksa adaptörü çalıştır
+            s_state["validator_endpoint"] = endpoint
             s_state["etag"] = outcome.etag or s_state.get("etag")
             s_state["last_modified"] = outcome.last_modified or s_state.get("last_modified")
             s_state["last_success_utc"] = now_utc_iso
@@ -1159,6 +1178,12 @@ def run_collection_cycle(
             if accepted_anns > 0 or accepted_pos > 0:
                 s_state["last_content_verified_iso"] = now_tr_iso
                 new_or_updated_sources.append(sid)
+            if pos_cap == "LISTING_SHELL_OR_NO_ACTIVE_RECRUITMENT" and sid in {
+                "kariyer_kapisi", "ilan_gov_tr", "jandarma", "jsga", "ogm", "pa",
+                "msb", "msb_main", "msu", "gsb", "afad", "yerelyonetimler", "ptm_jandarma"}:
+                # Zero extracted is not evidence that the official site has zero listings.
+                s_state["stale"] = True
+                s_state["last_error"] = "LISTING_COVERAGE_NOT_VERIFIED"
             s_state["records_discovered"] = accepted_anns
             s_state["positions_extracted"] = accepted_pos
             source_reports.append({
