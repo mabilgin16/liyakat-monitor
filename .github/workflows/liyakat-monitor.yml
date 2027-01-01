@@ -79,6 +79,7 @@ jobs:
             collector/data/monitor_state.json
             collector/data/latest_good_snapshot.json.gz
             collector/data/stage58_document_queue.json
+            collector/data/stage63_sbb_validation_archive.json
           key: liyakat-v61-${{ env.PUBLICATION_MODE }}-${{ github.ref }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             liyakat-v61-${{ env.PUBLICATION_MODE }}-${{ github.ref }}-
@@ -185,6 +186,7 @@ jobs:
             collector/data/monitor_state.json
             collector/data/latest_good_snapshot.json.gz
             collector/data/stage58_document_queue.json
+            collector/data/stage63_sbb_validation_archive.json
           key: liyakat-v61-${{ env.PUBLICATION_MODE }}-${{ github.ref }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Upload dist & summary artifacts

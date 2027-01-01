@@ -132,12 +132,33 @@ def validate_envelope(envelope, now, previous=None, direct_success=None):
         complete=True, authenticity="REPOSITORY_OWNER_ATTESTATION_NOT_SBB_SIGNATURE")
 
 
-def read_capture(path, now, previous=None, direct_success=None):
+def load_envelope(path):
     with Path(path).open("rb") as f:
         raw=f.read(MAX_BYTES+1)
     if len(raw)>MAX_BYTES:
         raise ValueError("CAPTURE_TOO_LARGE")
-    return validate_envelope(json.loads(raw),now,previous,direct_success)
+    return json.loads(raw)
+
+def read_capture(path, now, previous=None, direct_success=None):
+    return validate_envelope(load_envelope(path), now, previous, direct_success)
+
+def read_accepted_archive(path, now, previous=None, direct_success=None):
+    """Only call on the scope-isolated, locally accepted validation archive.
+
+    Never call on the incoming feed: historical rows are not fresh observations.
+    The buffer is bounded; existing signed snapshot rows are retained separately.
+    """
+    envelope = load_envelope(path)
+    captured = iso_utc(envelope["payload"]["capturedAtUtc"])
+    age = now.astimezone(timezone.utc) - captured
+    if age < timedelta(0) or age > timedelta(days=30):
+        raise ValueError("ARCHIVE_OUTSIDE_RETENTION")
+    rows, meta = validate_envelope(envelope, captured, previous, direct_success)
+    for row in rows:
+        enforce_sbb_review(row, now.isoformat())
+    meta.update(fresh=False, status="PREVIOUSLY_ACCEPTED_VALIDATION_ARCHIVE",
+                complete=False, archiveAgeSeconds=int(age.total_seconds()))
+    return rows, meta
 
 
 def write_capture(path, envelope):

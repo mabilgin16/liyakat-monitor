@@ -236,7 +236,7 @@ SOURCE_ADAPTER_CONFIGS: dict[str, dict[str, Any]] = {
     },
     "egm": {
         "institution": "Emniyet Genel Müdürlüğü",
-        "listing_url": "https://www.egm.gov.tr/",
+        "listing_url": "https://www.egm.gov.tr/duyurular",
         "category": "POLISLIK",
         "href_filter": r"(duyuru|alim|personel)",
         "adapter_kind": "html_listing",

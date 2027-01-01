@@ -286,7 +286,7 @@ def _page_evidence(extracted: dict, page: dict, institution=None) -> dict:
 
 
 def process_queue(queue: PersistentDocumentQueue, now: datetime, opener=None, budget_seconds=420,
-                  max_steps=24, processor=process_pdf_document, environment=None, batch_pages=3) -> dict:
+                  max_steps=40, processor=process_pdf_document, environment=None, batch_pages=3) -> dict:
     """Resume bounded consecutive pages per document; revisit changed PDFs via conditional GET.
     No candidate field is published as a verified vacancy, score or eligibility rule.
     """
@@ -329,7 +329,7 @@ def process_queue(queue: PersistentDocumentQueue, now: datetime, opener=None, bu
         deadline = deadline_key(it)
         expired = deadline < now.timestamp()
         done = it.get("status") in {"COMPLETED", "FAILED"}
-        return (expired, done, deadline, it.get("last_attempt_iso") or "", it["doc_key"])
+        return (done, expired, deadline, it.get("last_attempt_iso") or "", it["doc_key"])
     eligible.sort(key=priority)
     # Reserve one of each six slots for oldest work, avoiding permanent starvation.
     # First five always follow actual Istanbul deadline ordering.

@@ -769,6 +769,9 @@ def run_collection_cycle(
                 if is_stage58_listing(ann) and ann["id"] not in stage58_queue.items:
                     register_listing(stage58_queue, dict(ann))
 
+        # The archive is validation-only; it never becomes a production baseline.
+        sbb_archive_path = state_path.parent / "stage63_sbb_validation_archive.json"
+        pending_sbb_archive = None
         for idx, s_cfg in enumerate(sources_list):
             sid = s_cfg["id"]
             if source_ids_filter and sid not in source_ids_filter:
@@ -863,13 +866,14 @@ def run_collection_cycle(
                     s_state["last_content_verified_iso"] = now_tr_iso
                 else:
                     (restricted_sources if restricted else failed_sources).append(sid)
-                if not accessible:
-                    from collector.sbb_owner_capture import read_capture
+                if not complete:
+                    from collector.sbb_owner_capture import load_envelope, validate_envelope, read_accepted_archive
                     evidence_path = os.environ.get("LIYAKAT_SBB_OWNER_EVIDENCE_PATH")
                     owner = {"complete": False, "fresh": False, "status": "NO_OWNER_CAPTURE"}
                     if evidence_path:
                         try:
-                            rows, owner = read_capture(evidence_path, now_utc,
+                            envelope = load_envelope(evidence_path)
+                            rows, owner = validate_envelope(envelope, now_utc,
                                 previous=s_state.get("lastAcceptedOwnerCapture"),
                                 direct_success=s_state.get("last_success_utc"))
                             owner.update(fresh=True, status="OWNER_CAPTURE_ACCEPTED",
@@ -889,9 +893,30 @@ def run_collection_cycle(
                                 owner["importedListingGroups"] += 1
                             if owner["importedListingGroups"]:
                                 new_or_updated_sources.append(sid)
+                            if owner["complete"] and state.get("stage61Scope") == "validation":
+                                pending_sbb_archive = (envelope, {a["id"] for a in rows})
                         except (OSError, ValueError, TypeError, KeyError, OverflowError, RecursionError):
                             owner = {"complete": False, "fresh": False, "status": "OWNER_CAPTURE_REJECTED"}
+                    if not owner.get("fresh") and state.get("stage61Scope") == "validation":
+                        try:
+                            # Archive recovery is independent of a changed signed baseline.
+                            # Only locally validated archives qualify; incoming stale feed
+                            # is never used to create the archive.
+                            rows, archive = read_accepted_archive(sbb_archive_path, now_utc,
+                                previous=s_state.get("lastAcceptedOwnerCapture"),
+                                direct_success=s_state.get("last_success_utc"))
+                            archive["restoredListingGroups"] = 0
+                            for ann in rows:
+                                if ann["id"] in tombstones or ann["id"] in merged_anns:
+                                    continue
+                                merged_anns[ann["id"]] = ann
+                                archive["restoredListingGroups"] += 1
+                            coverage["acceptedArchive"] = archive
+                        except (OSError, ValueError, TypeError, KeyError, OverflowError, RecursionError):
+                            coverage["acceptedArchive"] = {"status": "NO_USABLE_VALIDATION_ARCHIVE", "fresh": False}
                     coverage["ownerCapture"] = owner
+                    coverage["retainedListingGroups"] = sum(
+                        1 for a in merged_anns.values() if is_sbb_listing(a))
                 if accepted:
                     new_or_updated_sources.append(sid)
                 source_reports.append({"source_id": sid, "action": "STAGE62_SBB_TIMELINE_SCAN",
@@ -1353,6 +1378,15 @@ def run_collection_cycle(
                 _save_snapshot_gz(previous_snapshot, output_snapshot_gz)
             state["last_good_snapshot_version"] = prev_version
             state["last_content_sha256"] = prev_content_sha
+
+        if (pending_sbb_archive is not None
+                and pending_sbb_archive[1] <= {a["id"] for a in candidate_snapshot["announcements"]}):
+            # Write only after candidate passed validation and snapshot was saved.
+            from collector.sbb_owner_capture import write_capture
+            try:
+                write_capture(sbb_archive_path, pending_sbb_archive[0])
+            except OSError:
+                sbb_state["sbbCoverage"]["archiveWriteFailed"] = True
 
         all_quarantined_ids = {str(q["id"]) for q in quarantined_records if q.get("id")} | reconciled_removed_ids
         if all_quarantined_ids:

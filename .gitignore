@@ -49,3 +49,6 @@ collector/data/stage61_baseline.json
 collector/data/latest_good_snapshot.json.gz
 collector/data/last_run_summary.json
 collector/data/*.stage61.tmp
+
+# Stage 6.3 validated listing archive (validation scope only)
+collector/data/stage63_sbb_validation_archive.json
